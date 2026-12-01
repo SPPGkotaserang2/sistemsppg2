@@ -475,7 +475,7 @@
             const qCount = pendingQueue.length;
             if (isSyncingBackground) {
                 badge.className = "sync-badge syncing";
-                badge.innerText = `🔄 Sinkronisasi Latar Belakang (${qCount})...`;
+                badge.innerText = `🔄 Sinkronisasi Data (${qCount})...`;
             } else if (!isOnlineNow()) {
                 badge.className = "sync-badge offline";
                 badge.innerText = qCount > 0 ? `📴 Offline (${qCount} antre)` : "📴 Mode Offline";
@@ -599,9 +599,30 @@
             if (result.status === "success") {
                 return { fileId: result.fileId || "", fileUrl: result.fileUrl || fotoObj.dataUrl };
             }
-            throw new Error(result.message || "Gagal upload foto ke Apps Script");
+            throw new Error(result.message || "Gagal upload foto ke Sistem");
         }
 
+        // Upload langsung semua foto yang dipilih saat submit (tidak diantrekan ke latar belakang)
+        async function uploadSemuaFotoLangsung(preparedPhotos, tanggal, namaBarang) {
+            const uploadedIds = [];
+            const uploadedUrls = [];
+            const failedPhotos = [];
+
+            for (const p of preparedPhotos) {
+                try {
+                    const up = await uploadFotoKeAppsScript(p, tanggal, namaBarang);
+                    if (up.fileId) uploadedIds.push(up.fileId);
+                    if (up.fileUrl) uploadedUrls.push(up.fileUrl);
+                } catch (err) {
+                    console.error("Gagal upload langsung foto ke Sistem :", err);
+                    failedPhotos.push({ photo: p, error: err.message || "Gagal upload" });
+                }
+            }
+
+            return { uploadedIds, uploadedUrls, failedPhotos };
+        }
+
+        // Sinkronisasi data transaksi saja (foto tidak lagi ditunda/disinkron di latar belakang)
         async function syncBackgroundQueue() {
             if (isSyncingBackground || !isOnlineNow()) {
                 updateSyncBadge();
@@ -630,23 +651,6 @@
                     if (!isOnlineNow()) break;
 
                     if (task.type === 'ADD') {
-                        const uploadedIds = [];
-                        const uploadedUrls = [];
-                        const pendingPhotos = task.pendingPhotos || [];
-
-                        for (const p of pendingPhotos) {
-                            try {
-                                const up = await uploadFotoKeAppsScript(p, task.payload.tanggal, task.payload.namaBarang);
-                                if (up.fileId) uploadedIds.push(up.fileId);
-                                if (up.fileUrl) uploadedUrls.push(up.fileUrl);
-                            } catch (photoErr) {
-                                console.warn("Upload foto antre gagal, simpan data lokal dulu:", photoErr);
-                            }
-                        }
-
-                        const finalUrls = uploadedUrls.length > 0 ? uploadedUrls : (task.payload.fileUrls || []);
-                        const finalIds = uploadedIds.length > 0 ? uploadedIds : (task.payload.fileIds || []);
-
                         const docPayload = {
                             tanggal: task.payload.tanggal,
                             hari: task.payload.hari,
@@ -658,10 +662,10 @@
                             yangMenerima: task.payload.yangMenerima,
                             keterangan: task.payload.keterangan,
                             timestamp: task.payload.timestamp,
-                            fileUrls: finalUrls,
-                            fileIds: finalIds,
-                            fileUrl: finalUrls[0] || "",
-                            fileId: finalIds[0] || ""
+                            fileUrls: task.payload.fileUrls || [],
+                            fileIds: task.payload.fileIds || [],
+                            fileUrl: task.payload.fileUrl || "",
+                            fileId: task.payload.fileId || ""
                         };
 
                         const { collection, addDoc } = firestoreApi;
@@ -671,34 +675,13 @@
                         await putItemLocal({
                             id: docRef.id,
                             ...docPayload,
-                            _localPreviewUrls: finalUrls,
+                            _localPreviewUrls: docPayload.fileUrls,
                             _syncStatus: "synced"
                         });
                         await removeQueueTask(task.queueId);
                         syncedCount++;
                     } else if (task.type === 'UPDATE') {
-                        const uploadedIds = [];
-                        const uploadedUrls = [];
-                        const pendingPhotos = task.pendingPhotos || [];
-
-                        for (const p of pendingPhotos) {
-                            try {
-                                const up = await uploadFotoKeAppsScript(p, task.payload.tanggal, task.payload.namaBarang);
-                                if (up.fileId) uploadedIds.push(up.fileId);
-                                if (up.fileUrl) uploadedUrls.push(up.fileUrl);
-                            } catch (photoErr) {
-                                console.warn("Upload foto update gagal:", photoErr);
-                            }
-                        }
-
                         const updatePayload = { ...task.payload };
-                        if (uploadedUrls.length > 0) {
-                            updatePayload.fileUrls = uploadedUrls;
-                            updatePayload.fileIds = uploadedIds;
-                            updatePayload.fileUrl = uploadedUrls[0];
-                            updatePayload.fileId = uploadedIds[0] || "";
-                        }
-
                         const { doc, updateDoc } = firestoreApi;
                         await updateDoc(doc(db, "transaksiBarang", task.targetId), updatePayload);
                         await removeQueueTask(task.queueId);
@@ -733,21 +716,21 @@
                 isSyncingBackground = false;
                 await refreshLocalStateAndUI();
                 if (syncedCount > 0) {
-                    showToast(`${syncedCount} perubahan offline berhasil disinkronkan ke cloud.`, "success");
+                    showToast(`${syncedCount} data transaksi berhasil disinkronkan.`, "success");
                 }
             }
         }
 
         window.addEventListener("online", () => {
             updateSyncBadge();
-            showToast("Koneksi internet tersambung. Sinkronisasi latar belakang berjalan...", "info");
+            showToast("Koneksi internet tersambung. Sinkronisasi data berjalan...", "info");
             inisialisasiDashboard();
             syncBackgroundQueue();
         });
 
         window.addEventListener("offline", () => {
             updateSyncBadge();
-            showToast("Koneksi terputus. Mode offline aktif, data & foto tetap tersimpan.", "info");
+            showToast("Koneksi terputus. Mode offline aktif .", "info");
         });
 
         window.onload = async function() {
@@ -918,7 +901,7 @@
             return dateStr;
         }
 
-        // Fungsi kompresi gambar agar aman dikirim dari HP ke Google Apps Script/Drive & IndexedDB
+        // Fungsi kompresi gambar agar aman dikirim dari HP ke Google Apps Script/Drive
         function compressImage(file, maxWidth = 1000, maxHeight = 1000, quality = 0.7) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
@@ -1003,15 +986,21 @@
 
             const keterangan = document.getElementById('keterangan').value.trim() || '-';
             const fileInput = document.getElementById('fotoBukti');
+            const hasSelectedFiles = !!(fileInput.files && fileInput.files.length > 0);
+
+            if (hasSelectedFiles && !isOnlineNow()) {
+                showToast("Upload foto ke Ssistem membutuhkan koneksi internet. Hubungkan internet lalu coba lagi.", "error");
+                return;
+            }
 
             try {
                 btnSimpan.disabled = true;
-                btnSimpan.innerText = "Memproses ke Sistem...";
+                btnSimpan.innerText = hasSelectedFiles ? "Mengupload Foto..." : "Memproses ke Sistem...";
 
                 const preparedPhotos = [];
                 const previewUrls = [];
 
-                if (fileInput.files && fileInput.files.length > 0) {
+                if (hasSelectedFiles) {
                     for (let i = 0; i < fileInput.files.length; i++) {
                         const file = fileInput.files[i];
                         let imgPack;
@@ -1030,20 +1019,35 @@
                     }
                 }
 
+                let uploadedIds = [];
+                let uploadedUrls = [];
+                let failedUploads = [];
+
+                if (preparedPhotos.length > 0) {
+                    const uploadResult = await uploadSemuaFotoLangsung(preparedPhotos, tanggal, namaBarang);
+                    uploadedIds = uploadResult.uploadedIds;
+                    uploadedUrls = uploadResult.uploadedUrls;
+                    failedUploads = uploadResult.failedPhotos;
+                }
+
+                const finalPhotoUrls = uploadedUrls.length > 0 ? uploadedUrls : (failedUploads.length > 0 ? previewUrls : []);
+
                 if (editId) {
                     const existingItem = globalDatabaseBarang.find(i => i.id === editId) || {};
                     const updatePayload = {
                         tanggal, hari, namaBarang, satuan, jmlKeluar, jmlMasuk, yangAmbil, yangMenerima, keterangan
                     };
-                    if (previewUrls.length > 0) {
-                        updatePayload.fileUrls = previewUrls;
-                        updatePayload.fileUrl = previewUrls[0];
+                    if (preparedPhotos.length > 0) {
+                        updatePayload.fileUrls = finalPhotoUrls;
+                        updatePayload.fileIds = uploadedIds;
+                        updatePayload.fileUrl = finalPhotoUrls[0] || "";
+                        updatePayload.fileId = uploadedIds[0] || "";
                     }
 
                     const updatedLocalItem = {
                         ...existingItem,
                         ...updatePayload,
-                        _localPreviewUrls: previewUrls.length > 0 ? previewUrls : existingItem._localPreviewUrls,
+                        _localPreviewUrls: preparedPhotos.length > 0 ? finalPhotoUrls : existingItem._localPreviewUrls,
                         _syncStatus: isOnlineNow() ? existingItem._syncStatus : "pending"
                     };
 
@@ -1051,42 +1055,42 @@
                     await enqueueSyncTask({
                         type: 'UPDATE',
                         targetId: editId,
-                        payload: updatePayload,
-                        pendingPhotos: preparedPhotos
+                        payload: updatePayload
                     });
 
                     await refreshLocalStateAndUI();
                     batalEditMode();
 
-                    if (isOnlineNow()) {
-                        showToast("Data diperbarui & sedang disinkronkan...", "success");
+                    if (failedUploads.length > 0) {
+                        showToast(`Data diperbarui, namun ${failedUploads.length} foto gagal diupload ke Sistem.`, "error");
+                    } else if (isOnlineNow()) {
+                        showToast(preparedPhotos.length > 0 ? "Foto terkirim ke Sistem & data diperbarui!" : "Data diperbarui & disinkronkan...", "success");
                         syncBackgroundQueue();
                     } else {
-                        showToast("Data & foto diperbarui secara offline (antre sinkron).", "info");
+                        showToast("Data diperbarui secara offline (antre sinkron).", "info");
                     }
                 } else {
                     const timestamp = Date.now();
                     const localId = `local_${timestamp}_${Math.random().toString(36).slice(2, 7)}`;
                     const insertPayload = {
                         tanggal, hari, namaBarang, satuan, jmlKeluar, jmlMasuk, yangAmbil, yangMenerima, keterangan, timestamp,
-                        fileUrls: previewUrls,
-                        fileIds: [],
-                        fileUrl: previewUrls[0] || "",
-                        fileId: ""
+                        fileUrls: finalPhotoUrls,
+                        fileIds: uploadedIds,
+                        fileUrl: finalPhotoUrls[0] || "",
+                        fileId: uploadedIds[0] || ""
                     };
 
                     await putItemLocal({
                         id: localId,
                         ...insertPayload,
-                        _localPreviewUrls: previewUrls,
+                        _localPreviewUrls: finalPhotoUrls,
                         _syncStatus: "pending"
                     });
 
                     await enqueueSyncTask({
                         type: 'ADD',
                         localId,
-                        payload: insertPayload,
-                        pendingPhotos: preparedPhotos
+                        payload: insertPayload
                     });
 
                     await refreshLocalStateAndUI();
@@ -1094,11 +1098,13 @@
                     document.getElementById('tanggalInput').value = getTodayString();
                     handleJumlahChange();
 
-                    if (isOnlineNow()) {
-                        showToast("Data disimpan & sinkronisasi latar belakang dimulai.", "success");
+                    if (failedUploads.length > 0) {
+                        showToast(`Data disimpan, namun ${failedUploads.length} foto gagal terkirim ke Sistem.`, "error");
+                    } else if (isOnlineNow()) {
+                        showToast(preparedPhotos.length > 0 ? "Foto langsung terkirim ke Sistem & data disimpan!" : "Data disimpan & disinkronkan.", "success");
                         syncBackgroundQueue();
                     } else {
-                        showToast("Data & foto tersimpan offline. Akan sinkron otomatis saat online.", "info");
+                        showToast("Data tersimpan offline. Akan sinkron otomatis saat online.", "info");
                     }
                 }
             } catch (error) {
@@ -1178,7 +1184,7 @@
 
                 await refreshLocalStateAndUI();
                 if (isOnlineNow()) {
-                    showToast("Data dihapus & sinkronisasi latar belakang berjalan.", "success");
+                    showToast("Data dihapus & sinkronisasi berjalan.", "success");
                     syncBackgroundQueue();
                 } else {
                     showToast("Data dihapus di perangkat (antre sinkron saat online).", "info");
@@ -1232,12 +1238,12 @@
 
                 let fotoHtml = '-';
                 let listUrls = [];
-                if (item._localPreviewUrls && item._localPreviewUrls.length > 0) {
-                    listUrls = item._localPreviewUrls;
-                } else if (item.fileUrls && item.fileUrls.length > 0) {
+                if (item.fileUrls && item.fileUrls.length > 0) {
                     listUrls = item.fileUrls;
                 } else if (item.fileUrl) {
                     listUrls = [item.fileUrl];
+                } else if (item._localPreviewUrls && item._localPreviewUrls.length > 0) {
+                    listUrls = item._localPreviewUrls;
                 }
 
                 if (listUrls.length > 0) {
