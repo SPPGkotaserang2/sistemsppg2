@@ -462,6 +462,7 @@
     <script>
         (function () {
             var DESKTOP_WIDTH = 1120;
+            var fitRafId = null;
 
             function fitSingleSection(outerId, innerId, canvasId) {
                 var outer = document.getElementById(outerId);
@@ -487,8 +488,14 @@
             }
 
             window.fitDesktopSections = function () {
-                fitSingleSection('user-archive-container', 'user-archive-fit-inner', 'user-archive-fit-canvas');
-                fitSingleSection('admin-panel', 'admin-fit-inner', 'admin-fit-canvas');
+                if (fitRafId) {
+                    cancelAnimationFrame(fitRafId);
+                }
+                fitRafId = requestAnimationFrame(function () {
+                    fitSingleSection('user-archive-container', 'user-archive-fit-inner', 'user-archive-fit-canvas');
+                    fitSingleSection('admin-panel', 'admin-fit-inner', 'admin-fit-canvas');
+                    fitRafId = null;
+                });
             };
 
             window.addEventListener('resize', function () {
@@ -499,7 +506,6 @@
             });
             document.addEventListener('DOMContentLoaded', function () {
                 window.fitDesktopSections();
-                setTimeout(window.fitDesktopSections, 250);
             });
         })();
     </script>
@@ -507,7 +513,7 @@
     <!-- FIREBASE SDK & SKRIP UTAMA -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, updateDoc, query, orderBy, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, updateDoc, query, where, orderBy, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAvQjzU7gv4mQm1bV34Yh9taZLaEvX69Es",
@@ -530,6 +536,7 @@
         window.doc = doc;
         window.updateDoc = updateDoc;
         window.query = query;
+        window.where = where;
         window.orderBy = orderBy;
         window.serverTimestamp = serverTimestamp;
         window.onSnapshot = onSnapshot;
@@ -541,7 +548,8 @@
         const TELEGRAM_BOT_TOKEN = "9100109980:AAEQG88G-OAESTF0nxgKFhxORo9I3ZtACnU";
         const TELEGRAM_CHAT_ID = "9212263609";
         const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby-tiExkycqhueEVFrhgNYuT02mIBLz-fL2uWnqW6J7YX__H8WVau6dDUFhfUsqBPO3/exec";
-        const REPORTS_CACHE_KEY = "cached_laporan_dokumentasi_v1";
+        const REPORTS_CACHE_KEY = "cached_laporan_dokumentasi_v2";
+        const PENDING_QUEUE_KEY = "pending_laporan_queue_v1";
 
         const usersDB = {
             "Serang": { pass: "Mandiri02srg", role: "admin", name: "Admin" },
@@ -566,7 +574,23 @@
         let isDateManuallyModified = false; 
         let allGlobalReports = [];
         let realtimeUnsubscribe = null;
+        let activeQueryDate = "";
         const sentDriveBatchKeys = new Set();
+
+        function getTodayIsoDate() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        }
+
+        function getActiveArchiveDate() {
+            if (!currentUser) return getTodayIsoDate();
+            if (currentUser.role === 'admin') {
+                const el = document.getElementById('filter-date');
+                return (el && el.value) ? el.value : getTodayIsoDate();
+            }
+            const el = document.getElementById('user-filter-date');
+            return (el && el.value) ? el.value : getTodayIsoDate();
+        }
 
         function getBatchDriveKey(payload) {
             if (!payload) return "";
@@ -574,6 +598,64 @@
             const idx = payload.batchIndex || 1;
             const firstFile = (Array.isArray(payload.files) && payload.files[0] && payload.files[0].fileName) ? payload.files[0].fileName : "";
             return `${groupId}_${idx}_${firstFile}`;
+        }
+
+        function loadPendingQueue() {
+            try {
+                const raw = localStorage.getItem(PENDING_QUEUE_KEY);
+                const arr = raw ? JSON.parse(raw) : [];
+                return Array.isArray(arr) ? arr : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function savePendingQueue(queue) {
+            try {
+                localStorage.setItem(PENDING_QUEUE_KEY, JSON.stringify(Array.isArray(queue) ? queue : []));
+            } catch (e) {}
+        }
+
+        function enqueuePendingReport(item) {
+            const q = loadPendingQueue();
+            if (!q.some(x => x.tempId === item.tempId)) {
+                q.push(item);
+                savePendingQueue(q);
+            }
+        }
+
+        function removePendingReport(tempId) {
+            const q = loadPendingQueue().filter(x => x.tempId !== tempId);
+            savePendingQueue(q);
+        }
+
+        async function flushPendingQueue() {
+            if (navigator.onLine === false) return;
+            const q = loadPendingQueue();
+            if (q.length === 0) return;
+
+            for (const item of q) {
+                const payload = item.payload;
+                if (!payload) {
+                    removePendingReport(item.tempId);
+                    continue;
+                }
+                try {
+                    if (window.addDoc && window.collection && window.db && !item.savedToFirestore) {
+                        const docRef = await window.addDoc(window.collection(window.db, "laporan_dokumentasi"), {
+                            ...payload,
+                            createdAt: window.serverTimestamp ? window.serverTimestamp() : (payload.syncStartTime || Date.now())
+                        });
+                        item.savedToFirestore = true;
+                        allGlobalReports = allGlobalReports.map(r => r.id === item.tempId ? Object.assign({}, r, { id: docRef.id }) : r);
+                        saveCachedReports(allGlobalReports);
+                    }
+                    syncToDriveInBackground(item.tempId, payload);
+                    removePendingReport(item.tempId);
+                } catch (err) {
+                    // Biarkan di antrean bila masih gagal
+                }
+            }
         }
 
         function loadCachedReports() {
@@ -589,14 +671,14 @@
 
         function saveCachedReports(list) {
             try {
-                const lightweight = (Array.isArray(list) ? list : []).slice(0, 250).map(item => {
+                const lightweight = (Array.isArray(list) ? list : []).slice(0, 120).map(item => {
                     const copy = Object.assign({}, item);
                     copy.syncedToDrive = true;
                     copy.syncFailed = false;
                     if (Array.isArray(copy.files) && copy.files.length > 0) {
-                        copy.files = copy.files.map(f => ({
+                        copy.files = copy.files.slice(0, 6).map(f => ({
                             fileName: f.fileName || "dokumentasi.jpg",
-                            fileData: f.fileData || "",
+                            fileData: (f.fileData && f.fileData.length < 180000) ? f.fileData : "",
                             category: f.category || copy.kategori || "",
                             dateFolder: f.dateFolder || ""
                         }));
@@ -611,7 +693,7 @@
                 localStorage.setItem(REPORTS_CACHE_KEY, JSON.stringify(lightweight));
             } catch (e) {
                 try {
-                    const minimal = (Array.isArray(list) ? list : []).slice(0, 150).map(item => ({
+                    const minimal = (Array.isArray(list) ? list : []).slice(0, 80).map(item => ({
                         id: item.id,
                         uploader: item.uploader,
                         instansi: item.instansi,
@@ -646,7 +728,7 @@
             }
 
             if (typeof window.fitDesktopSections === "function") {
-                setTimeout(window.fitDesktopSections, 10);
+                window.fitDesktopSections();
             }
         }
 
@@ -946,10 +1028,7 @@
 
         function setTodayDate() {
             const now = new Date();
-            const year = now.getFullYear();
-            const month = String(now.getMonth() + 1).padStart(2, '0');
-            const day = String(now.getDate()).padStart(2, '0');
-            const today = `${year}-${month}-${day}`;
+            const today = getTodayIsoDate();
 
             const inputTanggal = document.getElementById('input-tanggal-laporan');
             
@@ -984,8 +1063,9 @@
 
             window.addEventListener("online", () => {
                 recheckNetworkNow(false);
-                if (window.db && window.getDocs && window.collection) {
-                    fetchReportsFast();
+                flushPendingQueue();
+                if (currentUser && window.db) {
+                    initRealtimeListener(getActiveArchiveDate());
                 }
             });
 
@@ -1109,8 +1189,7 @@
             setTodayDate();
             renderDynamicUploadInputs();
 
-            const now = new Date();
-            const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const todayStr = getTodayIsoDate();
 
             if (currentUser.role === 'admin') {
                 document.getElementById('user-role-badge').innerText = "Administrator Panel";
@@ -1121,8 +1200,6 @@
                 document.getElementById('user-archive-container').classList.add('hidden');
                 
                 document.getElementById('filter-date').value = todayStr;
-                applyReportsListToView(allGlobalReports);
-                initRealtimeListener();
             } else if (currentUser.role === 'viewer') {
                 document.getElementById('user-role-badge').innerText = `Viewer - ${currentUser.name}`;
                 document.getElementById('welcome-message').innerText = `Selamat Datang ${currentUser.name}`;
@@ -1136,8 +1213,6 @@
                 userArchiveContainer.classList.add('lg:col-span-3');
 
                 document.getElementById('user-filter-date').value = todayStr;
-                applyReportsListToView(allGlobalReports);
-                initRealtimeListener();
             } else {
                 document.getElementById('user-role-badge').innerText = `User - ${currentUser.name}`;
                 document.getElementById('welcome-message').innerText = `Selamat Datang ${currentUser.name}`;
@@ -1153,12 +1228,15 @@
                 userArchiveContainer.classList.add('lg:col-span-2');
 
                 document.getElementById('user-filter-date').value = todayStr;
-                applyReportsListToView(allGlobalReports);
-                initRealtimeListener();
             }
 
+            // Render instan dari cache terlebih dahulu agar riwayat langsung muncul tanpa tunggu jaringan
+            applyReportsListToView(allGlobalReports);
+            initRealtimeListener(todayStr);
+            flushPendingQueue();
+
             if (typeof window.fitDesktopSections === "function") {
-                setTimeout(window.fitDesktopSections, 10);
+                window.fitDesktopSections();
             }
         }
 
@@ -1167,48 +1245,56 @@
             location.reload();
         }
 
-        async function fetchReportsFast() {
-            if (!window.db || !window.getDocs || !window.collection) return;
-            try {
-                const snap = await window.getDocs(window.collection(window.db, "laporan_dokumentasi"));
-                let list = [];
-                snap.forEach(docSnap => {
-                    list.push({ id: docSnap.id, ...docSnap.data(), syncedToDrive: true, syncFailed: false });
-                });
-                saveCachedReports(list);
-                applyReportsListToView(list);
-            } catch (e) {
-                // Jika jaringan lelet, biarkan cache tetap tampil tanpa mengganggu UI
-            }
+        function mergeAndSaveReports(newDocsForDate, targetDate) {
+            const existingOtherDates = targetDate
+                ? allGlobalReports.filter(item => {
+                    const d = item.tanggal ? (item.tanggal.includes('T') ? item.tanggal.split('T')[0] : item.tanggal) : '';
+                    return d !== targetDate;
+                })
+                : [];
+
+            const combined = [...newDocsForDate, ...existingOtherDates];
+            saveCachedReports(combined);
+            applyReportsListToView(combined);
         }
 
-        function initRealtimeListener() {
+        function initRealtimeListener(targetDate) {
             if (!window.db || !window.onSnapshot || !window.collection) return;
 
-            const cached = loadCachedReports();
-            if (cached.length > 0) {
-                applyReportsListToView(cached);
-            }
-
-            fetchReportsFast();
+            const dateToQuery = targetDate || getActiveArchiveDate() || getTodayIsoDate();
+            activeQueryDate = dateToQuery;
 
             if (typeof realtimeUnsubscribe === "function") {
                 try { realtimeUnsubscribe(); } catch (e) {}
+                realtimeUnsubscribe = null;
             }
 
+            const baseCol = window.collection(window.db, "laporan_dokumentasi");
+            const q = (dateToQuery && window.where)
+                ? window.query(baseCol, window.where("tanggal", "==", dateToQuery))
+                : window.query(baseCol);
+
             realtimeUnsubscribe = window.onSnapshot(
-                window.collection(window.db, "laporan_dokumentasi"),
-                { includeMetadataChanges: true },
+                q,
                 (snapshot) => {
-                    let list = [];
+                    const listForDate = [];
                     snapshot.forEach(docSnap => {
-                        list.push({ id: docSnap.id, ...docSnap.data(), syncedToDrive: true, syncFailed: false });
+                        listForDate.push({ id: docSnap.id, ...docSnap.data(), syncedToDrive: true, syncFailed: false });
                     });
-                    saveCachedReports(list);
-                    applyReportsListToView(list);
+                    mergeAndSaveReports(listForDate, dateToQuery);
                 },
                 () => {
-                    // Tetap pertahankan data cache lokal bila terjadi gangguan jaringan
+                    // Jika query where gagal (mis. format tanggal lama berbeda), fallback sekali ke koleksi penuh
+                    if (dateToQuery && window.getDocs) {
+                        window.getDocs(baseCol).then(snapAll => {
+                            const allList = [];
+                            snapAll.forEach(docSnap => {
+                                allList.push({ id: docSnap.id, ...docSnap.data(), syncedToDrive: true, syncFailed: false });
+                            });
+                            saveCachedReports(allList);
+                            applyReportsListToView(allList);
+                        }).catch(() => {});
+                    }
                 }
             );
         }
@@ -1340,7 +1426,7 @@
                                 clearInterval(timer);
                                 resolve();
                             }
-                        }, 600);
+                        }, 450);
                     }
                 });
             });
@@ -1412,22 +1498,18 @@
                 const year = dateObj.getFullYear();
                 const formattedDateFolder = `${day} ${month} ${year}`;
 
-                let allCompressedFiles = [];
                 const batchStamp = Date.now();
-
-                for (let i = 0; i < rawFilesArray.length; i++) {
-                    const file = rawFilesArray[i];
-                    const base64 = await compressImageAndGetBase64(file, deviceSpec.maxWidth, deviceSpec.quality);
-                    
-                    if (base64) {
-                        allCompressedFiles.push({
-                            fileName: `${kategori}_${batchStamp}_${i + 1}.jpg`,
+                const compressedPromises = rawFilesArray.map((file, idx) =>
+                    compressImageAndGetBase64(file, deviceSpec.maxWidth, deviceSpec.quality).then(base64 =>
+                        base64 ? {
+                            fileName: `${kategori}_${batchStamp}_${idx + 1}.jpg`,
                             fileData: base64,
                             category: kategori,
                             dateFolder: formattedDateFolder
-                        });
-                    }
-                }
+                        } : null
+                    )
+                );
+                const allCompressedFiles = (await Promise.all(compressedPromises)).filter(Boolean);
 
                 if (allCompressedFiles.length === 0) {
                     throw new Error("Gagal memproses file foto yang dipilih.");
@@ -1465,14 +1547,18 @@
 
                     createdBatches.push({ tempId: tempId, payload: reportPayload });
 
-                    if (window.addDoc && window.collection && window.db) {
+                    if (navigator.onLine === false) {
+                        enqueuePendingReport({ tempId, payload: reportPayload, savedToFirestore: false });
+                    } else if (window.addDoc && window.collection && window.db) {
                         window.addDoc(window.collection(window.db, "laporan_dokumentasi"), {
                             ...reportPayload,
                             createdAt: window.serverTimestamp ? window.serverTimestamp() : syncStartTime
                         }).then(docRef => {
                             allGlobalReports = allGlobalReports.map(item => item.id === tempId ? Object.assign({}, item, { id: docRef.id, syncedToDrive: true, syncFailed: false }) : item);
                             saveCachedReports(allGlobalReports);
-                        }).catch(() => {});
+                        }).catch(() => {
+                            enqueuePendingReport({ tempId, payload: reportPayload, savedToFirestore: false });
+                        });
                     }
                 }
 
@@ -1482,14 +1568,14 @@
                 setTodayDate();
                 renderDynamicUploadInputs();
 
-                // Kirim setiap batch ke Drive tepat satu kali saja
-                createdBatches.forEach(item => {
-                    syncToDriveInBackground(item.tempId, item.payload);
-                });
+                // Kirim setiap batch ke Drive tepat satu kali saja saat online
+                if (navigator.onLine !== false) {
+                    createdBatches.forEach(item => {
+                        syncToDriveInBackground(item.tempId, item.payload);
+                    });
+                    sendTelegramNotification(currentUser.name, instansi, kategori, allCompressedFiles.length, formattedDateFolder);
+                }
 
-                sendTelegramNotification(currentUser.name, instansi, kategori, allCompressedFiles.length, formattedDateFolder);
-
-                // Hitungan 1, 2, 3 lalu langsung tampilkan notifikasi berhasil terkirim
                 await runUploadCountdown(3);
 
                 Swal.fire({
@@ -1499,7 +1585,7 @@
                                 <i class="fa-solid fa-circle-check"></i>
                             </div>
                             <h2 class="text-2xl font-bold text-slate-800 mb-2">BERHASIL TERKIRIM!</h2>
-                            <p class="text-sm text-slate-600">Laporan berhasil terkirim.</p>
+                            <p class="text-sm text-slate-600">${navigator.onLine === false ? "Tersimpan lokal & akan otomatis dikirim saat online." : "Laporan berhasil terkirim."}</p>
                         </div>
                     `,
                     showConfirmButton: true,
@@ -1681,7 +1767,7 @@
             archiveList.innerHTML = html;
 
             if (typeof window.fitDesktopSections === "function") {
-                setTimeout(window.fitDesktopSections, 10);
+                window.fitDesktopSections();
             }
         }
 
@@ -1689,16 +1775,19 @@
             const dateFilter = document.getElementById('user-filter-date').value;
             const kategori = document.getElementById('user-filter-kategori').value;
             renderUserArchiveView({ date: dateFilter, kategori: kategori });
+            if (dateFilter && dateFilter !== activeQueryDate) {
+                initRealtimeListener(dateFilter);
+            }
         }
 
         function resetUserFilter() {
-            const now = new Date();
-            const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const todayStr = getTodayIsoDate();
             
             document.getElementById('user-filter-date').value = todayStr;
             document.getElementById('user-filter-kategori').value = '';
             
             renderUserArchiveView({ date: todayStr });
+            initRealtimeListener(todayStr);
         }
 
         function renderAdminArchiveView(filter = {}) {
@@ -1733,7 +1822,7 @@
                 if (data.files && data.files.length > 0) {
                     data.files.forEach(f => {
                         if (f.fileData) {
-                            photosHtml += `<img src="${f.fileData}" loading="eager" decoding="async" onclick="openPhotoModal('${f.fileData}', '${f.fileName}')" class="w-12 h-12 object-cover rounded-lg border hover:scale-105 transition cursor-pointer shadow-sm" title="Klik untuk lihat pratinjau jernih">`;
+                            photosHtml += `<img src="${f.fileData}" loading="lazy" decoding="async" onclick="openPhotoModal('${f.fileData}', '${f.fileName}')" class="w-12 h-12 object-cover rounded-lg border hover:scale-105 transition cursor-pointer shadow-sm" title="Klik untuk lihat pratinjau jernih">`;
                         }
                     });
                 }
@@ -1768,7 +1857,7 @@
             tbody.innerHTML = rows;
 
             if (typeof window.fitDesktopSections === "function") {
-                setTimeout(window.fitDesktopSections, 10);
+                window.fitDesktopSections();
             }
         }
 
@@ -1808,6 +1897,7 @@
                         }
 
                         const deletedSet = new Set(docIds);
+                        docIds.forEach(id => removePendingReport(id));
                         allGlobalReports = allGlobalReports.filter(item => !deletedSet.has(item.id));
                         saveCachedReports(allGlobalReports);
                         applyReportsListToView(allGlobalReports);
@@ -1827,7 +1917,7 @@
                                 kategori: kategori,
                                 fileNames: fileNames
                             })
-                        });
+                        }).catch(() => {});
 
                         Swal.fire({
                             icon: 'success',
@@ -1854,16 +1944,19 @@
             const dateFilter = document.getElementById('filter-date').value;
             const kategori = document.getElementById('filter-kategori').value;
             renderAdminArchiveView({ date: dateFilter, kategori: kategori });
+            if (dateFilter && dateFilter !== activeQueryDate) {
+                initRealtimeListener(dateFilter);
+            }
         }
 
         function resetAdminFilter() {
-            const now = new Date();
-            const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const todayStr = getTodayIsoDate();
             
             document.getElementById('filter-date').value = todayStr;
             document.getElementById('filter-kategori').value = '';
             
             renderAdminArchiveView({ date: todayStr });
+            initRealtimeListener(todayStr);
         }
     </script>
 </body>
