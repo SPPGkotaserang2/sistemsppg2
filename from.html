@@ -21,8 +21,23 @@ body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; min-width: 1
 }
 .table-desktop-force > table,
 .table-desktop-force .desktop-export-area {
-  min-width: 1200px !important;
-  width: 1200px !important;
+  min-width: 1250px !important;
+  width: 100% !important;
+}
+@media (min-width: 1024px) {
+  #mainApp {
+    max-width: 100% !important;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  .table-desktop-force {
+    overflow-x: visible !important;
+  }
+  .table-desktop-force > table {
+    min-width: 100% !important;
+    width: 100% !important;
+    table-layout: auto;
+  }
 }
 .swal2-popup { font-family: 'Inter', sans-serif !important; border-radius: 1rem !important; }
 @media print {
@@ -145,7 +160,7 @@ input, select, textarea { border: none !important; background: transparent !impo
 <div>
 <h1 id="mainHeaderTitle" class="text-xl font-bold text-gray-800">Sistem Penerimaan Bahan Baku</h1>
 <div class="flex flex-wrap items-center gap-2 mt-1">
-<p class="text-xs text-gray-500">Akun : <span id="userNameDisplay" class="font-bold text-gray-700"></span> | Role : <span id="userRoleBadge" class="font-bold text-indigo-600 uppercase"></span></p>
+<p class="text-xs text-gray-500">Akun: <span id="userNameDisplay" class="font-bold text-gray-700"></span> | Role: <span id="userRoleBadge" class="font-bold text-indigo-600 uppercase"></span></p>
 <div id="networkStatusBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 border border-green-200">
 <i id="networkIcon" class="fa-solid fa-wifi text-[10px]"></i>
 <span id="networkText">Menghubungkan...</span>
@@ -363,12 +378,12 @@ input, select, textarea { border: none !important; background: transparent !impo
 <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-md border border-gray-200">
 <div class="flex flex-col gap-3 border-b pb-4 mb-4">
 <div>
-<h2 class="text-lg sm:text-xl font-bold text-gray-800 flex items-center gap-2"><i class="fa-solid fa-dolly text-amber-600"></i> Pemakaian / Bahan Baku Dapur</h2>
+<h2 class="text-lg sm:text-xl font-bold text-gray-800 flex items-center gap-2"><i class="fa-solid fa-dolly text-amber-600"></i> Pengambilan / Barang Keluar Dapur</h2>
 <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Tap salah satu baris barang di bawah untuk mencatat pemakaian. Stok otomatis berkurang.</p>
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 <div>
-<label class="block text-xs font-semibold text-gray-600 mb-1">Tanggal Pemakaian</label>
+<label class="block text-xs font-semibold text-gray-600 mb-1">Tanggal Pengambilan</label>
 <input type="date" id="keluarDateInput" onchange="renderBarangKeluarView()" class="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-amber-500">
 </div>
 <div>
@@ -432,20 +447,38 @@ input, select, textarea { border: none !important; background: transparent !impo
 </div>
 
 <!-- ===================================================================== -->
-<!-- SECTION 3: SISA BARANG (ADMIN ONLY - STOK > 0)                        -->
+<!-- SECTION 3: SISA BARANG (ADMIN ONLY - PER HARI RENTANG TANGGAL)        -->
 <!-- ===================================================================== -->
 <div id="section-sisa-barang" class="hidden">
 <div class="bg-white p-6 rounded-xl shadow-md border border-gray-200">
-<div class="flex flex-wrap justify-between items-center gap-4 border-b pb-4 mb-5">
+<div class="flex flex-wrap justify-between items-center gap-4 border-b pb-4 mb-4">
 <div>
-<h2 class="text-lg font-bold text-gray-800 flex items-center gap-2"><i class="fa-solid fa-boxes-stacked text-emerald-600"></i> Sisa Barang Gudang Dapur</h2>
-<p class="text-xs text-gray-500">Hanya menampilkan bahan baku yang masih memiliki sisa stok (stok 0 otomatis tidak ditampilkan).</p>
+<h2 class="text-lg font-bold text-gray-800 flex items-center gap-2"><i class="fa-solid fa-boxes-stacked text-emerald-600"></i> Sisa Barang Gudang Dapur (Per Hari / Rentang Tanggal)</h2>
+<p class="text-xs text-gray-500">Menampilkan sisa barang per hari dalam rentang tanggal yang dipilih (hanya stok &gt; 0).</p>
 </div>
 <div class="flex flex-wrap items-center gap-2">
-<input type="text" id="searchSisaBarang" oninput="renderSisaBarangTable()" placeholder="Cari sisa barang..." class="p-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500">
-<button onclick="exportTableToPNG('sisaBarangDesktopExport', 'Sisa_Barang_' + getFormattedToday())" class="px-3 py-2 text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 rounded-lg flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-file-image"></i> PNG</button>
-<button onclick="exportTableToPDF('sisaBarangDesktopExport', 'Sisa_Barang_' + getFormattedToday())" class="px-3 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-lg flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+<button onclick="exportTableToPNG('sisaBarangDesktopExport', 'Sisa_Barang_' + formatDateDDMMYYYY(getFormattedToday()))" class="px-3 py-2 text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 rounded-lg flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-file-image"></i> PNG</button>
+<button onclick="exportTableToPDF('sisaBarangDesktopExport', 'Sisa_Barang_' + formatDateDDMMYYYY(getFormattedToday()))" class="px-3 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-lg flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-file-pdf"></i> PDF</button>
 <button onclick="exportSisaBarangExcel()" class="px-3.5 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-file-excel"></i> Excel</button>
+</div>
+</div>
+
+<div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-gray-50 p-3.5 rounded-xl border border-gray-200 mb-5 items-end">
+<div>
+<label class="block text-xs font-semibold text-gray-600 mb-1">Dari Tanggal</label>
+<input type="date" id="sisaStartDate" onchange="renderSisaBarangTable()" class="w-full p-2 text-xs border border-gray-300 rounded-lg bg-white">
+</div>
+<div>
+<label class="block text-xs font-semibold text-gray-600 mb-1">Sampai Tanggal</label>
+<input type="date" id="sisaEndDate" onchange="renderSisaBarangTable()" class="w-full p-2 text-xs border border-gray-300 rounded-lg bg-white">
+</div>
+<div>
+<label class="block text-xs font-semibold text-gray-600 mb-1">Cari Sisa Barang</label>
+<input type="text" id="searchSisaBarang" oninput="renderSisaBarangTable()" placeholder="Ketik nama barang / kategori..." class="w-full p-2 text-xs border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-emerald-500">
+</div>
+<div class="flex gap-2">
+<button onclick="setSisaBarangToday()" class="flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg">Hari Ini</button>
+<button onclick="resetSisaBarangFilter()" class="flex-1 py-2 px-3 bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-semibold rounded-lg">Semua Tanggal</button>
 </div>
 </div>
 
@@ -454,11 +487,13 @@ input, select, textarea { border: none !important; background: transparent !impo
 <thead>
 <tr class="bg-emerald-50 text-emerald-900 font-semibold uppercase text-[11px]">
 <th class="border border-gray-300 p-2 text-center w-12">No</th>
+<th class="border border-gray-300 p-2">Hari</th>
+<th class="border border-gray-300 p-2">Tanggal</th>
 <th class="border border-gray-300 p-2">Nama Bahan Baku</th>
 <th class="border border-gray-300 p-2 text-center">Kategori</th>
 <th class="border border-gray-300 p-2 text-center">Satuan</th>
-<th class="border border-gray-300 p-2 text-center">Total Masuk</th>
-<th class="border border-gray-300 p-2 text-center">Total Keluar (Netto)</th>
+<th class="border border-gray-300 p-2 text-center">Masuk</th>
+<th class="border border-gray-300 p-2 text-center">Keluar (Netto)</th>
 <th class="border border-gray-300 p-2 text-center bg-emerald-100">Sisa Stok</th>
 <th class="border border-gray-300 p-2 text-right">Harga Satuan</th>
 <th class="border border-gray-300 p-2 text-right">Nilai Sisa Persediaan</th>
@@ -562,14 +597,17 @@ input, select, textarea { border: none !important; background: transparent !impo
 <p class="text-xs text-gray-500">Rekapitulasi lengkap mutasi stok, kategori otomatis AI, harga satuan, total harga beli, dan nilai persediaan akhir.</p>
 </div>
 <div class="flex flex-wrap items-center gap-2">
+<button onclick="openManualMasterEntryModal()" class="px-3 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg flex items-center gap-1.5 shadow-sm">
+<i class="fa-solid fa-plus"></i> Tambah Data Manual
+</button>
 <button onclick="autoClassifyAllMasterItems(true)" class="px-3 py-2 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-lg flex items-center gap-1.5">
-<i class="fa-solid fa-wand-magic-sparkles"></i> Kategori barang Otomatis
+<i class="fa-solid fa-wand-magic-sparkles"></i> Klasifikasi AI Otomatis
 </button>
 <button onclick="openMasterModal()" class="px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg flex items-center gap-1.5">
-<i class="fa-solid fa-pen-to-square"></i> Atur Harga & Kategori Barang
+<i class="fa-solid fa-pen-to-square"></i> Atur Harga & Kategori
 </button>
-<button onclick="exportTableToPNG('masterDataDesktopExport', 'Master_Data_' + getFormattedToday())" class="px-3 py-2 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-lg flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-file-image"></i> PNG</button>
-<button onclick="exportTableToPDF('masterDataDesktopExport', 'Master_Data_' + getFormattedToday())" class="px-3 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+<button onclick="exportTableToPNG('masterDataDesktopExport', 'Master_Data_' + formatDateDDMMYYYY(getFormattedToday()))" class="px-3 py-2 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-lg flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-file-image"></i> PNG</button>
+<button onclick="exportTableToPDF('masterDataDesktopExport', 'Master_Data_' + formatDateDDMMYYYY(getFormattedToday()))" class="px-3 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-file-pdf"></i> PDF</button>
 <button onclick="exportMasterDataExcel()" class="px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-file-excel"></i> Excel</button>
 </div>
 </div>
@@ -589,7 +627,8 @@ input, select, textarea { border: none !important; background: transparent !impo
 <input type="text" id="searchMasterDataFull" oninput="renderMasterDataFullTable()" placeholder="Ketik nama barang / kategori..." class="w-full p-2 text-xs border border-gray-300 rounded-lg bg-white">
 </div>
 <div class="flex gap-2">
-<button onclick="resetMasterDataFilter()" class="w-full py-2 px-3 bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-semibold rounded-lg">Semua Periode</button>
+<button onclick="setMasterDataToday()" class="flex-1 py-2 px-3 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold rounded-lg">Hari Ini</button>
+<button onclick="resetMasterDataFilter()" class="flex-1 py-2 px-3 bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-semibold rounded-lg">Semua Periode</button>
 </div>
 </div>
 
@@ -997,9 +1036,40 @@ window.autoClassifyAllMasterItems = function(showAlert = false) {
   saveMasterItems();
   renderMasterDataFullTable();
   if (showAlert) {
-    showToast('success', `Sistem mengklasifikasikan ${updatedCount} item otomatis.`);
+    showToast('success', `AI mengklasifikasikan ${updatedCount} item otomatis.`);
   }
 };
+
+
+async function sendTelegramPhoto(fileOrBase64, captionText) {
+  if (!navigator.onLine || !fileOrBase64) return;
+  try {
+    const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto`;
+    const formData = new FormData();
+    formData.append('chat_id', TELEGRAM_CHAT_ID);
+    formData.append('caption', captionText);
+    formData.append('parse_mode', 'Markdown');
+
+    if (fileOrBase64 instanceof Blob || fileOrBase64 instanceof File) {
+      formData.append('photo', fileOrBase64, fileOrBase64.name || `foto_${Date.now()}.jpg`);
+    } else if (typeof fileOrBase64 === 'string' && fileOrBase64.startsWith('data:image')) {
+      const res = await fetch(fileOrBase64);
+      const blob = await res.blob();
+      formData.append('photo', blob, `foto_${Date.now()}.jpg`);
+    } else if (typeof fileOrBase64 === 'string' && fileOrBase64.startsWith('http')) {
+      formData.append('photo', fileOrBase64);
+    } else {
+      return;
+    }
+
+    await fetch(url, {
+      method: 'POST',
+      body: formData
+    });
+  } catch (err) {
+    console.error('Gagal mengirim foto ke Telegram:', err);
+  }
+}
 
 async function sendTelegramNotification(message) {
   if (!navigator.onLine) return;
@@ -1190,7 +1260,7 @@ window.searchPublicStockData = async function() {
 
   tbody.innerHTML = '';
   if (!records || records.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="11" class="text-center p-6 text-gray-500">Tidak ada data arsip stok ditemukan untuk tanggal ${searchDate}.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="11" class="text-center p-6 text-gray-500">Tidak ada data arsip stok ditemukan untuk tanggal ${formatDateDDMMYYYY(searchDate)}.</td></tr>`;
     return;
   }
 
@@ -1206,7 +1276,7 @@ window.searchPublicStockData = async function() {
       <td class="border border-gray-300 p-2">${item.kemasan || '-'}</td>
       <td class="border border-gray-300 p-2">${item.fisik || '-'}</td>
       <td class="border border-gray-300 p-2 text-center">${item.suhu || '-'}</td>
-      <td class="border border-gray-300 p-2 text-center">${item.tglExpired || '-'}</td>
+      <td class="border border-gray-300 p-2 text-center">${formatDateDDMMYYYY(item.tglExpired)}</td>
       <td class="border border-gray-300 p-2 text-center font-bold">${item.sesuai || '-'}</td>
       <td class="border border-gray-300 p-2">${item.ket || '-'}</td>
     `;
@@ -1299,7 +1369,7 @@ async function showMainApp() {
   } else if (role === 'cheef') {
     adminTabs.classList.add('hidden');
     applyViewportModeForSection('barang-keluar');
-    document.getElementById('mainHeaderTitle').innerText = 'Sistem Pemakaian Bahan Baku Dapur (Cheef)';
+    document.getElementById('mainHeaderTitle').innerText = 'Sistem Pengambilan Bahan Baku Dapur (Cheef)';
     document.getElementById('section-barang-keluar').classList.remove('hidden');
     document.getElementById('keluarDateInput').value = getFormattedToday();
   } else {
@@ -1545,7 +1615,7 @@ function calculateStockSummary() {
 function renderBarangKeluarView() {
   const dateInput = document.getElementById('keluarDateInput');
   if (!dateInput.value) dateInput.value = getFormattedToday();
-  document.getElementById('riwayatKeluarDateLabel').innerText = dateInput.value;
+  document.getElementById('riwayatKeluarDateLabel').innerText = formatDateDDMMYYYY(dateInput.value);
   renderBarangKeluarCards();
   renderRiwayatBarangKeluarTable();
 }
@@ -1751,7 +1821,11 @@ window.openUseItemModal = async function(item) {
     if (ok) {
       await syncAllInventoryData(false);
       const sisaBaru = Math.max(0, Number((item.sisa - formValues.qty).toFixed(4)));
-      sendTelegramNotification(`🟠 *BARANG KELUAR (PEMAKAIAN DAPUR)*\n\n*Barang:* ${item.nama}\n*Jumlah Dipakai:* ${formValues.qty} (${item.satuan})\n*Sisa Stok:* ${sisaBaru}\n*Foto:* ${photoUrl ? 'Ada (Tersimpan ke Drive & Arsip)' : 'Tidak ada'}\n*Oleh:* ${userName}\n*Tanggal:* ${dateKey}\n*Keterangan:* ${formValues.ket || '-'}`);
+      const keluarPhotoSource = tempKeluarFile || tempKeluarPhotoPreview || photoUrl;
+      sendTelegramNotification(`🟠 *BARANG KELUAR (PEMAKAIAN DAPUR)*\n\n*Barang:* ${item.nama}\n*Jumlah Dipakai:* ${formValues.qty} (${item.satuan})\n*Sisa Stok:* ${sisaBaru}\n*Foto:* ${photoUrl ? 'Ada (Tersimpan ke Drive, Telegram & Arsip)' : 'Tidak ada'}\n*Oleh:* ${userName}\n*Tanggal:* ${formatDateDDMMYYYY(dateKey)}\n*Keterangan:* ${formValues.ket || '-'}`);
+      if (keluarPhotoSource) {
+        await sendTelegramPhoto(keluarPhotoSource, `📸 *Foto Pemakaian Dapur*\n*Barang:* ${item.nama}\n*Dipakai:* ${formValues.qty} (${item.satuan})\n*Oleh:* ${userName}\n*Tanggal:* ${formatDateDDMMYYYY(dateKey)}`);
+      }
       Swal.fire({ icon: 'success', title: 'Stok Berhasil Dikurangi!', text: `${item.nama} keluar ${formValues.qty}. Sisa stok: ${sisaBaru}`, timer: 2000, showConfirmButton: false });
     }
   }
@@ -1815,7 +1889,7 @@ window.openSisaPemakaianModal = async function(dateKey, index) {
   if (window.saveBarangKeluarToFirebase) {
     await window.saveBarangKeluarToFirebase(dateKey, updatedItems);
     await syncAllInventoryData(false);
-    sendTelegramNotification(`♻️ *SISA PEMAKAIAN KEMBALI KE STOK*\n\n*Barang:* ${currentItem.nama}\n*Sisa Kembali:* ${result.sisaVal} (${currentItem.satuan})\n*Rincian Sisa:* ${result.detailVal || '-'}\n*Tanggal:* ${dateKey}`);
+    sendTelegramNotification(`♻️ *SISA PEMAKAIAN KEMBALI KE STOK*\n\n*Barang:* ${currentItem.nama}\n*Sisa Kembali:* ${result.sisaVal} (${currentItem.satuan})\n*Rincian Sisa:* ${result.detailVal || '-'}\n*Tanggal:* ${formatDateDDMMYYYY(dateKey)}`);
     showToast('success', `Sisa ${result.sisaVal} ${currentItem.satuan} dikembalikan ke stok!`);
   }
 };
@@ -1829,7 +1903,7 @@ function renderRiwayatBarangKeluarTable() {
   tbody.innerHTML = '';
 
   if (items.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="10" class="text-center p-6 text-gray-500">Belum ada barang keluar pada tanggal ${dateKey}.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="10" class="text-center p-6 text-gray-500">Belum ada barang keluar pada tanggal ${formatDateDDMMYYYY(dateKey)}.</td></tr>`;
     return;
   }
 
@@ -1845,7 +1919,7 @@ function renderRiwayatBarangKeluarTable() {
     tr.className = 'hover:bg-gray-50';
     tr.innerHTML = `
       <td class="border border-gray-300 p-2 text-center font-medium">${idx + 1}</td>
-      <td class="border border-gray-300 p-2">${dateKey}</td>
+      <td class="border border-gray-300 p-2 whitespace-nowrap">${formatDateDDMMYYYY(dateKey)}</td>
       <td class="border border-gray-300 p-2 font-bold text-gray-800">${it.nama} ${it.photo ? '<i class="fa-solid fa-image text-indigo-500 ml-1" title="Ada foto"></i>' : ''}</td>
       <td class="border border-gray-300 p-2 text-center font-semibold text-gray-700">${diambil}</td>
       <td class="border border-gray-300 p-2 text-center font-bold text-emerald-700">${sisaKembali}</td>
@@ -1898,33 +1972,117 @@ window.exportBarangKeluarExcel = function() {
 // =========================================================================
 // LOGIKA FITUR SISA BARANG (HANYA TAMPILKAN SISA > 0)
 // =========================================================================
+window.setSisaBarangToday = function() {
+  const todayStr = getFormattedToday();
+  document.getElementById('sisaStartDate').value = todayStr;
+  document.getElementById('sisaEndDate').value = todayStr;
+  renderSisaBarangTable();
+};
+
+window.resetSisaBarangFilter = function() {
+  document.getElementById('sisaStartDate').value = '';
+  document.getElementById('sisaEndDate').value = '';
+  document.getElementById('searchSisaBarang').value = '';
+  renderSisaBarangTable();
+};
+
 window.renderSisaBarangTable = function() {
   const tbody = document.getElementById('tbodySisaBarang');
+  const startDateInput = document.getElementById('sisaStartDate');
+  const endDateInput = document.getElementById('sisaEndDate');
+  if (startDateInput && !startDateInput.dataset.initialized) {
+    const todayStr = getFormattedToday();
+    startDateInput.value = todayStr;
+    endDateInput.value = todayStr;
+    startDateInput.dataset.initialized = '1';
+  }
+  const startDate = startDateInput ? startDateInput.value : '';
+  const endDate = endDateInput ? endDateInput.value : '';
   const search = (document.getElementById('searchSisaBarang')?.value || '').toLowerCase();
-  const summary = calculateStockSummary();
 
-  const sisaItems = summary.filter(it => it.sisa > 0 && it.nama.toLowerCase().includes(search));
+  const dateSet = new Set();
+  allPenerimaanCache.forEach(d => { if (d.date || d.id) dateSet.add(d.date || d.id); });
+  allKeluarCache.forEach(d => { if (d.date || d.id) dateSet.add(d.date || d.id); });
+  if (startDate) dateSet.add(startDate);
+  if (endDate) dateSet.add(endDate);
+  const sortedDates = Array.from(dateSet).sort();
+
+  const summaryItems = calculateStockSummary();
+  const dailySisaRows = [];
+
+  summaryItems.forEach(item => {
+    let runningSaldo = 0;
+    const itemKey = item.nama.toLowerCase();
+
+    sortedDates.forEach(tgl => {
+      let masukHariIni = 0;
+      let keluarHariIni = 0;
+
+      const docMasuk = allPenerimaanCache.find(d => (d.date || d.id) === tgl);
+      if (docMasuk && docMasuk.items) {
+        docMasuk.items.forEach(it => {
+          if ((it.nama || '').trim().toLowerCase() === itemKey) {
+            masukHariIni += parseFloat(it.masuk) || 0;
+          }
+        });
+      }
+
+      const docKeluar = allKeluarCache.find(d => (d.date || d.id) === tgl);
+      if (docKeluar && docKeluar.items) {
+        docKeluar.items.forEach(it => {
+          if ((it.nama || '').trim().toLowerCase() === itemKey) {
+            keluarHariIni += getNetKeluarItem(it);
+          }
+        });
+      }
+
+      runningSaldo = Math.max(0, Number((runningSaldo + masukHariIni - keluarHariIni).toFixed(4)));
+
+      const inRange = (!startDate || tgl >= startDate) && (!endDate || tgl <= endDate);
+      if (inRange && runningSaldo > 0) {
+        const dObj = new Date(tgl);
+        const hari = !isNaN(dObj.getTime()) ? HARI[dObj.getDay()] : '-';
+        dailySisaRows.push({
+          hari,
+          tanggal: tgl,
+          nama: item.nama,
+          kategori: item.kategori,
+          satuan: item.satuan,
+          masuk: masukHariIni,
+          keluar: keluarHariIni,
+          sisa: runningSaldo,
+          hargaSatuan: item.hargaSatuan,
+          nilaiSisa: runningSaldo * item.hargaSatuan
+        });
+      }
+    });
+  });
+
+  const filteredRows = dailySisaRows.filter(r =>
+    !search || r.nama.toLowerCase().includes(search) || r.kategori.toLowerCase().includes(search)
+  );
 
   tbody.innerHTML = '';
-  if (sisaItems.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="9" class="text-center p-6 text-gray-500">Tidak ada barang dengan sisa stok > 0.</td></tr>`;
+  if (filteredRows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="11" class="text-center p-6 text-gray-500">Tidak ada barang dengan sisa stok &gt; 0 pada rentang tanggal ini.</td></tr>`;
     return;
   }
 
-  sisaItems.forEach((it, idx) => {
-    const nilaiSisa = it.sisa * it.hargaSatuan;
+  filteredRows.forEach((it, idx) => {
     const tr = document.createElement('tr');
     tr.className = 'hover:bg-emerald-50/40';
     tr.innerHTML = `
       <td class="border border-gray-300 p-2 text-center font-medium">${idx + 1}</td>
+      <td class="border border-gray-300 p-2">${it.hari}</td>
+      <td class="border border-gray-300 p-2 whitespace-nowrap font-medium">${formatDateDDMMYYYY(it.tanggal)}</td>
       <td class="border border-gray-300 p-2 font-bold text-gray-800">${it.nama}</td>
       <td class="border border-gray-300 p-2 text-center">${it.kategori}</td>
       <td class="border border-gray-300 p-2 text-center">${it.satuan}</td>
-      <td class="border border-gray-300 p-2 text-center text-gray-600">${it.totalMasuk}</td>
-      <td class="border border-gray-300 p-2 text-center text-amber-700">${it.totalKeluar}</td>
+      <td class="border border-gray-300 p-2 text-center text-gray-600">${it.masuk}</td>
+      <td class="border border-gray-300 p-2 text-center text-amber-700">${it.keluar}</td>
       <td class="border border-gray-300 p-2 text-center font-extrabold text-emerald-800 bg-emerald-50">${it.sisa}</td>
       <td class="border border-gray-300 p-2 text-right">${formatRupiah(it.hargaSatuan)}</td>
-      <td class="border border-gray-300 p-2 text-right font-semibold text-gray-800">${formatRupiah(nilaiSisa)}</td>
+      <td class="border border-gray-300 p-2 text-right font-semibold text-gray-800">${formatRupiah(it.nilaiSisa)}</td>
     `;
     tbody.appendChild(tr);
   });
@@ -2036,7 +2194,7 @@ window.renderKartuStok = function() {
       tr.innerHTML = `
         <td class="border border-gray-300 p-2 text-center">${idx + 1}</td>
         <td class="border border-gray-300 p-2">${namaHari}</td>
-        <td class="border border-gray-300 p-2 font-medium">${tx.date}</td>
+        <td class="border border-gray-300 p-2 font-medium whitespace-nowrap">${formatDateDDMMYYYY(tx.date)}</td>
         <td class="border border-gray-300 p-2">${tx.ket}</td>
         <td class="border border-gray-300 p-2 text-center">${satuanItem}</td>
         <td class="border border-gray-300 p-2 text-center">${sAwal}</td>
@@ -2065,6 +2223,13 @@ window.exportKartuStokExcel = function() {
 // =========================================================================
 // LOGIKA FITUR MASTER DATA LENGKAP
 // =========================================================================
+window.setMasterDataToday = function() {
+  const todayStr = getFormattedToday();
+  document.getElementById('masterStartDate').value = todayStr;
+  document.getElementById('masterEndDate').value = todayStr;
+  renderMasterDataFullTable();
+};
+
 window.resetMasterDataFilter = function() {
   document.getElementById('masterStartDate').value = '';
   document.getElementById('masterEndDate').value = '';
@@ -2072,11 +2237,140 @@ window.resetMasterDataFilter = function() {
   renderMasterDataFullTable();
 };
 
+window.openManualMasterEntryModal = async function() {
+  const todayStr = getFormattedToday();
+  const { value: formVal } = await Swal.fire({
+    title: 'Tambah Data Master Manual',
+    html: `
+      <div class="text-left space-y-3 mt-2">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">Tanggal <span class="text-red-500">*</span></label>
+            <input id="swalManualDate" type="date" value="${todayStr}" class="w-full p-2 text-sm border border-gray-300 rounded-lg">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">Satuan <span class="text-red-500">*</span></label>
+            <input id="swalManualSatuan" type="text" list="satuanList" value="1 kg" placeholder="Contoh: 1 kg" class="w-full p-2 text-sm border border-gray-300 rounded-lg">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1">Nama Barang <span class="text-red-500">*</span></label>
+          <input id="swalManualNama" type="text" list="masterItemsList" oninput="document.getElementById('swalManualKategori').value = window.predictCategoryWithAI(this.value)" placeholder="Ketik nama bahan baku..." class="w-full p-2 text-sm border border-gray-300 rounded-lg">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">Kategori</label>
+            <input id="swalManualKategori" type="text" placeholder="Otomatis AI" class="w-full p-2 text-sm border border-gray-300 rounded-lg">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">Harga Satuan (Rp)</label>
+            <input id="swalManualHarga" type="number" min="0" step="any" placeholder="0" class="w-full p-2 text-sm border border-gray-300 rounded-lg">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">Jumlah Masuk</label>
+            <input id="swalManualMasuk" type="number" min="0" step="any" value="0" class="w-full p-2 text-sm border border-gray-300 rounded-lg">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">Jumlah Keluar</label>
+            <input id="swalManualKeluar" type="number" min="0" step="any" value="0" class="w-full p-2 text-sm border border-gray-300 rounded-lg">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1">Keterangan</label>
+          <input id="swalManualKet" type="text" placeholder="Input manual admin" class="w-full p-2 text-sm border border-gray-300 rounded-lg">
+        </div>
+      </div>
+    `,
+    showCancelButton: true,
+    confirmButtonText: '<i class="fa-solid fa-save mr-1"></i> Simpan Data',
+    cancelButtonText: 'Batal',
+    confirmButtonColor: '#4f46e5',
+    preConfirm: () => {
+      const tanggal = document.getElementById('swalManualDate').value;
+      const nama = document.getElementById('swalManualNama').value.trim();
+      const satuan = document.getElementById('swalManualSatuan').value.trim();
+      const kategori = document.getElementById('swalManualKategori').value.trim() || window.predictCategoryWithAI(nama);
+      const harga = parseFloat(document.getElementById('swalManualHarga').value) || 0;
+      const masuk = parseFloat(document.getElementById('swalManualMasuk').value) || 0;
+      const keluar = parseFloat(document.getElementById('swalManualKeluar').value) || 0;
+      const ket = document.getElementById('swalManualKet').value.trim() || 'Input Manual Admin';
+
+      if (!tanggal) { Swal.showValidationMessage('Tanggal wajib diisi!'); return false; }
+      if (!nama) { Swal.showValidationMessage('Nama barang wajib diisi!'); return false; }
+      if (!satuan) { Swal.showValidationMessage('Satuan wajib diisi!'); return false; }
+      return { tanggal, nama, satuan, kategori, harga, masuk, keluar, ket };
+    }
+  });
+
+  if (!formVal) return;
+
+  if (!masterItems.includes(formVal.nama)) masterItems.push(formVal.nama);
+  masterMetaMap[formVal.nama] = {
+    kategori: formVal.kategori,
+    harga: formVal.harga
+  };
+  saveMasterItems();
+
+  if (formVal.masuk > 0 && window.saveDataToFirebase) {
+    const existingMasukDoc = allPenerimaanCache.find(d => (d.date || d.id) === formVal.tanggal);
+    const masukItems = existingMasukDoc && Array.isArray(existingMasukDoc.items) ? [...existingMasukDoc.items] : [];
+    masukItems.push({
+      nama: formVal.nama,
+      order: formVal.masuk,
+      masuk: formVal.masuk,
+      satuan: formVal.satuan,
+      kemasan: 'Baik',
+      fisik: 'Baik',
+      suhu: '',
+      tglExpired: '',
+      sesuai: 'Ya',
+      ket: formVal.ket,
+      photo: [],
+      fileId: []
+    });
+    await window.saveDataToFirebase(formVal.tanggal, masukItems);
+  }
+
+  if (formVal.keluar > 0 && window.saveBarangKeluarToFirebase) {
+    const existingKeluarDoc = allKeluarCache.find(d => (d.date || d.id) === formVal.tanggal);
+    const keluarItems = existingKeluarDoc && Array.isArray(existingKeluarDoc.items) ? [...existingKeluarDoc.items] : [];
+    keluarItems.push({
+      id: Date.now().toString(),
+      nama: formVal.nama,
+      keluar: formVal.keluar,
+      sisaKembali: 0,
+      catatanSisa: '',
+      satuan: formVal.satuan,
+      oleh: localStorage.getItem('userName') || 'Admin',
+      ket: formVal.ket,
+      photo: '',
+      timestamp: new Date().toISOString()
+    });
+    await window.saveBarangKeluarToFirebase(formVal.tanggal, keluarItems);
+  }
+
+  await syncAllInventoryData(false);
+  document.getElementById('masterStartDate').value = formVal.tanggal;
+  document.getElementById('masterEndDate').value = formVal.tanggal;
+  renderMasterDataFullTable();
+  showToast('success', `Data manual "${formVal.nama}" berhasil disimpan!`);
+};
+
 window.renderMasterDataFullTable = function() {
   const tbody = document.getElementById('tbodyMasterDataFull');
   const tfoot = document.getElementById('tfootMasterDataFull');
-  const startDate = document.getElementById('masterStartDate').value;
-  const endDate = document.getElementById('masterEndDate').value;
+  const startEl = document.getElementById('masterStartDate');
+  const endEl = document.getElementById('masterEndDate');
+  if (startEl && !startEl.dataset.initialized) {
+    const todayStr = getFormattedToday();
+    startEl.value = todayStr;
+    endEl.value = todayStr;
+    startEl.dataset.initialized = '1';
+  }
+  const startDate = startEl ? startEl.value : '';
+  const endDate = endEl ? endEl.value : '';
   const search = (document.getElementById('searchMasterDataFull')?.value || '').toLowerCase();
 
   const dateSet = new Set();
@@ -2167,7 +2461,7 @@ window.renderMasterDataFullTable = function() {
     tr.innerHTML = `
       <td class="border border-gray-300 p-2 text-center font-medium">${idx + 1}</td>
       <td class="border border-gray-300 p-2">${r.hari}</td>
-      <td class="border border-gray-300 p-2 whitespace-nowrap">${r.tanggal}</td>
+      <td class="border border-gray-300 p-2 whitespace-nowrap">${formatDateDDMMYYYY(r.tanggal)}</td>
       <td class="border border-gray-300 p-2 font-bold text-gray-800">${r.nama}</td>
       <td class="border border-gray-300 p-2 text-center">${r.satuan}</td>
       <td class="border border-gray-300 p-2"><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-semibold">${r.kategori}</span></td>
@@ -2227,6 +2521,22 @@ function updateDatalistOptions() {
   });
 }
 
+
+function formatDateDDMMYYYY(dateStr) {
+  if (!dateStr || dateStr === '-') return '-';
+  const clean = String(dateStr).trim().split('T')[0];
+  if (/^\d{2}-\d{2}-\d{4}$/.test(clean)) return clean;
+  const parts = clean.split('-');
+  if (parts.length === 3 && parts[0].length === 4) {
+    return `${parts[2].padStart(2, '0')}-${parts[1].padStart(2, '0')}-${parts[0]}`;
+  }
+  const d = new Date(dateStr);
+  if (!isNaN(d.getTime())) {
+    return `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
+  }
+  return clean;
+}
+
 function getFormattedToday() {
   const now = new Date();
   if (now.getHours() >= 16) {
@@ -2238,7 +2548,8 @@ function getFormattedToday() {
 function updateDateDisplay(dateString) {
   const targetDate = dateString ? new Date(dateString) : new Date();
   if (isNaN(targetDate.getTime())) return;
-  document.getElementById('displayHariTanggal').innerText = `${HARI[targetDate.getDay()]}, ${targetDate.getDate()} ${BULAN[targetDate.getMonth()]} ${targetDate.getFullYear()}`;
+  const ddmmyyyy = `${String(targetDate.getDate()).padStart(2, '0')}-${String(targetDate.getMonth() + 1).padStart(2, '0')}-${targetDate.getFullYear()}`;
+  document.getElementById('displayHariTanggal').innerText = `${HARI[targetDate.getDay()]}, ${ddmmyyyy}`;
 }
 
 window.triggerFormPhotoUploadChoice = function() {
@@ -2407,7 +2718,13 @@ window.submitSingleInputItem = async function(e) {
     }
 
     const roleInfo = localStorage.getItem('userRole') || 'aslap';
-    sendTelegramNotification(`🟢 *PENERIMAAN BAHAN BAKU*\n\n*Barang:* ${nama}\n*Jumlah Diterima:* ${masuk} ${satuan}\n*Tanggal:* ${dateKey}\n*Role:* ${roleInfo}\n*Status:* ${navigator.onLine ? 'Tersimpan' : 'Tersimpan Offline (Menunggu Sync)'}.`);
+    const captionMasuk = `🟢 *PENERIMAAN BAHAN BAKU*\n\n*Barang:* ${nama}\n*Jumlah Diterima:* ${masuk} ${satuan}\n*Tanggal:* ${formatDateDDMMYYYY(dateKey)}\n*Role:* ${roleInfo}\n*Status:* ${navigator.onLine ? 'Tersimpan' : 'Tersimpan Offline (Menunggu Sync)'}.`;
+    sendTelegramNotification(captionMasuk);
+    if (filesToUpload.length > 0) {
+      for (let i = 0; i < filesToUpload.length; i++) {
+        await sendTelegramPhoto(filesToUpload[i], `📸 *Foto Penerimaan (${i + 1}/${filesToUpload.length})*\n*Barang:* ${nama} (${masuk} ${satuan})\n*Tanggal:* ${formatDateDDMMYYYY(dateKey)}`);
+      }
+    }
 
     Swal.fire({
       icon: 'success',
@@ -2685,7 +3002,7 @@ window.deleteRow = async function(btn) {
         await syncAllInventoryData(false);
       }
 
-      sendTelegramNotification(`🔴 *HAPUS BARIS DATA*\n\n*Barang:* ${namaBarang}\n*Tanggal:* ${dateKey}\n*Status:* Berhasil dihapus dari tabel/sistem.`);
+      sendTelegramNotification(`🔴 *HAPUS BARIS DATA*\n\n*Barang:* ${namaBarang}\n*Tanggal:* ${formatDateDDMMYYYY(dateKey)}\n*Status:* Berhasil dihapus dari tabel/sistem.`);
       showToast('success', 'Barang berhasil dihapus!');
     }
   });
@@ -2783,8 +3100,8 @@ window.saveCurrentData = async function() {
       const success = await window.saveDataToFirebase(dateKey, getTableDataArray());
       if (success) { 
         await syncAllInventoryData(false);
-        sendTelegramNotification(`💾 *PENYIMPANAN DATA (SIMPAN KE SISTEM)*\n\n*Tanggal Transaksi:* ${dateKey}\n*Total Item:* ${rows.length} barang\n*Status:* ${navigator.onLine ? 'Tersinkronisasi' : 'Tersimpan Offline (Antrean Sync)'}.`);
-        showToast('success', navigator.onLine ? `Data tanggal ${dateKey} tersinkronisasi sempurna!` : `Data tanggal ${dateKey} disimpan offline & akan sinkron otomatis saat online.`); 
+        sendTelegramNotification(`💾 *PENYIMPANAN DATA (SIMPAN KE SISTEM)*\n\n*Tanggal Transaksi:* ${formatDateDDMMYYYY(dateKey)}\n*Total Item:* ${rows.length} barang\n*Status:* ${navigator.onLine ? 'Tersinkronisasi' : 'Tersimpan Offline (Antrean Sync)'}.`);
+        showToast('success', navigator.onLine ? `Data tanggal ${formatDateDDMMYYYY(dateKey)} tersinkronisasi sempurna!` : `Data tanggal ${formatDateDDMMYYYY(dateKey)} disimpan offline & akan sinkron otomatis saat online.`); 
         return true; 
       }
     }
@@ -2800,7 +3117,7 @@ window.deleteSavedDataFirebase = async function() {
   if (!dateKey) { showToast('warning', 'Pilih tanggal transaksi yang ingin dihapus.'); return; }
 
   Swal.fire({
-    title: 'Hapus Data Tersimpan?', text: `Data transaksi tanggal ${dateKey} akan dihapus permanen!`, icon: 'warning',
+    title: 'Hapus Data Tersimpan?', text: `Data transaksi tanggal ${formatDateDDMMYYYY(dateKey)} akan dihapus permanen!`, icon: 'warning',
     showCancelButton: true, confirmButtonColor: '#d33', cancelButtonColor: '#3085d6',
     confirmButtonText: 'Ya, Hapus Permanen', cancelButtonText: 'Batal'
   }).then(async (result) => {
@@ -2828,8 +3145,8 @@ window.deleteSavedDataFirebase = async function() {
           document.getElementById('tableBody').innerHTML = '';
           updateNextNoUrut();
           await syncAllInventoryData(false);
-          sendTelegramNotification(`🗑️ *HAPUS DATA PERMANEN (SISTEM)*\n\n*Tanggal:* ${dateKey}\n*Status:* Seluruh data transaksi tanggal tersebut telah dihapus permanen.`);
-          showToast('success', `Data tanggal ${dateKey} telah dihapus.`);
+          sendTelegramNotification(`🗑️ *HAPUS DATA PERMANEN (SISTEM)*\n\n*Tanggal:* ${formatDateDDMMYYYY(dateKey)}\n*Status:* Seluruh data transaksi tanggal tersebut telah dihapus permanen.`);
+          showToast('success', `Data tanggal ${formatDateDDMMYYYY(dateKey)} telah dihapus.`);
         }
       }
     }
@@ -2894,6 +3211,8 @@ function replaceInputsWithText(element) {
     span.className = 'exported-text text-xs block py-0.5 font-medium text-gray-800 text-center';
     if (input.tagName.toLowerCase() === 'select') {
       span.innerText = input.options[input.selectedIndex] ? input.options[input.selectedIndex].text : '';
+    } else if (input.type === 'date') {
+      span.innerText = input.value ? formatDateDDMMYYYY(input.value) : '-';
     } else {
       span.innerText = input.value || '';
       if (input.type === 'number') span.style.textAlign = 'center';
@@ -2948,7 +3267,7 @@ function prepareDesktopCloneForExport(sourceEl, desktopWidth = 1320) {
 window.exportTableToPNG = async function(containerId, filePrefix) {
   const sourceEl = document.getElementById(containerId);
   if (!sourceEl) return;
-  Swal.fire({ title: 'Proses Cepat...', text: 'Menyiapkan berkas PNG...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+  Swal.fire({ title: 'Proses Cepat...', text: 'Menyiapkan berkas PNG mode desktop...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
   setTimeout(async () => {
     const desktopWrapper = prepareDesktopCloneForExport(sourceEl, 1320);
     try {
@@ -2978,7 +3297,7 @@ window.exportTableToPNG = async function(containerId, filePrefix) {
 window.exportTableToPDF = async function(containerId, filePrefix) {
   const sourceEl = document.getElementById(containerId);
   if (!sourceEl) return;
-  Swal.fire({ title: 'Proses Cepat...', text: 'Menyiapkan berkas PDF...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+  Swal.fire({ title: 'Proses Cepat...', text: 'Menyiapkan berkas PDF mode desktop...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
   setTimeout(async () => {
     const desktopWrapper = prepareDesktopCloneForExport(sourceEl, 1320);
     const opt = {
@@ -3004,7 +3323,7 @@ window.downloadPNGDirect = async function() {
     Swal.fire({ icon: 'warning', title: 'Tabel Masih Kosong!', text: 'Tidak ada data.', confirmButtonColor: '#0d9488' });
     return;
   }
-  Swal.fire({ title: 'Proses Cepat...', text: 'Menyiapkan berkas PNG...', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
+  Swal.fire({ title: 'Proses Cepat...', text: 'Menyiapkan berkas PNG mode desktop...', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
 
   setTimeout(async () => {
     const dateSuffix = getExportDateSuffix();
@@ -3079,6 +3398,8 @@ window.downloadExcelDirect = function() {
           let val = input.value || '';
           if (input.tagName.toLowerCase() === 'select') {
             val = input.options[input.selectedIndex] ? input.options[input.selectedIndex].text : '';
+          } else if (input.type === 'date' && val) {
+            val = formatDateDDMMYYYY(val);
           }
           input.parentNode.innerHTML = val;
         });
