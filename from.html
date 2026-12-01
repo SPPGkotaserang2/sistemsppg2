@@ -2948,7 +2948,7 @@ function prepareDesktopCloneForExport(sourceEl, desktopWidth = 1320) {
 window.exportTableToPNG = async function(containerId, filePrefix) {
   const sourceEl = document.getElementById(containerId);
   if (!sourceEl) return;
-  Swal.fire({ title: 'Proses Cepat...', text: 'Menyiapkan berkas PNG mode desktop...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+  Swal.fire({ title: 'Proses Cepat...', text: 'Menyiapkan berkas PNG...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
   setTimeout(async () => {
     const desktopWrapper = prepareDesktopCloneForExport(sourceEl, 1320);
     try {
@@ -2978,7 +2978,7 @@ window.exportTableToPNG = async function(containerId, filePrefix) {
 window.exportTableToPDF = async function(containerId, filePrefix) {
   const sourceEl = document.getElementById(containerId);
   if (!sourceEl) return;
-  Swal.fire({ title: 'Proses Cepat...', text: 'Menyiapkan berkas PDF mode desktop...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+  Swal.fire({ title: 'Proses Cepat...', text: 'Menyiapkan berkas PDF...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
   setTimeout(async () => {
     const desktopWrapper = prepareDesktopCloneForExport(sourceEl, 1320);
     const opt = {
@@ -3004,7 +3004,7 @@ window.downloadPNGDirect = async function() {
     Swal.fire({ icon: 'warning', title: 'Tabel Masih Kosong!', text: 'Tidak ada data.', confirmButtonColor: '#0d9488' });
     return;
   }
-  Swal.fire({ title: 'Proses Cepat...', text: 'Menyiapkan berkas PNG mode desktop...', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
+  Swal.fire({ title: 'Proses Cepat...', text: 'Menyiapkan berkas PNG...', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
 
   setTimeout(async () => {
     const dateSuffix = getExportDateSuffix();
