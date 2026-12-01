@@ -76,7 +76,6 @@
         .sync-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; border: 1px solid #cbd5e0; background: #edf2f7; color: #2d3748; }
         .sync-badge.online { background: #e6fffa; border-color: #38b2ac; color: #234e52; }
         .sync-badge.offline { background: #fff5f5; border-color: #f56565; color: #742a2a; }
-        .sync-badge.syncing { background: #ebf8ff; border-color: #4299e1; color: #2a4365; }
 
         .info-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
         .widget-box { background: #f8f9fa; border: 1px solid #e2e8f0; padding: 15px; border-radius: 8px; }
@@ -337,7 +336,7 @@
         </div>
     </div>
 
-    <!-- SCRIPT UTAMA -->
+    <!-- SCRIPT UTAMA (TANPA SINKRON LATAR BELAKANG) -->
     <script type="module">
         const firebaseConfig = {
             apiKey: "AIzaSyCYvyZIklL4PxS-MpErPNAKuTdAP-4UANM",
@@ -356,17 +355,14 @@
         let unsubscribeSnapshot = null;
 
         let globalDatabaseBarang = [];
-        let pendingQueue = [];
-        let isSyncingBackground = false;
         let currentFilterMode = 'hariIni';
         let currentRentang = { dari: '', sampai: '' };
         let idItemYangAkanDihapus = null;
 
-        const DB_NAME = "SopprOfflineDB_v1";
+        const DB_NAME = "SopprLocalDB_v2";
         const STORE_ITEMS = "transaksi_items";
-        const STORE_QUEUE = "sync_queue";
 
-        function openOfflineDB() {
+        function openLocalDB() {
             return new Promise((resolve, reject) => {
                 if (!('indexedDB' in window)) {
                     reject(new Error("IndexedDB tidak didukung browser ini."));
@@ -378,9 +374,6 @@
                     if (!idb.objectStoreNames.contains(STORE_ITEMS)) {
                         idb.createObjectStore(STORE_ITEMS, { keyPath: "id" });
                     }
-                    if (!idb.objectStoreNames.contains(STORE_QUEUE)) {
-                        idb.createObjectStore(STORE_QUEUE, { keyPath: "queueId", autoIncrement: true });
-                    }
                 };
                 req.onsuccess = () => resolve(req.result);
                 req.onerror = () => reject(req.error);
@@ -388,7 +381,7 @@
         }
 
         async function saveAllItemsLocal(items) {
-            const idb = await openOfflineDB();
+            const idb = await openLocalDB();
             const tx = idb.transaction(STORE_ITEMS, "readwrite");
             const store = tx.objectStore(STORE_ITEMS);
             await new Promise((resolve, reject) => {
@@ -406,7 +399,7 @@
         }
 
         async function putItemLocal(item) {
-            const idb = await openOfflineDB();
+            const idb = await openLocalDB();
             const tx = idb.transaction(STORE_ITEMS, "readwrite");
             tx.objectStore(STORE_ITEMS).put(item);
             return new Promise((resolve, reject) => {
@@ -416,7 +409,7 @@
         }
 
         async function deleteItemLocal(id) {
-            const idb = await openOfflineDB();
+            const idb = await openLocalDB();
             const tx = idb.transaction(STORE_ITEMS, "readwrite");
             tx.objectStore(STORE_ITEMS).delete(id);
             return new Promise((resolve, reject) => {
@@ -426,7 +419,7 @@
         }
 
         async function getAllItemsLocal() {
-            const idb = await openOfflineDB();
+            const idb = await openLocalDB();
             const tx = idb.transaction(STORE_ITEMS, "readonly");
             const req = tx.objectStore(STORE_ITEMS).getAll();
             return new Promise((resolve, reject) => {
@@ -435,53 +428,19 @@
             });
         }
 
-        async function enqueueSyncTask(task) {
-            const idb = await openOfflineDB();
-            const tx = idb.transaction(STORE_QUEUE, "readwrite");
-            tx.objectStore(STORE_QUEUE).add({ ...task, createdAt: Date.now() });
-            return new Promise((resolve, reject) => {
-                tx.oncomplete = () => resolve();
-                tx.onerror = () => reject(tx.error);
-            });
-        }
-
-        async function getQueueTasks() {
-            const idb = await openOfflineDB();
-            const tx = idb.transaction(STORE_QUEUE, "readonly");
-            const req = tx.objectStore(STORE_QUEUE).getAll();
-            return new Promise((resolve, reject) => {
-                req.onsuccess = () => resolve(req.result || []);
-                req.onerror = () => reject(req.error);
-            });
-        }
-
-        async function removeQueueTask(queueId) {
-            const idb = await openOfflineDB();
-            const tx = idb.transaction(STORE_QUEUE, "readwrite");
-            tx.objectStore(STORE_QUEUE).delete(queueId);
-            return new Promise((resolve, reject) => {
-                tx.oncomplete = () => resolve();
-                tx.onerror = () => reject(tx.error);
-            });
-        }
-
         function isOnlineNow() {
             return navigator.onLine;
         }
 
-        function updateSyncBadge() {
+        function updateConnectionBadge() {
             const badge = document.getElementById('syncStatusBadge');
             if (!badge) return;
-            const qCount = pendingQueue.length;
-            if (isSyncingBackground) {
-                badge.className = "sync-badge syncing";
-                badge.innerText = `🔄 Sinkronisasi Data (${qCount})...`;
-            } else if (!isOnlineNow()) {
+            if (!isOnlineNow()) {
                 badge.className = "sync-badge offline";
-                badge.innerText = qCount > 0 ? `📴 Offline (${qCount} antre)` : "📴 Mode Offline";
+                badge.innerText = "📴 Offline";
             } else {
                 badge.className = "sync-badge online";
-                badge.innerText = qCount > 0 ? `🌐 Online (${qCount} menunggu sinkron)` : "🌐 Online & Tersinkron";
+                badge.innerText = "🌐 Online";
             }
         }
 
@@ -561,21 +520,17 @@
                 firestoreApi = fsMod;
                 return true;
             } catch (e) {
-                console.warn("Firebase cloud belum tersedia (mungkin offline):", e);
+                console.warn("Firebase cloud belum tersedia:", e);
                 return false;
             }
         }
 
         async function refreshLocalStateAndUI() {
-            const [localItems, queueList] = await Promise.all([
-                getAllItemsLocal(),
-                getQueueTasks()
-            ]);
-            pendingQueue = queueList;
+            const localItems = await getAllItemsLocal();
             globalDatabaseBarang = localItems.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
             updateDatalistBarang();
             refreshTampilanAktif();
-            updateSyncBadge();
+            updateConnectionBadge();
         }
 
         async function uploadFotoKeAppsScript(fotoObj, tanggal, namaBarang) {
@@ -599,10 +554,9 @@
             if (result.status === "success") {
                 return { fileId: result.fileId || "", fileUrl: result.fileUrl || fotoObj.dataUrl };
             }
-            throw new Error(result.message || "Gagal upload foto ke Sistem");
+            throw new Error(result.message || "Gagal upload foto ke Drive");
         }
 
-        // Upload langsung semua foto yang dipilih saat submit (tidak diantrekan ke latar belakang)
         async function uploadSemuaFotoLangsung(preparedPhotos, tanggal, namaBarang) {
             const uploadedIds = [];
             const uploadedUrls = [];
@@ -614,7 +568,7 @@
                     if (up.fileId) uploadedIds.push(up.fileId);
                     if (up.fileUrl) uploadedUrls.push(up.fileUrl);
                 } catch (err) {
-                    console.error("Gagal upload langsung foto ke Sistem :", err);
+                    console.error("Gagal upload langsung foto ke Drive:", err);
                     failedPhotos.push({ photo: p, error: err.message || "Gagal upload" });
                 }
             }
@@ -622,115 +576,15 @@
             return { uploadedIds, uploadedUrls, failedPhotos };
         }
 
-        // Sinkronisasi data transaksi saja (foto tidak lagi ditunda/disinkron di latar belakang)
-        async function syncBackgroundQueue() {
-            if (isSyncingBackground || !isOnlineNow()) {
-                updateSyncBadge();
-                return;
-            }
-
-            const tasks = await getQueueTasks();
-            pendingQueue = tasks;
-            if (tasks.length === 0) {
-                updateSyncBadge();
-                return;
-            }
-
-            const cloudReady = await initCloudIfAvailable();
-            if (!cloudReady) {
-                updateSyncBadge();
-                return;
-            }
-
-            isSyncingBackground = true;
-            updateSyncBadge();
-            let syncedCount = 0;
-
-            try {
-                for (const task of tasks) {
-                    if (!isOnlineNow()) break;
-
-                    if (task.type === 'ADD') {
-                        const docPayload = {
-                            tanggal: task.payload.tanggal,
-                            hari: task.payload.hari,
-                            namaBarang: task.payload.namaBarang,
-                            satuan: task.payload.satuan,
-                            jmlKeluar: task.payload.jmlKeluar,
-                            jmlMasuk: task.payload.jmlMasuk,
-                            yangAmbil: task.payload.yangAmbil,
-                            yangMenerima: task.payload.yangMenerima,
-                            keterangan: task.payload.keterangan,
-                            timestamp: task.payload.timestamp,
-                            fileUrls: task.payload.fileUrls || [],
-                            fileIds: task.payload.fileIds || [],
-                            fileUrl: task.payload.fileUrl || "",
-                            fileId: task.payload.fileId || ""
-                        };
-
-                        const { collection, addDoc } = firestoreApi;
-                        const docRef = await addDoc(collection(db, "transaksiBarang"), docPayload);
-
-                        await deleteItemLocal(task.localId);
-                        await putItemLocal({
-                            id: docRef.id,
-                            ...docPayload,
-                            _localPreviewUrls: docPayload.fileUrls,
-                            _syncStatus: "synced"
-                        });
-                        await removeQueueTask(task.queueId);
-                        syncedCount++;
-                    } else if (task.type === 'UPDATE') {
-                        const updatePayload = { ...task.payload };
-                        const { doc, updateDoc } = firestoreApi;
-                        await updateDoc(doc(db, "transaksiBarang", task.targetId), updatePayload);
-                        await removeQueueTask(task.queueId);
-                        syncedCount++;
-                    } else if (task.type === 'DELETE') {
-                        if (task.fileIds && task.fileIds.length > 0 && APPS_SCRIPT_URL !== "ISI_URL_WEB_APP_APPS_SCRIPT_ANDA_DI_SINI") {
-                            for (const fId of task.fileIds) {
-                                if (!fId) continue;
-                                try {
-                                    await fetch(APPS_SCRIPT_URL, {
-                                        method: 'POST',
-                                        mode: 'cors',
-                                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                                        body: JSON.stringify({ action: "delete", fileId: fId })
-                                    });
-                                } catch (e) {
-                                    console.warn("Hapus file cloud gagal:", e);
-                                }
-                            }
-                        }
-
-                        if (!String(task.targetId).startsWith("local_")) {
-                            const { doc, deleteDoc } = firestoreApi;
-                            await deleteDoc(doc(db, "transaksiBarang", task.targetId)).catch(() => {});
-                        }
-                        await deleteItemLocal(task.targetId);
-                        await removeQueueTask(task.queueId);
-                        syncedCount++;
-                    }
-                }
-            } finally {
-                isSyncingBackground = false;
-                await refreshLocalStateAndUI();
-                if (syncedCount > 0) {
-                    showToast(`${syncedCount} data transaksi berhasil disinkronkan.`, "success");
-                }
-            }
-        }
-
         window.addEventListener("online", () => {
-            updateSyncBadge();
-            showToast("Koneksi internet tersambung. Sinkronisasi data berjalan...", "info");
+            updateConnectionBadge();
+            showToast("Koneksi internet tersambung.", "info");
             inisialisasiDashboard();
-            syncBackgroundQueue();
         });
 
         window.addEventListener("offline", () => {
-            updateSyncBadge();
-            showToast("Koneksi terputus. Mode offline aktif .", "info");
+            updateConnectionBadge();
+            showToast("Koneksi terputus (Mode Offline).", "info");
         });
 
         window.onload = async function() {
@@ -742,11 +596,8 @@
             rotasiKata();
             updateLiveClock();
             setInterval(updateLiveClock, 1000);
-            setInterval(() => {
-                if (isOnlineNow()) syncBackgroundQueue();
-            }, 15000);
             handleJumlahChange();
-            updateSyncBadge();
+            updateConnectionBadge();
 
             await refreshLocalStateAndUI();
 
@@ -777,25 +628,15 @@
             unsubscribeSnapshot = onSnapshot(q, async (snapshot) => {
                 const cloudItems = [];
                 snapshot.forEach((docSnap) => {
-                    cloudItems.push({ id: docSnap.id, ...docSnap.data(), _syncStatus: "synced" });
+                    cloudItems.push({ id: docSnap.id, ...docSnap.data() });
                 });
 
-                const currentLocal = await getAllItemsLocal();
-                const localUnsynced = currentLocal.filter(i => i._syncStatus === "pending" || String(i.id).startsWith("local_"));
-                const mergedMap = new Map();
-
-                cloudItems.forEach(item => mergedMap.set(item.id, item));
-                localUnsynced.forEach(item => {
-                    if (!mergedMap.has(item.id)) mergedMap.set(item.id, item);
-                });
-
-                const mergedList = Array.from(mergedMap.values()).sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-                await saveAllItemsLocal(mergedList);
+                const sortedCloud = cloudItems.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+                await saveAllItemsLocal(sortedCloud);
                 await refreshLocalStateAndUI();
-                syncBackgroundQueue();
             }, (error) => {
                 console.error("Gagal memuat data cloud:", error);
-                updateSyncBadge();
+                updateConnectionBadge();
             });
         }
 
@@ -989,13 +830,13 @@
             const hasSelectedFiles = !!(fileInput.files && fileInput.files.length > 0);
 
             if (hasSelectedFiles && !isOnlineNow()) {
-                showToast("Upload foto ke Ssistem membutuhkan koneksi internet. Hubungkan internet lalu coba lagi.", "error");
+                showToast("Upload foto ke Drive membutuhkan koneksi internet. Hubungkan internet lalu coba lagi.", "error");
                 return;
             }
 
             try {
                 btnSimpan.disabled = true;
-                btnSimpan.innerText = hasSelectedFiles ? "Mengupload Foto..." : "Memproses ke Sistem...";
+                btnSimpan.innerText = hasSelectedFiles ? "Mengupload Foto ke Drive..." : "Menyimpan ke Sistem...";
 
                 const preparedPhotos = [];
                 const previewUrls = [];
@@ -1031,6 +872,7 @@
                 }
 
                 const finalPhotoUrls = uploadedUrls.length > 0 ? uploadedUrls : (failedUploads.length > 0 ? previewUrls : []);
+                const cloudReady = await initCloudIfAvailable();
 
                 if (editId) {
                     const existingItem = globalDatabaseBarang.find(i => i.id === editId) || {};
@@ -1044,34 +886,27 @@
                         updatePayload.fileId = uploadedIds[0] || "";
                     }
 
-                    const updatedLocalItem = {
+                    if (cloudReady && !String(editId).startsWith("local_")) {
+                        const { doc, updateDoc } = firestoreApi;
+                        await updateDoc(doc(db, "transaksiBarang", editId), updatePayload);
+                    }
+
+                    await putItemLocal({
                         ...existingItem,
                         ...updatePayload,
-                        _localPreviewUrls: preparedPhotos.length > 0 ? finalPhotoUrls : existingItem._localPreviewUrls,
-                        _syncStatus: isOnlineNow() ? existingItem._syncStatus : "pending"
-                    };
-
-                    await putItemLocal(updatedLocalItem);
-                    await enqueueSyncTask({
-                        type: 'UPDATE',
-                        targetId: editId,
-                        payload: updatePayload
+                        _localPreviewUrls: preparedPhotos.length > 0 ? finalPhotoUrls : existingItem._localPreviewUrls
                     });
 
                     await refreshLocalStateAndUI();
                     batalEditMode();
 
                     if (failedUploads.length > 0) {
-                        showToast(`Data diperbarui, namun ${failedUploads.length} foto gagal diupload ke Sistem.`, "error");
-                    } else if (isOnlineNow()) {
-                        showToast(preparedPhotos.length > 0 ? "Foto terkirim ke Sistem & data diperbarui!" : "Data diperbarui & disinkronkan...", "success");
-                        syncBackgroundQueue();
+                        showToast(`Data diperbarui, namun ${failedUploads.length} foto gagal diupload ke Drive.`, "error");
                     } else {
-                        showToast("Data diperbarui secara offline (antre sinkron).", "info");
+                        showToast(preparedPhotos.length > 0 ? "Foto langsung terkirim ke Drive & data diperbarui!" : "Data berhasil diperbarui!", "success");
                     }
                 } else {
                     const timestamp = Date.now();
-                    const localId = `local_${timestamp}_${Math.random().toString(36).slice(2, 7)}`;
                     const insertPayload = {
                         tanggal, hari, namaBarang, satuan, jmlKeluar, jmlMasuk, yangAmbil, yangMenerima, keterangan, timestamp,
                         fileUrls: finalPhotoUrls,
@@ -1080,17 +915,17 @@
                         fileId: uploadedIds[0] || ""
                     };
 
-                    await putItemLocal({
-                        id: localId,
-                        ...insertPayload,
-                        _localPreviewUrls: finalPhotoUrls,
-                        _syncStatus: "pending"
-                    });
+                    let savedId = `local_${timestamp}_${Math.random().toString(36).slice(2, 7)}`;
+                    if (cloudReady) {
+                        const { collection, addDoc } = firestoreApi;
+                        const docRef = await addDoc(collection(db, "transaksiBarang"), insertPayload);
+                        savedId = docRef.id;
+                    }
 
-                    await enqueueSyncTask({
-                        type: 'ADD',
-                        localId,
-                        payload: insertPayload
+                    await putItemLocal({
+                        id: savedId,
+                        ...insertPayload,
+                        _localPreviewUrls: finalPhotoUrls
                     });
 
                     await refreshLocalStateAndUI();
@@ -1099,12 +934,9 @@
                     handleJumlahChange();
 
                     if (failedUploads.length > 0) {
-                        showToast(`Data disimpan, namun ${failedUploads.length} foto gagal terkirim ke Sistem.`, "error");
-                    } else if (isOnlineNow()) {
-                        showToast(preparedPhotos.length > 0 ? "Foto langsung terkirim ke Sistem & data disimpan!" : "Data disimpan & disinkronkan.", "success");
-                        syncBackgroundQueue();
+                        showToast(`Data disimpan, namun ${failedUploads.length} foto gagal terkirim ke Drive.`, "error");
                     } else {
-                        showToast("Data tersimpan offline. Akan sinkron otomatis saat online.", "info");
+                        showToast(preparedPhotos.length > 0 ? "Foto langsung terkirim ke Drive & data disimpan!" : "Data berhasil disimpan!", "success");
                     }
                 }
             } catch (error) {
@@ -1175,20 +1007,31 @@
                 const itemToDelete = globalDatabaseBarang.find(i => i.id === id);
                 const idsToDelete = itemToDelete?.fileIds || (itemToDelete?.fileId ? [itemToDelete.fileId] : []);
 
-                await deleteItemLocal(id);
-                await enqueueSyncTask({
-                    type: 'DELETE',
-                    targetId: id,
-                    fileIds: idsToDelete
-                });
-
-                await refreshLocalStateAndUI();
-                if (isOnlineNow()) {
-                    showToast("Data dihapus & sinkronisasi berjalan.", "success");
-                    syncBackgroundQueue();
-                } else {
-                    showToast("Data dihapus di perangkat (antre sinkron saat online).", "info");
+                if (isOnlineNow() && idsToDelete.length > 0 && APPS_SCRIPT_URL !== "ISI_URL_WEB_APP_APPS_SCRIPT_ANDA_DI_SINI") {
+                    for (const fId of idsToDelete) {
+                        if (!fId) continue;
+                        try {
+                            await fetch(APPS_SCRIPT_URL, {
+                                method: 'POST',
+                                mode: 'cors',
+                                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                                body: JSON.stringify({ action: "delete", fileId: fId })
+                            });
+                        } catch (e) {
+                            console.warn("Hapus file di Drive gagal:", e);
+                        }
+                    }
                 }
+
+                const cloudReady = await initCloudIfAvailable();
+                if (cloudReady && !String(id).startsWith("local_")) {
+                    const { doc, deleteDoc } = firestoreApi;
+                    await deleteDoc(doc(db, "transaksiBarang", id)).catch(() => {});
+                }
+
+                await deleteItemLocal(id);
+                await refreshLocalStateAndUI();
+                showToast("Data berhasil dihapus!", "success");
             } catch (error) {
                 console.error(error);
                 showToast("Gagal menghapus data: " + error.message, "error");
@@ -1255,10 +1098,6 @@
                     fotoHtml += `</div>`;
                 }
 
-                const pendingTag = item._syncStatus === "pending"
-                    ? ` <span style="display:inline-block;background:#fefcbf;color:#744210;border:1px solid #ecc94b;border-radius:4px;padding:1px 5px;font-size:10px;">Menunggu Sinkron</span>`
-                    : '';
-
                 let aksiHtml = `
                     <button class="btn-warning" onclick="mulaiEditData('${item.id}')">Edit</button>
                     <button class="btn-del-table" onclick="hapusData('${item.id}')">Hapus</button>
@@ -1271,7 +1110,7 @@
                     <td>${index + 1}</td>
                     <td>${item.hari}</td>
                     <td>${formatDateID(item.tanggal)}</td>
-                    <td>${item.namaBarang}${pendingTag}</td>
+                    <td>${item.namaBarang}</td>
                     <td>${item.satuan}</td>
                     <td>${item.jmlKeluar}</td>
                     <td>${item.jmlMasuk}</td>
