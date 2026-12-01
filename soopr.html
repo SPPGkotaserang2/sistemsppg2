@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=1280">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aplikasi Barang Keluar Masuk Opr Dapur</title>
     
     <!-- Library untuk Export Excel (SheetJS / xlsx) -->
@@ -48,6 +48,7 @@
 
         .btn { background-color: #28a745; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; width: 100%; font-size: 15px; font-weight: bold; transition: background 0.2s; }
         .btn:hover { background-color: #218838; }
+        .btn:disabled { opacity: 0.65; cursor: not-allowed; }
         .btn-danger { background-color: #dc3545; width: auto; padding: 8px 15px; font-size: 13px; }
         .btn-danger:hover { background-color: #c82333; }
         .btn-warning { background-color: #ffc107; color: #212529; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 12px; margin-right: 4px; }
@@ -70,7 +71,13 @@
         .error-msg { color: red; font-size: 14px; margin-top: 10px; text-align: center; }
         
         #dashboard-section { display: none; }
-        .header-dash { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 15px; }
+        .header-dash { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 15px; }
+        .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .sync-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; border: 1px solid #cbd5e0; background: #edf2f7; color: #2d3748; }
+        .sync-badge.online { background: #e6fffa; border-color: #38b2ac; color: #234e52; }
+        .sync-badge.offline { background: #fff5f5; border-color: #f56565; color: #742a2a; }
+        .sync-badge.syncing { background: #ebf8ff; border-color: #4299e1; color: #2a4365; }
+
         .info-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
         .widget-box { background: #f8f9fa; border: 1px solid #e2e8f0; padding: 15px; border-radius: 8px; }
         .widget-box h4 { margin: 0 0 10px 0; color: #2b6cb0; font-size: 15px; border-bottom: 1px dashed #cbd5e0; padding-bottom: 5px; }
@@ -81,11 +88,23 @@
         .quote-category { display: inline-block; margin-top: 8px; font-size: 10px; background: #edf2f7; padding: 2px 6px; border-radius: 4px; color: #718096; font-weight: bold; text-transform: uppercase; }
 
         .top-action-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 25px; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+
+        /* Tabel rekap tetap mode desktop */
+        .table-desktop-scroll { width: 100%; overflow-x: auto; }
+        table { width: 100%; min-width: 980px; border-collapse: collapse; margin-top: 10px; }
         th, td { border: 1px solid #ddd; padding: 10px; text-align: center; font-size: 13px; vertical-align: middle; }
         th { background-color: #f8f9fa; color: #333; }
-        .grid-form { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
-        .grid-form .full-width { grid-column: span 3; }
+
+        /* Form input per baris ke bawah (mode mobile) */
+        .grid-form { display: grid; grid-template-columns: 1fr; gap: 12px; max-width: 720px; margin: 0 auto; }
+        .grid-form .full-width { grid-column: span 1; }
+
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .container { padding: 15px; }
+            .info-panel { grid-template-columns: 1fr; }
+            .sholat-grid { flex-wrap: wrap; gap: 8px; }
+        }
 
         .report-header { text-align: center; margin-bottom: 20px; border-bottom: 2px solid #333; padding-bottom: 10px; background: #fff; }
         .report-header h3 { margin: 0 0 5px 0; color: #222; font-size: 18px; text-transform: uppercase; }
@@ -154,7 +173,10 @@
     <div id="dashboard-section" class="container">
         <div class="header-dash">
             <h2 id="formTitle">Form Input Barang Keluar Masuk</h2>
-            <button class="btn btn-danger" onclick="prosesLogout()">Logout</button>
+            <div class="header-right">
+                <span id="syncStatusBadge" class="sync-badge">🔄 Memeriksa Koneksi...</span>
+                <button class="btn btn-danger" onclick="prosesLogout()">Logout</button>
+            </div>
         </div>
 
         <div class="info-panel">
@@ -247,26 +269,28 @@
                 <p id="labelPeriodeHeader">Periode: -</p>
             </div>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>No</th>
-                        <th>Hari</th>
-                        <th>Tanggal</th>
-                        <th>Nama Barang</th>
-                        <th>Satuan</th>
-                        <th>Jml Keluar</th>
-                        <th>Jml Masuk</th>
-                        <th>Yang Ambil</th>
-                        <th>Yang Menerima</th>
-                        <th>Sisa</th>
-                        <th class="no-png">Bukti Foto</th>
-                        <th>Keterangan</th>
-                        <th class="no-print">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody id="tabelData"></tbody>
-            </table>
+            <div class="table-desktop-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Hari</th>
+                            <th>Tanggal</th>
+                            <th>Nama Barang</th>
+                            <th>Satuan</th>
+                            <th>Jml Keluar</th>
+                            <th>Jml Masuk</th>
+                            <th>Yang Ambil</th>
+                            <th>Yang Menerima</th>
+                            <th>Sisa</th>
+                            <th class="no-png">Bukti Foto</th>
+                            <th>Keterangan</th>
+                            <th class="no-print">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelData"></tbody>
+                </table>
+            </div>
         </div>
 
     </div>
@@ -315,10 +339,6 @@
 
     <!-- SCRIPT UTAMA -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js";
-        import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-
         const firebaseConfig = {
             apiKey: "AIzaSyCYvyZIklL4PxS-MpErPNAKuTdAP-4UANM",
             authDomain: "keluar-masuk-opr-dpaur.firebaseapp.com",
@@ -331,14 +351,139 @@
 
         const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwL6Yfo_fOEjKMqEzaO0XT64DVg9TxfNy9NfAoM5NF1ERgXUlRUocdyZPan6v2RBH1K/exec";
 
-        const app = initializeApp(firebaseConfig);
-        const analytics = getAnalytics(app);
-        const db = getFirestore(app);
+        let firestoreApi = null;
+        let db = null;
+        let unsubscribeSnapshot = null;
 
         let globalDatabaseBarang = [];
-        let currentFilterMode = 'hariIni'; 
+        let pendingQueue = [];
+        let isSyncingBackground = false;
+        let currentFilterMode = 'hariIni';
         let currentRentang = { dari: '', sampai: '' };
         let idItemYangAkanDihapus = null;
+
+        const DB_NAME = "SopprOfflineDB_v1";
+        const STORE_ITEMS = "transaksi_items";
+        const STORE_QUEUE = "sync_queue";
+
+        function openOfflineDB() {
+            return new Promise((resolve, reject) => {
+                if (!('indexedDB' in window)) {
+                    reject(new Error("IndexedDB tidak didukung browser ini."));
+                    return;
+                }
+                const req = indexedDB.open(DB_NAME, 1);
+                req.onupgradeneeded = (e) => {
+                    const idb = e.target.result;
+                    if (!idb.objectStoreNames.contains(STORE_ITEMS)) {
+                        idb.createObjectStore(STORE_ITEMS, { keyPath: "id" });
+                    }
+                    if (!idb.objectStoreNames.contains(STORE_QUEUE)) {
+                        idb.createObjectStore(STORE_QUEUE, { keyPath: "queueId", autoIncrement: true });
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function saveAllItemsLocal(items) {
+            const idb = await openOfflineDB();
+            const tx = idb.transaction(STORE_ITEMS, "readwrite");
+            const store = tx.objectStore(STORE_ITEMS);
+            await new Promise((resolve, reject) => {
+                const clearReq = store.clear();
+                clearReq.onsuccess = () => resolve();
+                clearReq.onerror = () => reject(clearReq.error);
+            });
+            for (const item of items) {
+                store.put(item);
+            }
+            return new Promise((resolve, reject) => {
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+
+        async function putItemLocal(item) {
+            const idb = await openOfflineDB();
+            const tx = idb.transaction(STORE_ITEMS, "readwrite");
+            tx.objectStore(STORE_ITEMS).put(item);
+            return new Promise((resolve, reject) => {
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+
+        async function deleteItemLocal(id) {
+            const idb = await openOfflineDB();
+            const tx = idb.transaction(STORE_ITEMS, "readwrite");
+            tx.objectStore(STORE_ITEMS).delete(id);
+            return new Promise((resolve, reject) => {
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+
+        async function getAllItemsLocal() {
+            const idb = await openOfflineDB();
+            const tx = idb.transaction(STORE_ITEMS, "readonly");
+            const req = tx.objectStore(STORE_ITEMS).getAll();
+            return new Promise((resolve, reject) => {
+                req.onsuccess = () => resolve(req.result || []);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function enqueueSyncTask(task) {
+            const idb = await openOfflineDB();
+            const tx = idb.transaction(STORE_QUEUE, "readwrite");
+            tx.objectStore(STORE_QUEUE).add({ ...task, createdAt: Date.now() });
+            return new Promise((resolve, reject) => {
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+
+        async function getQueueTasks() {
+            const idb = await openOfflineDB();
+            const tx = idb.transaction(STORE_QUEUE, "readonly");
+            const req = tx.objectStore(STORE_QUEUE).getAll();
+            return new Promise((resolve, reject) => {
+                req.onsuccess = () => resolve(req.result || []);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function removeQueueTask(queueId) {
+            const idb = await openOfflineDB();
+            const tx = idb.transaction(STORE_QUEUE, "readwrite");
+            tx.objectStore(STORE_QUEUE).delete(queueId);
+            return new Promise((resolve, reject) => {
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+
+        function isOnlineNow() {
+            return navigator.onLine;
+        }
+
+        function updateSyncBadge() {
+            const badge = document.getElementById('syncStatusBadge');
+            if (!badge) return;
+            const qCount = pendingQueue.length;
+            if (isSyncingBackground) {
+                badge.className = "sync-badge syncing";
+                badge.innerText = `🔄 Sinkronisasi Latar Belakang (${qCount})...`;
+            } else if (!isOnlineNow()) {
+                badge.className = "sync-badge offline";
+                badge.innerText = qCount > 0 ? `📴 Offline (${qCount} antre)` : "📴 Mode Offline";
+            } else {
+                badge.className = "sync-badge online";
+                badge.innerText = qCount > 0 ? `🌐 Online (${qCount} menunggu sinkron)` : "🌐 Online & Tersinkron";
+            }
+        }
 
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
@@ -403,7 +548,209 @@
             document.getElementById('imgModal').style.display = "none";
         };
 
-        window.onload = function() {
+        async function initCloudIfAvailable() {
+            if (db && firestoreApi) return true;
+            if (!isOnlineNow()) return false;
+            try {
+                const [{ initializeApp }, fsMod] = await Promise.all([
+                    import("https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js"),
+                    import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js")
+                ]);
+                const app = initializeApp(firebaseConfig);
+                db = fsMod.getFirestore(app);
+                firestoreApi = fsMod;
+                return true;
+            } catch (e) {
+                console.warn("Firebase cloud belum tersedia (mungkin offline):", e);
+                return false;
+            }
+        }
+
+        async function refreshLocalStateAndUI() {
+            const [localItems, queueList] = await Promise.all([
+                getAllItemsLocal(),
+                getQueueTasks()
+            ]);
+            pendingQueue = queueList;
+            globalDatabaseBarang = localItems.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+            updateDatalistBarang();
+            refreshTampilanAktif();
+            updateSyncBadge();
+        }
+
+        async function uploadFotoKeAppsScript(fotoObj, tanggal, namaBarang) {
+            if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL === "ISI_URL_WEB_APP_APPS_SCRIPT_ANDA_DI_SINI") {
+                return { fileId: "", fileUrl: fotoObj.dataUrl };
+            }
+            const response = await fetch(APPS_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    action: "upload",
+                    tanggal: tanggal,
+                    namaBarang: namaBarang,
+                    fileName: fotoObj.fileName,
+                    fileMimeType: "image/jpeg",
+                    fileBase64: fotoObj.base64Data
+                })
+            });
+            const result = await response.json();
+            if (result.status === "success") {
+                return { fileId: result.fileId || "", fileUrl: result.fileUrl || fotoObj.dataUrl };
+            }
+            throw new Error(result.message || "Gagal upload foto ke Apps Script");
+        }
+
+        async function syncBackgroundQueue() {
+            if (isSyncingBackground || !isOnlineNow()) {
+                updateSyncBadge();
+                return;
+            }
+
+            const tasks = await getQueueTasks();
+            pendingQueue = tasks;
+            if (tasks.length === 0) {
+                updateSyncBadge();
+                return;
+            }
+
+            const cloudReady = await initCloudIfAvailable();
+            if (!cloudReady) {
+                updateSyncBadge();
+                return;
+            }
+
+            isSyncingBackground = true;
+            updateSyncBadge();
+            let syncedCount = 0;
+
+            try {
+                for (const task of tasks) {
+                    if (!isOnlineNow()) break;
+
+                    if (task.type === 'ADD') {
+                        const uploadedIds = [];
+                        const uploadedUrls = [];
+                        const pendingPhotos = task.pendingPhotos || [];
+
+                        for (const p of pendingPhotos) {
+                            try {
+                                const up = await uploadFotoKeAppsScript(p, task.payload.tanggal, task.payload.namaBarang);
+                                if (up.fileId) uploadedIds.push(up.fileId);
+                                if (up.fileUrl) uploadedUrls.push(up.fileUrl);
+                            } catch (photoErr) {
+                                console.warn("Upload foto antre gagal, simpan data lokal dulu:", photoErr);
+                            }
+                        }
+
+                        const finalUrls = uploadedUrls.length > 0 ? uploadedUrls : (task.payload.fileUrls || []);
+                        const finalIds = uploadedIds.length > 0 ? uploadedIds : (task.payload.fileIds || []);
+
+                        const docPayload = {
+                            tanggal: task.payload.tanggal,
+                            hari: task.payload.hari,
+                            namaBarang: task.payload.namaBarang,
+                            satuan: task.payload.satuan,
+                            jmlKeluar: task.payload.jmlKeluar,
+                            jmlMasuk: task.payload.jmlMasuk,
+                            yangAmbil: task.payload.yangAmbil,
+                            yangMenerima: task.payload.yangMenerima,
+                            keterangan: task.payload.keterangan,
+                            timestamp: task.payload.timestamp,
+                            fileUrls: finalUrls,
+                            fileIds: finalIds,
+                            fileUrl: finalUrls[0] || "",
+                            fileId: finalIds[0] || ""
+                        };
+
+                        const { collection, addDoc } = firestoreApi;
+                        const docRef = await addDoc(collection(db, "transaksiBarang"), docPayload);
+
+                        await deleteItemLocal(task.localId);
+                        await putItemLocal({
+                            id: docRef.id,
+                            ...docPayload,
+                            _localPreviewUrls: finalUrls,
+                            _syncStatus: "synced"
+                        });
+                        await removeQueueTask(task.queueId);
+                        syncedCount++;
+                    } else if (task.type === 'UPDATE') {
+                        const uploadedIds = [];
+                        const uploadedUrls = [];
+                        const pendingPhotos = task.pendingPhotos || [];
+
+                        for (const p of pendingPhotos) {
+                            try {
+                                const up = await uploadFotoKeAppsScript(p, task.payload.tanggal, task.payload.namaBarang);
+                                if (up.fileId) uploadedIds.push(up.fileId);
+                                if (up.fileUrl) uploadedUrls.push(up.fileUrl);
+                            } catch (photoErr) {
+                                console.warn("Upload foto update gagal:", photoErr);
+                            }
+                        }
+
+                        const updatePayload = { ...task.payload };
+                        if (uploadedUrls.length > 0) {
+                            updatePayload.fileUrls = uploadedUrls;
+                            updatePayload.fileIds = uploadedIds;
+                            updatePayload.fileUrl = uploadedUrls[0];
+                            updatePayload.fileId = uploadedIds[0] || "";
+                        }
+
+                        const { doc, updateDoc } = firestoreApi;
+                        await updateDoc(doc(db, "transaksiBarang", task.targetId), updatePayload);
+                        await removeQueueTask(task.queueId);
+                        syncedCount++;
+                    } else if (task.type === 'DELETE') {
+                        if (task.fileIds && task.fileIds.length > 0 && APPS_SCRIPT_URL !== "ISI_URL_WEB_APP_APPS_SCRIPT_ANDA_DI_SINI") {
+                            for (const fId of task.fileIds) {
+                                if (!fId) continue;
+                                try {
+                                    await fetch(APPS_SCRIPT_URL, {
+                                        method: 'POST',
+                                        mode: 'cors',
+                                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                                        body: JSON.stringify({ action: "delete", fileId: fId })
+                                    });
+                                } catch (e) {
+                                    console.warn("Hapus file cloud gagal:", e);
+                                }
+                            }
+                        }
+
+                        if (!String(task.targetId).startsWith("local_")) {
+                            const { doc, deleteDoc } = firestoreApi;
+                            await deleteDoc(doc(db, "transaksiBarang", task.targetId)).catch(() => {});
+                        }
+                        await deleteItemLocal(task.targetId);
+                        await removeQueueTask(task.queueId);
+                        syncedCount++;
+                    }
+                }
+            } finally {
+                isSyncingBackground = false;
+                await refreshLocalStateAndUI();
+                if (syncedCount > 0) {
+                    showToast(`${syncedCount} perubahan offline berhasil disinkronkan ke cloud.`, "success");
+                }
+            }
+        }
+
+        window.addEventListener("online", () => {
+            updateSyncBadge();
+            showToast("Koneksi internet tersambung. Sinkronisasi latar belakang berjalan...", "info");
+            inisialisasiDashboard();
+            syncBackgroundQueue();
+        });
+
+        window.addEventListener("offline", () => {
+            updateSyncBadge();
+            showToast("Koneksi terputus. Mode offline aktif, data & foto tetap tersimpan.", "info");
+        });
+
+        window.onload = async function() {
             const today = getTodayString();
             document.getElementById('tanggalInput').value = today;
             document.getElementById('modalDari').value = today;
@@ -412,7 +759,13 @@
             rotasiKata();
             updateLiveClock();
             setInterval(updateLiveClock, 1000);
+            setInterval(() => {
+                if (isOnlineNow()) syncBackgroundQueue();
+            }, 15000);
             handleJumlahChange();
+            updateSyncBadge();
+
+            await refreshLocalStateAndUI();
 
             const loginStatus = localStorage.getItem('isLoggedIn');
             if (loginStatus === 'true' || loginStatus === 'guest') {
@@ -429,19 +782,37 @@
             }
         };
 
-        function inisialisasiDashboard() {
+        async function inisialisasiDashboard() {
+            await refreshLocalStateAndUI();
+            if (!isOnlineNow()) return;
+
+            const cloudReady = await initCloudIfAvailable();
+            if (!cloudReady || unsubscribeSnapshot) return;
+
+            const { collection, query, onSnapshot } = firestoreApi;
             const q = query(collection(db, "transaksiBarang"));
-            onSnapshot(q, (snapshot) => {
-                globalDatabaseBarang = [];
+            unsubscribeSnapshot = onSnapshot(q, async (snapshot) => {
+                const cloudItems = [];
                 snapshot.forEach((docSnap) => {
-                    globalDatabaseBarang.push({ id: docSnap.id, ...docSnap.data() });
+                    cloudItems.push({ id: docSnap.id, ...docSnap.data(), _syncStatus: "synced" });
                 });
-                globalDatabaseBarang.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-                updateDatalistBarang();
-                refreshTampilanAktif();
+
+                const currentLocal = await getAllItemsLocal();
+                const localUnsynced = currentLocal.filter(i => i._syncStatus === "pending" || String(i.id).startsWith("local_"));
+                const mergedMap = new Map();
+
+                cloudItems.forEach(item => mergedMap.set(item.id, item));
+                localUnsynced.forEach(item => {
+                    if (!mergedMap.has(item.id)) mergedMap.set(item.id, item);
+                });
+
+                const mergedList = Array.from(mergedMap.values()).sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+                await saveAllItemsLocal(mergedList);
+                await refreshLocalStateAndUI();
+                syncBackgroundQueue();
             }, (error) => {
-                console.error("Gagal memuat data:", error);
-                showToast("Gagal menyinkronkan data dari cloud.", "error");
+                console.error("Gagal memuat data cloud:", error);
+                updateSyncBadge();
             });
         }
 
@@ -547,7 +918,7 @@
             return dateStr;
         }
 
-        // Fungsi kompresi gambar agar aman dikirim dari HP ke Google Apps Script/Drive
+        // Fungsi kompresi gambar agar aman dikirim dari HP ke Google Apps Script/Drive & IndexedDB
         function compressImage(file, maxWidth = 1000, maxHeight = 1000, quality = 0.7) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
@@ -579,11 +950,23 @@
 
                         const dataUrl = canvas.toDataURL('image/jpeg', quality);
                         const base64String = dataUrl.split(',')[1];
-                        resolve(base64String);
+                        resolve({ dataUrl, base64String });
                     };
                     img.onerror = (error) => reject(error);
                 };
                 reader.onerror = (error) => reject(error);
+            });
+        }
+
+        function toBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => {
+                    const dataUrl = reader.result;
+                    resolve({ dataUrl, base64String: dataUrl.split(',')[1] });
+                };
+                reader.onerror = error => reject(error);
             });
         }
 
@@ -625,107 +1008,107 @@
                 btnSimpan.disabled = true;
                 btnSimpan.innerText = "Memproses ke Sistem...";
 
-                let fileIds = [];
-                let fileUrls = [];
+                const preparedPhotos = [];
+                const previewUrls = [];
 
                 if (fileInput.files && fileInput.files.length > 0) {
                     for (let i = 0; i < fileInput.files.length; i++) {
                         const file = fileInput.files[i];
-                        
-                        let base64Data;
+                        let imgPack;
                         try {
-                            base64Data = await compressImage(file, 1000, 1000, 0.7);
+                            imgPack = await compressImage(file, 1000, 1000, 0.7);
                         } catch (err) {
                             console.warn("Kompresi gagal, menggunakan metode standar...", err);
-                            base64Data = await toBase64(file);
+                            imgPack = await toBase64(file);
                         }
-                        
-                        if (APPS_SCRIPT_URL !== "ISI_URL_WEB_APP_APPS_SCRIPT_ANDA_DI_SINI") {
-                            try {
-                                const response = await fetch(APPS_SCRIPT_URL, {
-                                    method: 'POST',
-                                    mode: 'cors',
-                                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                                    body: JSON.stringify({
-                                        action: "upload",
-                                        tanggal: tanggal,
-                                        namaBarang: namaBarang,
-                                        fileName: file.name.replace(/\.[^/.]+$/, "") + ".jpg",
-                                        fileMimeType: "image/jpeg",
-                                        fileBase64: base64Data
-                                    })
-                                });
-                                const result = await response.json();
-                                if (result.status === "success") {
-                                    fileIds.push(result.fileId);
-                                    fileUrls.push(result.fileUrl);
-                                } else {
-                                    console.error("Apps Script Error:", result.message);
-                                }
-                            } catch (err) {
-                                console.error("Upload Sistem error:", err);
-                            }
-                        } else {
-                            fileUrls.push(URL.createObjectURL(file));
-                        }
+                        preparedPhotos.push({
+                            fileName: file.name.replace(/\.[^/.]+$/, "") + ".jpg",
+                            base64Data: imgPack.base64String,
+                            dataUrl: imgPack.dataUrl
+                        });
+                        previewUrls.push(imgPack.dataUrl);
                     }
                 }
 
                 if (editId) {
-                    const docRef = doc(db, "transaksiBarang", editId);
+                    const existingItem = globalDatabaseBarang.find(i => i.id === editId) || {};
                     const updatePayload = {
                         tanggal, hari, namaBarang, satuan, jmlKeluar, jmlMasuk, yangAmbil, yangMenerima, keterangan
                     };
-                    if (fileUrls.length > 0) {
-                        updatePayload.fileUrls = fileUrls;
-                        if (fileIds.length > 0) updatePayload.fileIds = fileIds;
-                        updatePayload.fileUrl = fileUrls[0];
-                        if (fileIds[0]) updatePayload.fileId = fileIds[0];
+                    if (previewUrls.length > 0) {
+                        updatePayload.fileUrls = previewUrls;
+                        updatePayload.fileUrl = previewUrls[0];
                     }
 
-                    await updateDoc(docRef, updatePayload);
-                    showToast("Data berhasil diperbarui!", "success");
+                    const updatedLocalItem = {
+                        ...existingItem,
+                        ...updatePayload,
+                        _localPreviewUrls: previewUrls.length > 0 ? previewUrls : existingItem._localPreviewUrls,
+                        _syncStatus: isOnlineNow() ? existingItem._syncStatus : "pending"
+                    };
+
+                    await putItemLocal(updatedLocalItem);
+                    await enqueueSyncTask({
+                        type: 'UPDATE',
+                        targetId: editId,
+                        payload: updatePayload,
+                        pendingPhotos: preparedPhotos
+                    });
+
+                    await refreshLocalStateAndUI();
                     batalEditMode();
+
+                    if (isOnlineNow()) {
+                        showToast("Data diperbarui & sedang disinkronkan...", "success");
+                        syncBackgroundQueue();
+                    } else {
+                        showToast("Data & foto diperbarui secara offline (antre sinkron).", "info");
+                    }
                 } else {
                     const timestamp = Date.now();
+                    const localId = `local_${timestamp}_${Math.random().toString(36).slice(2, 7)}`;
                     const insertPayload = {
                         tanggal, hari, namaBarang, satuan, jmlKeluar, jmlMasuk, yangAmbil, yangMenerima, keterangan, timestamp,
-                        fileUrls: fileUrls,
-                        fileIds: fileIds
+                        fileUrls: previewUrls,
+                        fileIds: [],
+                        fileUrl: previewUrls[0] || "",
+                        fileId: ""
                     };
-                    
-                    if (fileUrls.length > 0) {
-                        insertPayload.fileUrl = fileUrls[0];
-                        insertPayload.fileId = fileIds[0] || "";
-                    } else {
-                        insertPayload.fileUrl = "";
-                        insertPayload.fileId = "";
-                    }
 
-                    await addDoc(collection(db, "transaksiBarang"), insertPayload);
+                    await putItemLocal({
+                        id: localId,
+                        ...insertPayload,
+                        _localPreviewUrls: previewUrls,
+                        _syncStatus: "pending"
+                    });
 
+                    await enqueueSyncTask({
+                        type: 'ADD',
+                        localId,
+                        payload: insertPayload,
+                        pendingPhotos: preparedPhotos
+                    });
+
+                    await refreshLocalStateAndUI();
                     document.getElementById('formBarang').reset();
                     document.getElementById('tanggalInput').value = getTodayString();
                     handleJumlahChange();
-                    showToast("Data berhasil disimpan Ke Sistem!", "success");
+
+                    if (isOnlineNow()) {
+                        showToast("Data disimpan & sinkronisasi latar belakang dimulai.", "success");
+                        syncBackgroundQueue();
+                    } else {
+                        showToast("Data & foto tersimpan offline. Akan sinkron otomatis saat online.", "info");
+                    }
                 }
             } catch (error) {
                 console.error(error);
                 showToast("Gagal memproses data: " + error.message, "error");
             } finally {
-                btnSimpan.innerText = "Simpan Data";
+                btnSimpan.innerText = document.getElementById('editId').value ? "Perbarui Data" : "Simpan Data";
                 btnSimpan.disabled = false;
             }
         };
-
-        function toBase64(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.readAsDataURL(file);
-                reader.onload = () => resolve(reader.result.split(',')[1]);
-                reader.onerror = error => reject(error);
-            });
-        }
 
         window.mulaiEditData = function(id) {
             const item = globalDatabaseBarang.find(i => i.id === id);
@@ -784,20 +1167,22 @@
 
             try {
                 const itemToDelete = globalDatabaseBarang.find(i => i.id === id);
-                if (itemToDelete && APPS_SCRIPT_URL !== "ISI_URL_WEB_APP_APPS_SCRIPT_ANDA_DI_SINI") {
-                    const idsToDelete = itemToDelete.fileIds || (itemToDelete.fileId ? [itemToDelete.fileId] : []);
-                    idsToDelete.forEach(fId => {
-                        fetch(APPS_SCRIPT_URL, {
-                            method: 'POST',
-                            mode: 'cors',
-                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                            body: JSON.stringify({ action: "delete", fileId: fId })
-                        }).catch(e => console.log("Hapus file Sistem error:", e));
-                    });
-                }
+                const idsToDelete = itemToDelete?.fileIds || (itemToDelete?.fileId ? [itemToDelete.fileId] : []);
 
-                await deleteDoc(doc(db, "transaksiBarang", id));
-                showToast("Data & foto bukti berhasil dihapus dari sistem.", "success");
+                await deleteItemLocal(id);
+                await enqueueSyncTask({
+                    type: 'DELETE',
+                    targetId: id,
+                    fileIds: idsToDelete
+                });
+
+                await refreshLocalStateAndUI();
+                if (isOnlineNow()) {
+                    showToast("Data dihapus & sinkronisasi latar belakang berjalan.", "success");
+                    syncBackgroundQueue();
+                } else {
+                    showToast("Data dihapus di perangkat (antre sinkron saat online).", "info");
+                }
             } catch (error) {
                 console.error(error);
                 showToast("Gagal menghapus data: " + error.message, "error");
@@ -847,7 +1232,9 @@
 
                 let fotoHtml = '-';
                 let listUrls = [];
-                if (item.fileUrls && item.fileUrls.length > 0) {
+                if (item._localPreviewUrls && item._localPreviewUrls.length > 0) {
+                    listUrls = item._localPreviewUrls;
+                } else if (item.fileUrls && item.fileUrls.length > 0) {
                     listUrls = item.fileUrls;
                 } else if (item.fileUrl) {
                     listUrls = [item.fileUrl];
@@ -862,6 +1249,10 @@
                     fotoHtml += `</div>`;
                 }
 
+                const pendingTag = item._syncStatus === "pending"
+                    ? ` <span style="display:inline-block;background:#fefcbf;color:#744210;border:1px solid #ecc94b;border-radius:4px;padding:1px 5px;font-size:10px;">Menunggu Sinkron</span>`
+                    : '';
+
                 let aksiHtml = `
                     <button class="btn-warning" onclick="mulaiEditData('${item.id}')">Edit</button>
                     <button class="btn-del-table" onclick="hapusData('${item.id}')">Hapus</button>
@@ -874,7 +1265,7 @@
                     <td>${index + 1}</td>
                     <td>${item.hari}</td>
                     <td>${formatDateID(item.tanggal)}</td>
-                    <td>${item.namaBarang}</td>
+                    <td>${item.namaBarang}${pendingTag}</td>
                     <td>${item.satuan}</td>
                     <td>${item.jmlKeluar}</td>
                     <td>${item.jmlMasuk}</td>
