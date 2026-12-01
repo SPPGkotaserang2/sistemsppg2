@@ -554,7 +554,7 @@
             if (result.status === "success") {
                 return { fileId: result.fileId || "", fileUrl: result.fileUrl || fotoObj.dataUrl };
             }
-            throw new Error(result.message || "Gagal upload foto ke Drive");
+            throw new Error(result.message || "Gagal upload foto ke Sistem");
         }
 
         async function uploadSemuaFotoLangsung(preparedPhotos, tanggal, namaBarang) {
@@ -568,7 +568,7 @@
                     if (up.fileId) uploadedIds.push(up.fileId);
                     if (up.fileUrl) uploadedUrls.push(up.fileUrl);
                 } catch (err) {
-                    console.error("Gagal upload langsung foto ke Drive:", err);
+                    console.error("Gagal upload langsung foto ke Sistem :", err);
                     failedPhotos.push({ photo: p, error: err.message || "Gagal upload" });
                 }
             }
@@ -830,13 +830,13 @@
             const hasSelectedFiles = !!(fileInput.files && fileInput.files.length > 0);
 
             if (hasSelectedFiles && !isOnlineNow()) {
-                showToast("Upload foto ke Drive membutuhkan koneksi internet. Hubungkan internet lalu coba lagi.", "error");
+                showToast("Upload foto ke Sistem membutuhkan koneksi internet. Hubungkan internet lalu coba lagi.", "error");
                 return;
             }
 
             try {
                 btnSimpan.disabled = true;
-                btnSimpan.innerText = hasSelectedFiles ? "Mengupload Foto ke Drive..." : "Menyimpan ke Sistem...";
+                btnSimpan.innerText = hasSelectedFiles ? "Mengupload Foto ke Sistem..." : "Menyimpan ke Sistem...";
 
                 const preparedPhotos = [];
                 const previewUrls = [];
@@ -901,9 +901,9 @@
                     batalEditMode();
 
                     if (failedUploads.length > 0) {
-                        showToast(`Data diperbarui, namun ${failedUploads.length} foto gagal diupload ke Drive.`, "error");
+                        showToast(`Data diperbarui, namun ${failedUploads.length} foto gagal diupload ke Sistem.`, "error");
                     } else {
-                        showToast(preparedPhotos.length > 0 ? "Foto langsung terkirim ke Drive & data diperbarui!" : "Data berhasil diperbarui!", "success");
+                        showToast(preparedPhotos.length > 0 ? "Foto langsung terkirim ke Sistem & data diperbarui!" : "Data berhasil diperbarui!", "success");
                     }
                 } else {
                     const timestamp = Date.now();
@@ -934,9 +934,9 @@
                     handleJumlahChange();
 
                     if (failedUploads.length > 0) {
-                        showToast(`Data disimpan, namun ${failedUploads.length} foto gagal terkirim ke Drive.`, "error");
+                        showToast(`Data disimpan, namun ${failedUploads.length} foto gagal terkirim ke Sistem.`, "error");
                     } else {
-                        showToast(preparedPhotos.length > 0 ? "Foto langsung terkirim ke Drive & data disimpan!" : "Data berhasil disimpan!", "success");
+                        showToast(preparedPhotos.length > 0 ? "Foto langsung terkirim ke Sistem & data disimpan!" : "Data berhasil disimpan!", "success");
                     }
                 }
             } catch (error) {
@@ -1018,7 +1018,7 @@
                                 body: JSON.stringify({ action: "delete", fileId: fId })
                             });
                         } catch (e) {
-                            console.warn("Hapus file di Drive gagal:", e);
+                            console.warn("Hapus file di Sistem gagal:", e);
                         }
                     }
                 }
