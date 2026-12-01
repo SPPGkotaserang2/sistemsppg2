@@ -15,6 +15,7 @@
 <style>
 body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
 body.desktop-mode { min-width: 1400px; }
+body.mobile-focus-mode { min-width: 100% !important; }
 .swal2-popup { font-family: 'Inter', sans-serif !important; border-radius: 1rem !important; }
 @media print {
 .no-print { display: none !important; }
@@ -135,12 +136,15 @@ input, select, textarea { border: none !important; background: transparent !impo
 <div class="flex flex-wrap justify-between items-center gap-4">
 <div>
 <h1 id="mainHeaderTitle" class="text-xl font-bold text-gray-800">Sistem Penerimaan Bahan Baku</h1>
-<div class="flex items-center gap-3 mt-1">
+<div class="flex flex-wrap items-center gap-2 mt-1">
 <p class="text-xs text-gray-500">Akun: <span id="userNameDisplay" class="font-bold text-gray-700"></span> | Role: <span id="userRoleBadge" class="font-bold text-indigo-600 uppercase"></span></p>
 <div id="networkStatusBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 border border-green-200">
 <i id="networkIcon" class="fa-solid fa-wifi text-[10px]"></i>
 <span id="networkText">Menghubungkan...</span>
 </div>
+<span id="offlineQueueBadge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-300">
+<i class="fa-solid fa-cloud-arrow-up text-[10px]"></i> <span id="offlineQueueCount">0</span> antrean sinkron
+</span>
 </div>
 </div>
 
@@ -345,57 +349,67 @@ input, select, textarea { border: none !important; background: transparent !impo
 </div>
 
 <!-- ===================================================================== -->
-<!-- SECTION 2: BARANG KELUAR (CHEEF & ADMIN)                              -->
+<!-- SECTION 2: BARANG KELUAR (CHEEF & ADMIN - TAMPILAN PER BARIS MOBILE) -->
 <!-- ===================================================================== -->
-<div id="section-barang-keluar" class="hidden space-y-6">
-<div class="bg-white p-6 rounded-xl shadow-md border border-gray-200">
-<div class="flex flex-wrap justify-between items-center gap-4 border-b pb-4 mb-5">
+<div id="section-barang-keluar" class="hidden space-y-5">
+<div class="bg-white p-4 sm:p-6 rounded-2xl shadow-md border border-gray-200">
+<div class="flex flex-col gap-3 border-b pb-4 mb-4">
 <div>
-<h2 class="text-lg font-bold text-gray-800 flex items-center gap-2"><i class="fa-solid fa-dolly text-amber-600"></i> Pengambilan / Barang Keluar Dapur</h2>
-<p class="text-xs text-gray-500">Klik barang yang tersedia di bawah untuk mencatat pemakaian bahan baku. Stok akan otomatis berkurang.</p>
+<h2 class="text-lg sm:text-xl font-bold text-gray-800 flex items-center gap-2"><i class="fa-solid fa-dolly text-amber-600"></i> Pengambilan / Barang Keluar Dapur</h2>
+<p class="text-xs sm:text-sm text-gray-500 mt-0.5">Tap salah satu baris barang di bawah untuk mencatat pemakaian. Stok otomatis berkurang.</p>
 </div>
-<div class="flex flex-wrap items-center gap-3">
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 <div>
-<label class="block text-[11px] font-semibold text-gray-600 mb-0.5">Tanggal Pengambilan</label>
-<input type="date" id="keluarDateInput" onchange="renderBarangKeluarView()" class="p-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+<label class="block text-xs font-semibold text-gray-600 mb-1">Tanggal Pengambilan</label>
+<input type="date" id="keluarDateInput" onchange="renderBarangKeluarView()" class="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-amber-500">
 </div>
-<div class="w-56">
-<label class="block text-[11px] font-semibold text-gray-600 mb-0.5">Cari Barang Tersedia</label>
-<input type="text" id="searchKeluarItem" oninput="renderBarangKeluarCards()" placeholder="Ketik nama barang..." class="w-full p-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+<div>
+<label class="block text-xs font-semibold text-gray-600 mb-1">Cari Barang Tersedia</label>
+<input type="text" id="searchKeluarItem" oninput="renderBarangKeluarCards()" placeholder="Ketik nama barang..." class="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-amber-500">
 </div>
-</div>
-</div>
-
-<div class="mb-3 flex items-center justify-between">
-<span class="text-xs font-bold uppercase text-gray-600 tracking-wider">Daftar Stok Barang Siap Pakai (Klik Barang untuk Pakai)</span>
-<span id="availableItemsCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">0 Barang Tersedia</span>
-</div>
-
-<div id="barangKeluarGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-<!-- Cards rendered dynamically -->
 </div>
 </div>
 
-<!-- RIWAYAT BARANG KELUAR TANGGAL TERPILIH -->
-<div class="bg-white p-6 rounded-xl shadow-md border border-gray-200">
-<div class="flex justify-between items-center border-b pb-3 mb-4">
-<h3 class="text-base font-bold text-gray-800 flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-indigo-600"></i> Riwayat Pemakaian / Barang Keluar (<span id="riwayatKeluarDateLabel"></span>)</h3>
-<button onclick="exportBarangKeluarExcel()" class="px-3 py-1.5 text-xs font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg flex items-center gap-1.5">
+<div class="mb-3 flex items-center justify-between gap-2">
+<span class="text-xs font-bold uppercase text-gray-600 tracking-wider">Daftar Stok Barang Siap Pakai (Per Baris)</span>
+<span id="availableItemsCountBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">0 Barang Tersedia</span>
+</div>
+
+<!-- TAMPILAN PER BARIS (1 KOLOM) AGAR NYAMAN DI MOBILE -->
+<div id="barangKeluarGrid" class="grid grid-cols-1 gap-3">
+<!-- Rows rendered dynamically -->
+</div>
+</div>
+
+<!-- RIWAYAT BARANG KELUAR TANGGAL TERPILIH + FITUR SISA PEMAKAIAN -->
+<div class="bg-white p-4 sm:p-6 rounded-2xl shadow-md border border-gray-200">
+<div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3 mb-4">
+<div>
+<h3 class="text-base sm:text-lg font-bold text-gray-800 flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-indigo-600"></i> Riwayat Pemakaian & Sisa (<span id="riwayatKeluarDateLabel"></span>)</h3>
+<p class="text-xs text-gray-500">Klik <b>Sisa Pemakaian</b> untuk mencatat apa saja sisanya agar kembali ke jumlah stok.</p>
+</div>
+<button onclick="exportBarangKeluarExcel()" class="px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl flex items-center gap-1.5">
 <i class="fa-solid fa-file-excel"></i> Export Excel
 </button>
 </div>
-<div class="overflow-x-auto">
+
+<!-- LIST RIWAYAT PER BARIS MOBILE-FRIENDLY -->
+<div id="riwayatKeluarMobileList" class="space-y-3 mb-4"></div>
+
+<div class="overflow-x-auto hidden md:block">
 <table id="tableBarangKeluar" class="w-full text-left border-collapse border border-gray-300 text-xs">
 <thead>
 <tr class="bg-gray-100 text-gray-700 font-semibold uppercase text-[11px]">
 <th class="border border-gray-300 p-2 text-center w-10">No</th>
 <th class="border border-gray-300 p-2">Tanggal</th>
 <th class="border border-gray-300 p-2">Nama Barang</th>
-<th class="border border-gray-300 p-2 text-center">Jumlah Keluar</th>
+<th class="border border-gray-300 p-2 text-center">Diambil</th>
+<th class="border border-gray-300 p-2 text-center">Sisa Kembali</th>
+<th class="border border-gray-300 p-2 text-center">Netto Keluar</th>
 <th class="border border-gray-300 p-2 text-center">Satuan</th>
 <th class="border border-gray-300 p-2">Diambil Oleh</th>
-<th class="border border-gray-300 p-2">Keterangan / Keperluan</th>
-<th class="border border-gray-300 p-2 text-center w-16">Aksi</th>
+<th class="border border-gray-300 p-2">Keterangan & Detail Sisa</th>
+<th class="border border-gray-300 p-2 text-center w-28">Aksi</th>
 </tr>
 </thead>
 <tbody id="tbodyBarangKeluar"></tbody>
@@ -431,7 +445,7 @@ input, select, textarea { border: none !important; background: transparent !impo
 <th class="border border-gray-300 p-2 text-center">Kategori</th>
 <th class="border border-gray-300 p-2 text-center">Satuan</th>
 <th class="border border-gray-300 p-2 text-center">Total Masuk</th>
-<th class="border border-gray-300 p-2 text-center">Total Keluar</th>
+<th class="border border-gray-300 p-2 text-center">Total Keluar (Netto)</th>
 <th class="border border-gray-300 p-2 text-center bg-emerald-100">Sisa Stok</th>
 <th class="border border-gray-300 p-2 text-right">Harga Satuan</th>
 <th class="border border-gray-300 p-2 text-right">Nilai Sisa Persediaan</th>
@@ -532,9 +546,12 @@ input, select, textarea { border: none !important; background: transparent !impo
 <div class="flex flex-wrap justify-between items-center gap-4 border-b pb-4 mb-5">
 <div>
 <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2"><i class="fa-solid fa-database text-purple-600"></i> Master Data Persediaan & Nilai Aset</h2>
-<p class="text-xs text-gray-500">Rekapitulasi lengkap mutasi stok, kategori, harga satuan, total harga beli, dan nilai persediaan akhir.</p>
+<p class="text-xs text-gray-500">Rekapitulasi lengkap mutasi stok, kategori otomatis AI, harga satuan, total harga beli, dan nilai persediaan akhir.</p>
 </div>
 <div class="flex flex-wrap items-center gap-2">
+<button onclick="autoClassifyAllMasterItems(true)" class="px-3 py-2 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-lg flex items-center gap-1.5">
+<i class="fa-solid fa-wand-magic-sparkles"></i> Klasifikasi AI Otomatis
+</button>
 <button onclick="openMasterModal()" class="px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg flex items-center gap-1.5">
 <i class="fa-solid fa-pen-to-square"></i> Atur Harga & Kategori Barang
 </button>
@@ -591,19 +608,19 @@ input, select, textarea { border: none !important; background: transparent !impo
 
 </div>
 
-<!-- MODAL KELOLA MASTER BARANG (HARGA & KATEGORI) -->
+<!-- MODAL KELOLA MASTER BARANG (HARGA & KATEGORI OTOMATIS AI) -->
 <div id="masterModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4 no-print">
 <div class="bg-white rounded-xl max-w-2xl w-full p-6 shadow-xl border border-gray-200">
 <div class="flex justify-between items-center mb-4 border-b pb-3">
-<h3 class="text-lg font-bold text-gray-800"><i class="fa-solid fa-boxes-stacked text-indigo-600 mr-2"></i>Kelola Master Bahan Baku, Kategori & Harga Satuan</h3>
+<h3 class="text-lg font-bold text-gray-800"><i class="fa-solid fa-boxes-stacked text-indigo-600 mr-2"></i>Kelola Master Bahan Baku, Kategori AI & Harga</h3>
 <button onclick="closeMasterModal()" class="text-gray-400 hover:text-gray-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 mb-4 bg-gray-50 p-3 rounded-lg border border-gray-200">
-<input type="text" id="newMasterInput" placeholder="Nama bahan baku..." class="sm:col-span-2 p-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
-<input type="text" id="newMasterKategori" placeholder="Kategori (mis: Sembako)" class="p-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+<input type="text" id="newMasterInput" oninput="previewAutoCategoryMaster()" placeholder="Nama bahan baku (mis: Wortel)..." class="sm:col-span-2 p-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+<input type="text" id="newMasterKategori" placeholder="Kategori AI otomatis..." class="p-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
 <input type="number" min="0" id="newMasterHarga" placeholder="Harga Satuan (Rp)" class="p-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
 <button onclick="addMasterItemFromModal()" class="sm:col-span-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg transition-colors flex items-center justify-center gap-1">
-<i class="fa-solid fa-plus"></i> Tambah / Perbarui Master Barang
+<i class="fa-solid fa-wand-magic-sparkles"></i> Tambah / Perbarui Master Barang
 </button>
 </div>
 <div class="mb-3">
@@ -619,7 +636,7 @@ input, select, textarea { border: none !important; background: transparent !impo
 <!-- FIREBASE MODULE -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getFirestore, doc, setDoc, getDoc, deleteDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { getFirestore, doc, setDoc, getDoc, deleteDoc, collection, getDocs, arrayUnion } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 const firebaseConfig = {
 apiKey: "AIzaSyCOlHm2fFmClq9wpVcdcQ0Y_6OqFOnpvaM",
@@ -634,111 +651,165 @@ measurementId: "G-JBPE9HZ502"
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// 1. SIMPAN & LOAD PENERIMAAN BARANG (BARANG MASUK)
+// 1. SIMPAN & LOAD PENERIMAAN BARANG (BARANG MASUK) + OFFLINE FALLBACK
 window.saveDataToFirebase = async function(dateKey, items) {
-try {
-await setDoc(doc(db, "penerimaan_barang", dateKey), {
-date: dateKey,
-items: items,
-updatedAt: new Date().toISOString()
-});
-return true;
-} catch (e) {
-console.error("Error saving to Sistem : ", e);
-showToast('error', "Gagal menyimpan data: " + e.message);
-return false;
-}
+  window.upsertLocalCacheDoc('penerimaan', dateKey, items);
+  if (!navigator.onLine) {
+    window.enqueueOfflineOperation({ type: 'save_penerimaan', dateKey, items });
+    return true;
+  }
+  try {
+    await setDoc(doc(db, "penerimaan_barang", dateKey), {
+      date: dateKey,
+      items: items,
+      updatedAt: new Date().toISOString()
+    });
+    return true;
+  } catch (e) {
+    console.warn("Offline/Error saving penerimaan, queued:", e);
+    window.enqueueOfflineOperation({ type: 'save_penerimaan', dateKey, items });
+    return true;
+  }
 };
 
 window.loadDataFromFirebase = async function(dateKey) {
-try {
-const docRef = doc(db, "penerimaan_barang", dateKey);
-const docSnap = await getDoc(docRef);
-return docSnap.exists() ? docSnap.data().items : null;
-} catch (e) {
-console.error("Error loading from Sistem : ", e);
-return null;
-}
+  const cached = window.getLocalCacheDoc('penerimaan', dateKey);
+  if (!navigator.onLine) return cached;
+  try {
+    const docRef = doc(db, "penerimaan_barang", dateKey);
+    const docSnap = await getDoc(docRef);
+    if (docSnap.exists()) {
+      const items = docSnap.data().items || [];
+      window.upsertLocalCacheDoc('penerimaan', dateKey, items);
+      return items;
+    }
+    return cached;
+  } catch (e) {
+    return cached;
+  }
 };
 
 window.deleteDataFromFirebase = async function(dateKey) {
-try {
-await deleteDoc(doc(db, "penerimaan_barang", dateKey));
-return true;
-} catch (e) {
-console.error("Error deleting from Sistem : ", e);
-showToast('error', "Gagal menghapus data: " + e.message);
-return false;
-}
+  window.removeLocalCacheDoc('penerimaan', dateKey);
+  if (!navigator.onLine) {
+    window.enqueueOfflineOperation({ type: 'delete_penerimaan', dateKey });
+    return true;
+  }
+  try {
+    await deleteDoc(doc(db, "penerimaan_barang", dateKey));
+    return true;
+  } catch (e) {
+    window.enqueueOfflineOperation({ type: 'delete_penerimaan', dateKey });
+    return true;
+  }
 };
 
-// 2. LOAD SELURUH DATA PENERIMAAN BARANG (UNTUK KALKULASI STOK, KARTU STOK, MASTER DATA)
+// SIMPAN FOTO KE PENYIMPANAN FOTO BAHAN BAKU MASUK (ARSIP FOTO)
+window.savePhotoToBahanBakuMasukStorage = async function(dateKey, recordObj) {
+  window.appendPhotoArchiveLocal(dateKey, recordObj);
+  if (!navigator.onLine) {
+    window.enqueueOfflineOperation({ type: 'save_photo_masuk', dateKey, recordObj });
+    return true;
+  }
+  try {
+    await setDoc(doc(db, "foto_bahan_baku_masuk", dateKey), {
+      date: dateKey,
+      photos: arrayUnion(recordObj),
+      updatedAt: new Date().toISOString()
+    }, { merge: true });
+    return true;
+  } catch (e) {
+    window.enqueueOfflineOperation({ type: 'save_photo_masuk', dateKey, recordObj });
+    return true;
+  }
+};
+
+// 2. LOAD SELURUH DATA PENERIMAAN BARANG
 window.loadAllPenerimaanFromFirebase = async function() {
-try {
-const querySnapshot = await getDocs(collection(db, "penerimaan_barang"));
-const allDocs = [];
-querySnapshot.forEach((docSnap) => {
-allDocs.push({ id: docSnap.id, ...docSnap.data() });
-});
-return allDocs;
-} catch (e) {
-console.error("Error loading all penerimaan:", e);
-return [];
-}
+  const localAll = window.getAllLocalCacheDocs('penerimaan');
+  if (!navigator.onLine) return localAll;
+  try {
+    const querySnapshot = await getDocs(collection(db, "penerimaan_barang"));
+    const allDocs = [];
+    querySnapshot.forEach((docSnap) => {
+      allDocs.push({ id: docSnap.id, ...docSnap.data() });
+    });
+    window.setAllLocalCacheDocs('penerimaan', allDocs);
+    return allDocs;
+  } catch (e) {
+    return localAll;
+  }
 };
 
 // 3. SIMPAN & LOAD BARANG KELUAR (PER TANGGAL)
 window.saveBarangKeluarToFirebase = async function(dateKey, items) {
-try {
-await setDoc(doc(db, "barang_keluar", dateKey), {
-date: dateKey,
-items: items,
-updatedAt: new Date().toISOString()
-});
-return true;
-} catch (e) {
-console.error("Error saving barang keluar:", e);
-showToast('error', "Gagal menyimpan barang keluar: " + e.message);
-return false;
-}
+  window.upsertLocalCacheDoc('keluar', dateKey, items);
+  if (!navigator.onLine) {
+    window.enqueueOfflineOperation({ type: 'save_keluar', dateKey, items });
+    return true;
+  }
+  try {
+    await setDoc(doc(db, "barang_keluar", dateKey), {
+      date: dateKey,
+      items: items,
+      updatedAt: new Date().toISOString()
+    });
+    return true;
+  } catch (e) {
+    window.enqueueOfflineOperation({ type: 'save_keluar', dateKey, items });
+    return true;
+  }
 };
 
 window.loadAllBarangKeluarFromFirebase = async function() {
-try {
-const querySnapshot = await getDocs(collection(db, "barang_keluar"));
-const allDocs = [];
-querySnapshot.forEach((docSnap) => {
-allDocs.push({ id: docSnap.id, ...docSnap.data() });
-});
-return allDocs;
-} catch (e) {
-console.error("Error loading all barang keluar:", e);
-return [];
-}
+  const localAll = window.getAllLocalCacheDocs('keluar');
+  if (!navigator.onLine) return localAll;
+  try {
+    const querySnapshot = await getDocs(collection(db, "barang_keluar"));
+    const allDocs = [];
+    querySnapshot.forEach((docSnap) => {
+      allDocs.push({ id: docSnap.id, ...docSnap.data() });
+    });
+    window.setAllLocalCacheDocs('keluar', allDocs);
+    return allDocs;
+  } catch (e) {
+    return localAll;
+  }
 };
 
 // 4. SIMPAN & LOAD METADATA MASTER BARANG (KATEGORI & HARGA SATUAN)
 window.saveMasterMetaToFirebase = async function(metaObj) {
-try {
-await setDoc(doc(db, "pengaturan_master", "daftar_barang"), {
-items: metaObj,
-updatedAt: new Date().toISOString()
-});
-return true;
-} catch (e) {
-console.error("Error saving master meta:", e);
-return false;
-}
+  localStorage.setItem('master_meta_map', JSON.stringify(metaObj));
+  if (!navigator.onLine) {
+    window.enqueueOfflineOperation({ type: 'save_master_meta', metaObj });
+    return true;
+  }
+  try {
+    await setDoc(doc(db, "pengaturan_master", "daftar_barang"), {
+      items: metaObj,
+      updatedAt: new Date().toISOString()
+    });
+    return true;
+  } catch (e) {
+    window.enqueueOfflineOperation({ type: 'save_master_meta', metaObj });
+    return false;
+  }
 };
 
 window.loadMasterMetaFromFirebase = async function() {
-try {
-const docSnap = await getDoc(doc(db, "pengaturan_master", "daftar_barang"));
-return docSnap.exists() ? docSnap.data().items : null;
-} catch (e) {
-console.error("Error loading master meta:", e);
-return null;
-}
+  const localMeta = JSON.parse(localStorage.getItem('master_meta_map') || '{}');
+  if (!navigator.onLine) return localMeta;
+  try {
+    const docSnap = await getDoc(doc(db, "pengaturan_master", "daftar_barang"));
+    if (docSnap.exists()) {
+      const merged = { ...localMeta, ...(docSnap.data().items || {}) };
+      localStorage.setItem('master_meta_map', JSON.stringify(merged));
+      return merged;
+    }
+    return localMeta;
+  } catch (e) {
+    return localMeta;
+  }
 };
 </script>
 
@@ -747,13 +818,178 @@ const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzoa_39qALkTA_3
 const TELEGRAM_BOT_TOKEN = "8571439751:AAHgY4InAghZvovNmq6S4Xjf-CrGWcEdn5M";
 const TELEGRAM_CHAT_ID = "9212263609";
 
-// GLOBAL STATE UNTUK INVENTORI TERINTEGRASI
-let allPenerimaanCache = []; // [{date, items: [...]}]
-let allKeluarCache = [];     // [{date, items: [...]}]
-let masterMetaMap = JSON.parse(localStorage.getItem('master_meta_map')) || {}; // { "Garam": { kategori: "Bumbu", harga: 5000, satuan: "1 kg" } }
+// GLOBAL STATE UNTUK INVENTORI TERINTEGRASI & OFFLINE QUEUE
+let allPenerimaanCache = [];
+let allKeluarCache = [];
+let masterMetaMap = JSON.parse(localStorage.getItem('master_meta_map')) || {};
 let masterItems = JSON.parse(localStorage.getItem('master_items')) || ['Tepung Terigu', 'Minyak Goreng', 'Gula Pasir', 'Garam', 'Telur Ayam'];
+let offlineQueue = JSON.parse(localStorage.getItem('sppg_offline_queue') || '[]');
+let isBackgroundSyncing = false;
+
+// =========================================================================
+// OFFLINE CACHE & BACKGROUND SYNC HELPERS
+// =========================================================================
+window.getLocalCacheDoc = function(collectionKey, dateKey) {
+  const list = JSON.parse(localStorage.getItem(`sppg_cache_${collectionKey}`) || '[]');
+  const found = list.find(d => (d.date || d.id) === dateKey);
+  return found ? found.items : null;
+};
+
+window.upsertLocalCacheDoc = function(collectionKey, dateKey, items) {
+  const list = JSON.parse(localStorage.getItem(`sppg_cache_${collectionKey}`) || '[]');
+  const idx = list.findIndex(d => (d.date || d.id) === dateKey);
+  const entry = { id: dateKey, date: dateKey, items, updatedAt: new Date().toISOString() };
+  if (idx >= 0) list[idx] = entry;
+  else list.push(entry);
+  localStorage.setItem(`sppg_cache_${collectionKey}`, JSON.stringify(list));
+  if (collectionKey === 'penerimaan') allPenerimaanCache = list;
+  if (collectionKey === 'keluar') allKeluarCache = list;
+};
+
+window.removeLocalCacheDoc = function(collectionKey, dateKey) {
+  const list = JSON.parse(localStorage.getItem(`sppg_cache_${collectionKey}`) || '[]').filter(d => (d.date || d.id) !== dateKey);
+  localStorage.setItem(`sppg_cache_${collectionKey}`, JSON.stringify(list));
+  if (collectionKey === 'penerimaan') allPenerimaanCache = list;
+  if (collectionKey === 'keluar') allKeluarCache = list;
+};
+
+window.getAllLocalCacheDocs = function(collectionKey) {
+  return JSON.parse(localStorage.getItem(`sppg_cache_${collectionKey}`) || '[]');
+};
+
+window.setAllLocalCacheDocs = function(collectionKey, docs) {
+  localStorage.setItem(`sppg_cache_${collectionKey}`, JSON.stringify(docs));
+};
+
+window.appendPhotoArchiveLocal = function(dateKey, recordObj) {
+  const archive = JSON.parse(localStorage.getItem('sppg_foto_bahan_baku_masuk') || '{}');
+  if (!Array.isArray(archive[dateKey])) archive[dateKey] = [];
+  archive[dateKey].push(recordObj);
+  localStorage.setItem('sppg_foto_bahan_baku_masuk', JSON.stringify(archive));
+};
+
+window.enqueueOfflineOperation = function(op) {
+  offlineQueue.push({ ...op, queuedAt: new Date().toISOString() });
+  localStorage.setItem('sppg_offline_queue', JSON.stringify(offlineQueue));
+  updateOfflineBadge();
+};
+
+function updateOfflineBadge() {
+  const badge = document.getElementById('offlineQueueBadge');
+  const countEl = document.getElementById('offlineQueueCount');
+  if (!badge || !countEl) return;
+  countEl.innerText = offlineQueue.length;
+  if (offlineQueue.length > 0) badge.classList.remove('hidden');
+  else badge.classList.add('hidden');
+}
+
+async function processOfflineQueueInBackground() {
+  if (!navigator.onLine || isBackgroundSyncing || offlineQueue.length === 0) return;
+  isBackgroundSyncing = true;
+  const remaining = [];
+  for (const op of offlineQueue) {
+    try {
+      let ok = false;
+      if (op.type === 'save_penerimaan') ok = await window.saveDataToFirebase(op.dateKey, op.items);
+      else if (op.type === 'delete_penerimaan') ok = await window.deleteDataFromFirebase(op.dateKey);
+      else if (op.type === 'save_keluar') ok = await window.saveBarangKeluarToFirebase(op.dateKey, op.items);
+      else if (op.type === 'save_master_meta') ok = await window.saveMasterMetaToFirebase(op.metaObj);
+      else if (op.type === 'save_photo_masuk') ok = await window.savePhotoToBahanBakuMasukStorage(op.dateKey, op.recordObj);
+      else if (op.type === 'upload_drive_photo') {
+        const response = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          body: JSON.stringify(op.payload)
+        });
+        const res = await response.json();
+        ok = !!(res && res.status === "success");
+      } else {
+        ok = true;
+      }
+      if (!ok) remaining.push(op);
+    } catch (e) {
+      remaining.push(op);
+    }
+  }
+  offlineQueue = remaining;
+  localStorage.setItem('sppg_offline_queue', JSON.stringify(offlineQueue));
+  updateOfflineBadge();
+  isBackgroundSyncing = false;
+  if (offlineQueue.length === 0) {
+    showToast('success', 'Data offline berhasil disinkronkan ke server!');
+    await syncAllInventoryData(false);
+  }
+}
+
+setInterval(() => {
+  if (navigator.onLine && offlineQueue.length > 0) {
+    processOfflineQueueInBackground();
+  }
+}, 15000);
+
+// =========================================================================
+// AUTO-KATEGORI PINTAR / AI UNTUK MASTER DATA
+// =========================================================================
+const AI_CATEGORY_RULES = [
+  { kategori: 'Sayuran', keywords: ['wortel', 'bayam', 'kangkung', 'sawi', 'brokoli', 'kembang kol', 'kol', 'kubis', 'kentang', 'labu', 'timun', 'mentimun', 'tomat', 'buncis', 'kacang panjang', 'seledri', 'daun bawang', 'daun jeruk', 'daun salam', 'jagung manis', 'terong', 'jamur', 'tauge', 'taoge', 'pare', 'oyong', 'rebung', 'selada'] },
+  { kategori: 'Buah-buahan', keywords: ['pisang', 'apel', 'jeruk', 'pepaya', 'semangka', 'melon', 'mangga', 'pir', 'anggur', 'alpukat', 'jambu', 'salak', 'nanas', 'strawberry', 'stroberi', 'kiwi', 'buah naga', 'kelengkeng', 'duku'] },
+  { kategori: 'Protein Hewani', keywords: ['ayam', 'daging sapi', 'sapi', 'ikan', 'lele', 'nila', 'tongkol', 'bandeng', 'tuna', 'salmon', 'udang', 'cumi', 'telur', 'hati ayam', 'ceker', 'sosis', 'bakso', 'nugget', 'kornet', 'sarden'] },
+  { kategori: 'Protein Nabati', keywords: ['tahu', 'tempe', 'kacang hijau', 'kacang tanah', 'kacang merah', 'kacang kedelai', 'kedelai', 'oncom'] },
+  { kategori: 'Bumbu & Rempah', keywords: ['bawang merah', 'bawang putih', 'bawang bombay', 'cabai', 'cabe', 'rawit', 'keriting', 'jahe', 'kunyit', 'lengkuas', 'laos', 'kencur', 'ketumbar', 'merica', 'lada', 'kemiri', 'serai', 'sereh', 'asam jawa', 'terasi', 'garam', 'gula merah', 'gula aren', 'kaldu', 'masako', 'royco', 'royko', 'penyedap', 'kecap', 'saus', 'saos', 'cuka', 'bumbu'] },
+  { kategori: 'Sembako', keywords: ['beras', 'minyak goreng', 'minyak', 'gula pasir', 'gula', 'tepung terigu', 'terigu', 'tepung beras', 'tepung tapioka', 'maizena', 'mie', 'mi instan', 'bihun', 'soun', 'kwetiau', 'makaroni', 'santan'] },
+  { kategori: 'Susu & Olahan', keywords: ['susu', 'keju', 'mentega', 'margarin', 'margarine', 'margarim', 'yogurt', 'yoghurt', 'krim', 'whip'] },
+  { kategori: 'Roti, Kue & Pelengkap', keywords: ['roti', 'biskuit', 'agar', 'puding', 'jelly', 'coklat', 'cokelat', 'kue', 'tepung roti', 'panir', 'selai', 'meses', 'sirup', 'teh', 'kopi'] }
+];
+
+window.predictCategoryWithAI = function(itemName) {
+  if (!itemName || !itemName.trim()) return 'Bahan Baku';
+  const lower = itemName.toLowerCase().trim();
+  for (const rule of AI_CATEGORY_RULES) {
+    if (rule.keywords.some(kw => lower.includes(kw))) {
+      return rule.kategori;
+    }
+  }
+  return 'Bahan Baku';
+};
+
+window.previewAutoCategoryMaster = function() {
+  const nameInput = document.getElementById('newMasterInput');
+  const katInput = document.getElementById('newMasterKategori');
+  if (!nameInput || !katInput) return;
+  if (!katInput.dataset.manualEdited) {
+    katInput.value = window.predictCategoryWithAI(nameInput.value);
+  }
+};
+
+window.autoClassifyAllMasterItems = function(showAlert = false) {
+  const allNames = new Set(masterItems);
+  Object.keys(masterMetaMap).forEach(k => allNames.add(k));
+  calculateStockSummary().forEach(s => allNames.add(s.nama));
+
+  let updatedCount = 0;
+  allNames.forEach(name => {
+    const predicted = window.predictCategoryWithAI(name);
+    const existing = masterMetaMap[name] || { kategori: 'Bahan Baku', harga: 0 };
+    if (!existing.kategori || existing.kategori === 'Bahan Baku' || predicted !== 'Bahan Baku') {
+      if (existing.kategori !== predicted) {
+        masterMetaMap[name] = {
+          kategori: predicted,
+          harga: existing.harga || 0
+        };
+        if (!masterItems.includes(name)) masterItems.push(name);
+        updatedCount++;
+      }
+    }
+  });
+
+  saveMasterItems();
+  renderMasterDataFullTable();
+  if (showAlert) {
+    showToast('success', `AI mengklasifikasikan ${updatedCount} item otomatis.`);
+  }
+};
 
 async function sendTelegramNotification(message) {
+  if (!navigator.onLine) return;
   try {
     const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
     await fetch(url, {
@@ -772,6 +1008,8 @@ async function sendTelegramNotification(message) {
 
 let tempFormFiles = [];
 let tempFormPhotos = [];
+let tempKeluarFile = null;
+let tempKeluarPhotoPreview = '';
 
 const KEMASAN_KEYWORDS = [
   'minyak', 'gula', 'susu', 'kecap', 'saos', 'saus', 'mentega', 'sirup', 
@@ -800,10 +1038,15 @@ function checkLoginExpiration() {
   }
 }
 
-setInterval(() => { location.reload(); }, 3600000);
+setInterval(() => {
+  if (navigator.onLine && offlineQueue.length === 0) {
+    location.reload();
+  }
+}, 3600000);
 
 let currentEtag = null;
 async function checkForHtmlUpdates() {
+  if (!navigator.onLine) return;
   try {
     const res = await fetch(window.location.href, { method: 'HEAD' });
     const etag = res.headers.get('etag') || res.headers.get('last-modified');
@@ -1007,13 +1250,26 @@ window.handleLogout = function() {
   });
 };
 
+function applyViewportModeForSection(sectionName) {
+  const viewportMeta = document.getElementById('viewportMeta');
+  const isMobileScreen = window.innerWidth <= 768;
+  if (sectionName === 'barang-keluar' || isMobileScreen) {
+    document.body.classList.remove('desktop-mode');
+    document.body.classList.add('mobile-focus-mode');
+    if (viewportMeta) viewportMeta.setAttribute('content', 'width=device-width, initial-scale=1.0');
+  } else {
+    document.body.classList.remove('mobile-focus-mode');
+    document.body.classList.add('desktop-mode');
+    if (viewportMeta) viewportMeta.setAttribute('content', 'width=1400, initial-scale=1.0');
+  }
+}
+
 // SETUP TAMPILAN BERDASARKAN ROLE
 async function showMainApp() {
-  document.body.classList.add('desktop-mode');
-  document.getElementById('viewportMeta').setAttribute('content', 'width=1400, initial-scale=1.0');
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('locationErrorScreen').classList.add('hidden');
   document.getElementById('mainApp').classList.remove('hidden');
+  updateOfflineBadge();
 
   const role = localStorage.getItem('userRole') || 'aslap';
   const userName = localStorage.getItem('userName') || role;
@@ -1025,7 +1281,6 @@ async function showMainApp() {
   const btnReset = document.getElementById('btnResetForm');
   const adminTabs = document.getElementById('adminNavTabs');
 
-  // Sembunyikan semua section terlebih dahulu
   hideAllSections();
 
   if (role === 'admin') {
@@ -1037,12 +1292,13 @@ async function showMainApp() {
     switchAdminTab('barang-masuk');
   } else if (role === 'cheef') {
     adminTabs.classList.add('hidden');
+    applyViewportModeForSection('barang-keluar');
     document.getElementById('mainHeaderTitle').innerText = 'Sistem Pengambilan Bahan Baku Dapur (Cheef)';
     document.getElementById('section-barang-keluar').classList.remove('hidden');
     document.getElementById('keluarDateInput').value = getFormattedToday();
   } else {
-    // ROLE ASLAP: Hanya tampilkan halaman barang masuk seperti semula
     adminTabs.classList.add('hidden');
+    applyViewportModeForSection('barang-masuk');
     btnMaster.classList.add('hidden');
     btnDelete.classList.add('hidden');
     btnReset.classList.add('hidden');
@@ -1064,6 +1320,8 @@ function hideAllSections() {
 
 window.switchAdminTab = async function(tabName) {
   hideAllSections();
+  applyViewportModeForSection(tabName);
+
   document.querySelectorAll('.admin-tab-btn').forEach(btn => {
     btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
     btn.classList.add('text-slate-700', 'hover:bg-white');
@@ -1095,8 +1353,11 @@ window.switchAdminTab = async function(tabName) {
   }
 };
 
-// SINKRONISASI DATA INVENTORI DARI FIREBASE
+// SINKRONISASI DATA INVENTORI
 window.syncAllInventoryData = async function(showNotif = false) {
+  if (navigator.onLine && offlineQueue.length > 0) {
+    await processOfflineQueueInBackground();
+  }
   if (showNotif) showToast('info', 'Menyinkronkan data stok...');
   if (window.loadAllPenerimaanFromFirebase) {
     allPenerimaanCache = await window.loadAllPenerimaanFromFirebase();
@@ -1116,7 +1377,8 @@ window.syncAllInventoryData = async function(showNotif = false) {
     }
   }
 
-  // Refresh view yang sedang aktif
+  updateOfflineBadge();
+
   const role = localStorage.getItem('userRole') || 'aslap';
   if (role === 'cheef') {
     renderBarangKeluarView();
@@ -1133,11 +1395,16 @@ window.syncAllInventoryData = async function(showNotif = false) {
   if (showNotif) showToast('success', 'Stok berhasil disinkronkan!');
 };
 
-// KALKULASI RINGKASAN STOK PER BARANG (DARI BARANG MASUK - BARANG KELUAR)
-function calculateStockSummary() {
-  const stockMap = {}; // key: lowercase nama barang
+// KALKULASI RINGKASAN STOK PER BARANG (MEMPERHITUNGKAN SISA PEMAKAIAN YANG KEMBALI)
+function getNetKeluarItem(it) {
+  const diambil = parseFloat(it.keluar) || 0;
+  const sisaKembali = parseFloat(it.sisaKembali) || 0;
+  return Math.max(0, Number((diambil - sisaKembali).toFixed(4)));
+}
 
-  // 1. Proses semua Barang Masuk (yang diinput Aslap/Admin)
+function calculateStockSummary() {
+  const stockMap = {};
+
   allPenerimaanCache.forEach(doc => {
     const items = doc.items || [];
     items.forEach(it => {
@@ -1159,14 +1426,13 @@ function calculateStockSummary() {
     });
   });
 
-  // 2. Proses semua Barang Keluar (yang dipakai Cheef/Admin)
   allKeluarCache.forEach(doc => {
     const items = doc.items || [];
     items.forEach(it => {
       const rawName = (it.nama || '').trim();
       if (!rawName) return;
       const key = rawName.toLowerCase();
-      const qtyKeluar = parseFloat(it.keluar) || 0;
+      const qtyKeluarNetto = getNetKeluarItem(it);
       if (!stockMap[key]) {
         stockMap[key] = {
           nama: rawName,
@@ -1176,16 +1442,15 @@ function calculateStockSummary() {
           sisa: 0
         };
       }
-      stockMap[key].totalKeluar += qtyKeluar;
+      stockMap[key].totalKeluar += qtyKeluarNetto;
     });
   });
 
-  // 3. Hitung Sisa & gabungkan metadata
   Object.keys(stockMap).forEach(key => {
     const item = stockMap[key];
     item.sisa = Math.max(0, Number((item.totalMasuk - item.totalKeluar).toFixed(4)));
     const meta = masterMetaMap[item.nama] || Object.entries(masterMetaMap).find(([k]) => k.toLowerCase() === key)?.[1] || {};
-    item.kategori = meta.kategori || 'Bahan Baku';
+    item.kategori = meta.kategori || window.predictCategoryWithAI(item.nama);
     item.hargaSatuan = parseFloat(meta.harga) || 0;
   });
 
@@ -1193,7 +1458,7 @@ function calculateStockSummary() {
 }
 
 // =========================================================================
-// LOGIKA FITUR BARANG KELUAR (UNTUK CHEEF & ADMIN)
+// LOGIKA FITUR BARANG KELUAR (PER BARIS MOBILE + FOTO OPSIONAL + SISA)
 // =========================================================================
 function renderBarangKeluarView() {
   const dateInput = document.getElementById('keluarDateInput');
@@ -1208,63 +1473,109 @@ window.renderBarangKeluarCards = function() {
   const searchVal = (document.getElementById('searchKeluarItem')?.value || '').toLowerCase();
   const summary = calculateStockSummary();
 
-  // Hanya tampilkan barang yang pernah masuk lewat Barang Masuk dan punya stok > 0
   const availableItems = summary.filter(it => it.sisa > 0 && it.nama.toLowerCase().includes(searchVal));
   document.getElementById('availableItemsCountBadge').innerText = `${availableItems.length} Barang Tersedia`;
 
   grid.innerHTML = '';
   if (availableItems.length === 0) {
     grid.innerHTML = `
-      <div class="col-span-full text-center py-10 bg-gray-50 rounded-xl border border-dashed border-gray-300">
+      <div class="text-center py-10 bg-gray-50 rounded-xl border border-dashed border-gray-300">
         <i class="fa-solid fa-box-open text-3xl text-gray-400 mb-2"></i>
         <p class="text-sm font-semibold text-gray-600">Tidak ada stok barang tersedia saat ini.</p>
-        <p class="text-xs text-gray-400 mt-1">Barang akan muncul otomatis setelah Aslap menginput data di Barang Masuk.</p>
+        <p class="text-xs text-gray-400 mt-1">Barang akan muncul otomatis setelah diinput di Barang Masuk.</p>
       </div>
     `;
     return;
   }
 
+  // TAMPILAN PER BARIS (1 KOLOM PENUH)
   availableItems.forEach(item => {
-    const card = document.createElement('div');
-    card.onclick = () => openUseItemModal(item);
-    card.className = 'cursor-pointer group bg-gradient-to-br from-white to-amber-50/40 hover:from-amber-50 hover:to-amber-100/60 border border-gray-200 hover:border-amber-400 rounded-xl p-4 shadow-sm hover:shadow-md transition-all flex flex-col justify-between';
-    card.innerHTML = `
-      <div>
-        <div class="flex justify-between items-start gap-2 mb-2">
-          <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-100">${item.kategori}</span>
-          <span class="text-xs font-bold text-amber-600 group-hover:translate-x-0.5 transition-transform flex items-center gap-1">Pakai <i class="fa-solid fa-arrow-right"></i></span>
+    const rowCard = document.createElement('div');
+    rowCard.onclick = () => openUseItemModal(item);
+    rowCard.className = 'w-full cursor-pointer active:scale-[0.99] bg-white hover:bg-amber-50/70 border border-gray-200 hover:border-amber-400 rounded-xl p-4 shadow-sm transition-all flex items-center justify-between gap-3';
+    rowCard.innerHTML = `
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-purple-100 text-purple-800">${item.kategori}</span>
+          <span class="text-[11px] text-gray-400">•</span>
+          <span class="text-xs text-gray-500 truncate">${item.satuan}</span>
         </div>
-        <h4 class="text-base font-bold text-gray-800 group-hover:text-amber-900 line-clamp-2">${item.nama}</h4>
+        <div class="text-base font-bold text-gray-900 truncate">${item.nama}</div>
       </div>
-      <div class="mt-4 pt-3 border-t border-gray-100 flex items-baseline justify-between">
-        <span class="text-xs text-gray-500">Sisa Stok:</span>
-        <div class="text-right">
-          <span class="text-lg font-extrabold text-emerald-700">${item.sisa}</span>
-          <span class="text-xs font-semibold text-gray-600 ml-1">${item.satuan}</span>
+      <div class="text-right shrink-0 flex items-center gap-3">
+        <div>
+          <div class="text-[11px] text-gray-500">Sisa Stok</div>
+          <div class="text-lg font-extrabold text-emerald-700 leading-tight">${item.sisa}</div>
         </div>
+        <span class="px-3 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold shadow-sm flex items-center gap-1">
+          Pakai <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        </span>
       </div>
     `;
-    grid.appendChild(card);
+    grid.appendChild(rowCard);
   });
 };
 
+window.handleKeluarPhotoChange = async function(input) {
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+  tempKeluarFile = file;
+  const compressed = await compressImage(file, 800, 0.65);
+  tempKeluarPhotoPreview = compressed;
+  const prevBox = document.getElementById('swalKeluarPhotoPreview');
+  if (prevBox) {
+    prevBox.innerHTML = `
+      <div class="flex items-center gap-2 mt-2 bg-slate-50 p-2 rounded-lg border">
+        <img src="${compressed}" class="w-12 h-12 object-cover rounded-lg border">
+        <span class="text-xs text-emerald-700 font-semibold flex-1">Foto terlampir (opsional)</span>
+        <button type="button" onclick="clearSwalKeluarPhoto()" class="text-xs text-red-600 font-bold px-2 py-1">Hapus</button>
+      </div>
+    `;
+  }
+  input.value = '';
+};
+
+window.clearSwalKeluarPhoto = function() {
+  tempKeluarFile = null;
+  tempKeluarPhotoPreview = '';
+  const prevBox = document.getElementById('swalKeluarPhotoPreview');
+  if (prevBox) prevBox.innerHTML = '';
+};
+
 window.openUseItemModal = async function(item) {
+  tempKeluarFile = null;
+  tempKeluarPhotoPreview = '';
+
   const { value: formValues } = await Swal.fire({
     title: `Ambil / Pakai Barang`,
     html: `
       <div class="text-left space-y-3 mt-2">
-        <div class="bg-amber-50 p-3 rounded-lg border border-amber-200">
-          <div class="text-xs text-gray-500">Nama Barang</div>
+        <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
+          <div class="text-xs text-gray-500">Nama Barang (${item.kategori})</div>
           <div class="text-base font-bold text-gray-800">${item.nama}</div>
           <div class="text-xs font-semibold text-emerald-700 mt-1">Stok Tersedia: ${item.sisa} (${item.satuan})</div>
         </div>
         <div>
           <label class="block text-xs font-semibold text-gray-700 mb-1">Jumlah yang Dipakai <span class="text-red-500">*</span></label>
-          <input id="swalQtyKeluar" type="number" min="0.01" max="${item.sisa}" step="any" placeholder="Masukkan jumlah..." class="w-full p-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+          <input id="swalQtyKeluar" type="number" min="0.01" max="${item.sisa}" step="any" placeholder="Masukkan jumlah..." class="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-amber-500">
         </div>
         <div>
           <label class="block text-xs font-semibold text-gray-700 mb-1">Keterangan / Menu Masakan</label>
-          <input id="swalKetKeluar" type="text" placeholder="Contoh: Masak porsi siang / bumbu dapur" class="w-full p-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+          <input id="swalKetKeluar" type="text" placeholder="Contoh: Masak porsi siang / bumbu dapur" class="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-amber-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1">Foto Pemakaian <span class="text-gray-400 font-normal">(Opsional - Kamera / Galeri)</span></label>
+          <input id="swalKeluarCam" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleKeluarPhotoChange(this)">
+          <input id="swalKeluarGal" type="file" accept="image/*" class="hidden" onchange="handleKeluarPhotoChange(this)">
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="document.getElementById('swalKeluarCam').click()" class="py-2 px-3 border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-camera"></i> Kamera
+            </button>
+            <button type="button" onclick="document.getElementById('swalKeluarGal').click()" class="py-2 px-3 border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-images"></i> Galeri
+            </button>
+          </div>
+          <div id="swalKeluarPhotoPreview"></div>
         </div>
       </div>
     `,
@@ -1295,6 +1606,48 @@ window.openUseItemModal = async function(item) {
 
   Swal.fire({ title: 'Memproses...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
+  let photoUrl = '';
+  if (tempKeluarFile || tempKeluarPhotoPreview) {
+    const compressedBase64 = tempKeluarPhotoPreview || (tempKeluarFile ? await compressImage(tempKeluarFile, 800, 0.6) : '');
+    const sanitizedNama = item.nama.replace(/[^a-zA-Z0-9-]/g, '_');
+    const customFileName = `KELUAR_${sanitizedNama}_${dateKey}_${Date.now()}.jpg`;
+    const drivePayload = {
+      image: compressedBase64,
+      fileName: customFileName,
+      dateString: dateKey,
+      itemName: item.nama,
+      sourceType: 'barang_keluar'
+    };
+
+    if (navigator.onLine) {
+      try {
+        const response = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          body: JSON.stringify(drivePayload)
+        });
+        const res = await response.json();
+        photoUrl = (res.status === "success" && res.downloadUrl) ? res.downloadUrl : compressedBase64;
+      } catch (e) {
+        photoUrl = compressedBase64;
+        window.enqueueOfflineOperation({ type: 'upload_drive_photo', payload: drivePayload });
+      }
+    } else {
+      photoUrl = compressedBase64;
+      window.enqueueOfflineOperation({ type: 'upload_drive_photo', payload: drivePayload });
+    }
+
+    // Simpan juga ke penyimpanan foto bahan baku masuk (arsip foto bahan baku)
+    if (window.savePhotoToBahanBakuMasukStorage) {
+      await window.savePhotoToBahanBakuMasukStorage(dateKey, {
+        nama: item.nama,
+        sumber: 'barang_keluar',
+        oleh: userName,
+        photoUrl: photoUrl,
+        createdAt: new Date().toISOString()
+      });
+    }
+  }
+
   let existingDoc = allKeluarCache.find(d => d.date === dateKey || d.id === dateKey);
   let itemsList = existingDoc && Array.isArray(existingDoc.items) ? [...existingDoc.items] : [];
 
@@ -1302,9 +1655,12 @@ window.openUseItemModal = async function(item) {
     id: Date.now().toString(),
     nama: item.nama,
     keluar: formValues.qty,
+    sisaKembali: 0,
+    catatanSisa: '',
     satuan: item.satuan,
     oleh: userName,
     ket: formValues.ket || 'Pemakaian Dapur',
+    photo: photoUrl,
     timestamp: new Date().toISOString()
   });
 
@@ -1313,36 +1669,135 @@ window.openUseItemModal = async function(item) {
     if (ok) {
       await syncAllInventoryData(false);
       const sisaBaru = Math.max(0, Number((item.sisa - formValues.qty).toFixed(4)));
-      sendTelegramNotification(`🟠 *BARANG KELUAR (PEMAKAIAN DAPUR)*\n\n*Barang:* ${item.nama}\n*Jumlah Dipakai:* ${formValues.qty} (${item.satuan})\n*Sisa Stok:* ${sisaBaru}\n*Oleh:* ${userName}\n*Tanggal:* ${dateKey}\n*Keterangan:* ${formValues.ket || '-'}`);
-      Swal.fire({ icon: 'success', title: 'Stok Berhasil Dikurangi!', text: `${item.nama} berkurang ${formValues.qty}. Sisa: ${sisaBaru}`, timer: 2000, showConfirmButton: false });
+      sendTelegramNotification(`🟠 *BARANG KELUAR (PEMAKAIAN DAPUR)*\n\n*Barang:* ${item.nama}\n*Jumlah Dipakai:* ${formValues.qty} (${item.satuan})\n*Sisa Stok:* ${sisaBaru}\n*Foto:* ${photoUrl ? 'Ada (Tersimpan ke Drive & Arsip)' : 'Tidak ada'}\n*Oleh:* ${userName}\n*Tanggal:* ${dateKey}\n*Keterangan:* ${formValues.ket || '-'}`);
+      Swal.fire({ icon: 'success', title: 'Stok Berhasil Dikurangi!', text: `${item.nama} keluar ${formValues.qty}. Sisa stok: ${sisaBaru}`, timer: 2000, showConfirmButton: false });
     }
+  }
+};
+
+// FITUR SISA PEMAKAIAN -> MENGEMBALIKAN SISA KE STOK
+window.openSisaPemakaianModal = async function(dateKey, index) {
+  const docData = allKeluarCache.find(d => d.date === dateKey || d.id === dateKey);
+  if (!docData || !docData.items || !docData.items[index]) return;
+  const currentItem = docData.items[index];
+  const maxSisa = parseFloat(currentItem.keluar) || 0;
+  const currentSisa = parseFloat(currentItem.sisaKembali) || 0;
+
+  const { value: result } = await Swal.fire({
+    title: `Sisa Pemakaian: ${currentItem.nama}`,
+    html: `
+      <div class="text-left space-y-3 mt-2">
+        <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200 text-xs">
+          <div>Jumlah awal diambil: <b>${maxSisa} ${currentItem.satuan}</b></div>
+          <div class="text-emerald-800 mt-0.5">Sisa yang ditulis akan otomatis kembali ke jumlah stok.</div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1">Jumlah Sisa yang Kembali ke Stok</label>
+          <input id="swalJumlahSisa" type="number" min="0" max="${maxSisa}" step="any" value="${currentSisa}" class="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1">Apa Saja Sisanya (Rincian)</label>
+          <textarea id="swalDetailSisa" rows="2" placeholder="Contoh: Sisa 0.5 kg wortel kupas utuh..." class="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500">${currentItem.catatanSisa || ''}</textarea>
+        </div>
+      </div>
+    `,
+    showCancelButton: true,
+    confirmButtonText: '<i class="fa-solid fa-rotate-left mr-1"></i> Kembalikan ke Stok',
+    cancelButtonText: 'Batal',
+    confirmButtonColor: '#059669',
+    preConfirm: () => {
+      const sisaVal = parseFloat(document.getElementById('swalJumlahSisa').value);
+      const detailVal = document.getElementById('swalDetailSisa').value.trim();
+      if (isNaN(sisaVal) || sisaVal < 0) {
+        Swal.showValidationMessage('Jumlah sisa tidak boleh negatif!');
+        return false;
+      }
+      if (sisaVal > maxSisa) {
+        Swal.showValidationMessage(`Jumlah sisa tidak boleh melebihi jumlah yang diambil (${maxSisa})!`);
+        return false;
+      }
+      return { sisaVal, detailVal };
+    }
+  });
+
+  if (!result) return;
+
+  const updatedItems = [...docData.items];
+  updatedItems[index] = {
+    ...currentItem,
+    sisaKembali: result.sisaVal,
+    catatanSisa: result.detailVal,
+    sisaUpdatedAt: new Date().toISOString()
+  };
+
+  if (window.saveBarangKeluarToFirebase) {
+    await window.saveBarangKeluarToFirebase(dateKey, updatedItems);
+    await syncAllInventoryData(false);
+    sendTelegramNotification(`♻️ *SISA PEMAKAIAN KEMBALI KE STOK*\n\n*Barang:* ${currentItem.nama}\n*Sisa Kembali:* ${result.sisaVal} (${currentItem.satuan})\n*Rincian Sisa:* ${result.detailVal || '-'}\n*Tanggal:* ${dateKey}`);
+    showToast('success', `Sisa ${result.sisaVal} ${currentItem.satuan} dikembalikan ke stok!`);
   }
 };
 
 function renderRiwayatBarangKeluarTable() {
   const dateKey = document.getElementById('keluarDateInput').value || getFormattedToday();
   const tbody = document.getElementById('tbodyBarangKeluar');
+  const mobileList = document.getElementById('riwayatKeluarMobileList');
   const docData = allKeluarCache.find(d => d.date === dateKey || d.id === dateKey);
   const items = docData?.items || [];
 
   tbody.innerHTML = '';
+  mobileList.innerHTML = '';
+
   if (items.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="8" class="text-center p-6 text-gray-500">Belum ada barang keluar pada tanggal ${dateKey}.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="10" class="text-center p-6 text-gray-500">Belum ada barang keluar pada tanggal ${dateKey}.</td></tr>`;
+    mobileList.innerHTML = `<div class="text-center p-6 bg-gray-50 rounded-xl border border-dashed text-xs text-gray-500">Belum ada barang keluar pada tanggal ${dateKey}.</div>`;
     return;
   }
 
   items.forEach((it, idx) => {
+    const diambil = parseFloat(it.keluar) || 0;
+    const sisaKembali = parseFloat(it.sisaKembali) || 0;
+    const nettoKeluar = Math.max(0, Number((diambil - sisaKembali).toFixed(4)));
+    const infoSisaText = sisaKembali > 0
+      ? `Sisa kembali: ${sisaKembali} ${it.satuan || ''}${it.catatanSisa ? ' (' + it.catatanSisa + ')' : ''}`
+      : '';
+
+    const mCard = document.createElement('div');
+    mCard.className = 'p-3.5 rounded-xl border border-gray-200 bg-slate-50/70 space-y-2';
+    mCard.innerHTML = `
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="text-sm font-bold text-gray-900">${idx + 1}. ${it.nama}</div>
+          <div class="text-xs text-gray-600 mt-0.5">Diambil: <b>${diambil}</b> • Sisa Kembali: <b class="text-emerald-700">${sisaKembali}</b> • Keluar Netto: <b class="text-amber-700">${nettoKeluar}</b> ${it.satuan || ''}</div>
+          <div class="text-xs text-gray-500 mt-0.5">${it.ket || '-'}${infoSisaText ? ' • <span class="text-emerald-700 font-semibold">' + infoSisaText + '</span>' : ''}</div>
+        </div>
+        ${it.photo ? `<img src="${it.photo}" alt="Foto" class="w-12 h-12 object-cover rounded-lg border shrink-0">` : ''}
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-200">
+        <button onclick="openSisaPemakaianModal('${dateKey}', ${idx})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1">
+          <i class="fa-solid fa-rotate-left"></i> Sisa Pemakaian
+        </button>
+        <button onclick="deleteBarangKeluarItem('${dateKey}', ${idx})" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold" title="Batalkan">
+          <i class="fa-solid fa-trash-can"></i>
+        </button>
+      </div>
+    `;
+    mobileList.appendChild(mCard);
+
     const tr = document.createElement('tr');
     tr.className = 'hover:bg-gray-50';
     tr.innerHTML = `
       <td class="border border-gray-300 p-2 text-center font-medium">${idx + 1}</td>
       <td class="border border-gray-300 p-2">${dateKey}</td>
-      <td class="border border-gray-300 p-2 font-bold text-gray-800">${it.nama}</td>
-      <td class="border border-gray-300 p-2 text-center font-bold text-amber-700">${it.keluar}</td>
+      <td class="border border-gray-300 p-2 font-bold text-gray-800">${it.nama} ${it.photo ? '<i class="fa-solid fa-image text-indigo-500 ml-1" title="Ada foto"></i>' : ''}</td>
+      <td class="border border-gray-300 p-2 text-center font-semibold text-gray-700">${diambil}</td>
+      <td class="border border-gray-300 p-2 text-center font-bold text-emerald-700">${sisaKembali}</td>
+      <td class="border border-gray-300 p-2 text-center font-bold text-amber-700">${nettoKeluar}</td>
       <td class="border border-gray-300 p-2 text-center">${it.satuan || '-'}</td>
       <td class="border border-gray-300 p-2">${it.oleh || '-'}</td>
-      <td class="border border-gray-300 p-2">${it.ket || '-'}</td>
-      <td class="border border-gray-300 p-2 text-center">
+      <td class="border border-gray-300 p-2">${it.ket || '-'}${infoSisaText ? '<div class="text-[11px] text-emerald-700 font-semibold mt-0.5">' + infoSisaText + '</div>' : ''}</td>
+      <td class="border border-gray-300 p-2 text-center whitespace-nowrap">
+        <button onclick="openSisaPemakaianModal('${dateKey}', ${idx})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold px-2 py-1 rounded mr-1" title="Input Sisa Pemakaian">Sisa</button>
         <button onclick="deleteBarangKeluarItem('${dateKey}', ${idx})" class="text-red-500 hover:text-red-700 p-1 rounded" title="Batalkan / Hapus"><i class="fa-solid fa-trash-can"></i></button>
       </td>
     `;
@@ -1389,7 +1844,6 @@ window.renderSisaBarangTable = function() {
   const search = (document.getElementById('searchSisaBarang')?.value || '').toLowerCase();
   const summary = calculateStockSummary();
 
-  // Filter hanya barang yang sisa > 0 (jika 0 jangan ditampilkan)
   const sisaItems = summary.filter(it => it.sisa > 0 && it.nama.toLowerCase().includes(search));
 
   tbody.innerHTML = '';
@@ -1452,7 +1906,6 @@ window.renderKartuStok = function() {
     return;
   }
 
-  // Kumpulkan seluruh transaksi barang terpilih
   const transactions = [];
   let satuanItem = '-';
 
@@ -1477,21 +1930,20 @@ window.renderKartuStok = function() {
     (doc.items || []).forEach(it => {
       if ((it.nama || '').trim().toLowerCase() === selectedItem.toLowerCase()) {
         satuanItem = it.satuan || satuanItem;
+        const sisaKembali = parseFloat(it.sisaKembali) || 0;
         transactions.push({
           date: tgl,
           type: 'KELUAR',
           masuk: 0,
-          keluar: parseFloat(it.keluar) || 0,
-          ket: `Pemakaian (${it.oleh || 'Cheef'})${it.ket ? ' - ' + it.ket : ''}`
+          keluar: getNetKeluarItem(it),
+          ket: `Pemakaian (${it.oleh || 'Cheef'})${it.ket ? ' - ' + it.ket : ''}${sisaKembali > 0 ? ` [Sisa kembali: ${sisaKembali}]` : ''}`
         });
       }
     });
   });
 
-  // Urutkan kronologis berdasarkan tanggal
   transactions.sort((a, b) => a.date.localeCompare(b.date));
 
-  // Hitung saldo awal sebelum startDate dan filter rentang tanggal
   let saldoAwalPeriode = 0;
   const filteredTx = [];
 
@@ -1553,7 +2005,6 @@ window.exportKartuStokExcel = function() {
 
 // =========================================================================
 // LOGIKA FITUR MASTER DATA LENGKAP
-// Kolom: NO, HARI, TANGGAL, NAMA BARANG, SATUAN, KATEGORI, SALDO AWAL, MASUK, KELUAR, SALDO AKHIR, HARGA SATUAN, TOTAL HARGA BELI, NILAI PERSEDIAAN
 // =========================================================================
 window.resetMasterDataFilter = function() {
   document.getElementById('masterStartDate').value = '';
@@ -1569,7 +2020,6 @@ window.renderMasterDataFullTable = function() {
   const endDate = document.getElementById('masterEndDate').value;
   const search = (document.getElementById('searchMasterDataFull')?.value || '').toLowerCase();
 
-  // Kumpulkan semua tanggal transaksi yang ada (baik masuk maupun keluar)
   const dateSet = new Set();
   allPenerimaanCache.forEach(d => { if (d.date || d.id) dateSet.add(d.date || d.id); });
   allKeluarCache.forEach(d => { if (d.date || d.id) dateSet.add(d.date || d.id); });
@@ -1578,25 +2028,15 @@ window.renderMasterDataFullTable = function() {
   const summaryItems = calculateStockSummary();
   const rowsData = [];
 
-  // Hitung mutasi harian per barang agar setiap baris memiliki Hari, Tanggal, Saldo Awal, Masuk, Keluar, Saldo Akhir yang akurat
   summaryItems.forEach(item => {
     let runningSaldo = 0;
     const itemKey = item.nama.toLowerCase();
 
     if (sortedDates.length === 0) {
       rowsData.push({
-        hari: '-',
-        tanggal: '-',
-        nama: item.nama,
-        satuan: item.satuan,
-        kategori: item.kategori,
-        saldoAwal: 0,
-        masuk: 0,
-        keluar: 0,
-        saldoAkhir: 0,
-        hargaSatuan: item.hargaSatuan,
-        totalHargaBeli: 0,
-        nilaiPersediaan: 0
+        hari: '-', tanggal: '-', nama: item.nama, satuan: item.satuan,
+        kategori: item.kategori, saldoAwal: 0, masuk: 0, keluar: 0,
+        saldoAkhir: 0, hargaSatuan: item.hargaSatuan, totalHargaBeli: 0, nilaiPersediaan: 0
       });
       return;
     }
@@ -1618,7 +2058,7 @@ window.renderMasterDataFullTable = function() {
       if (docKeluar && docKeluar.items) {
         docKeluar.items.forEach(it => {
           if ((it.nama || '').trim().toLowerCase() === itemKey) {
-            keluarHariIni += parseFloat(it.keluar) || 0;
+            keluarHariIni += getNetKeluarItem(it);
           }
         });
       }
@@ -1627,7 +2067,6 @@ window.renderMasterDataFullTable = function() {
       const saldoAkhir = Number((saldoAwal + masukHariIni - keluarHariIni).toFixed(4));
       runningSaldo = saldoAkhir;
 
-      // Hanya masukkan baris jika ada aktivitas pada tanggal tsb atau masih memiliki saldo
       if (masukHariIni > 0 || keluarHariIni > 0) {
         const dObj = new Date(tgl);
         const hari = !isNaN(dObj.getTime()) ? HARI[dObj.getDay()] : '-';
@@ -1635,24 +2074,14 @@ window.renderMasterDataFullTable = function() {
         const nilaiPersediaan = saldoAkhir * item.hargaSatuan;
 
         rowsData.push({
-          hari,
-          tanggal: tgl,
-          nama: item.nama,
-          satuan: item.satuan,
-          kategori: item.kategori,
-          saldoAwal,
-          masuk: masukHariIni,
-          keluar: keluarHariIni,
-          saldoAkhir,
-          hargaSatuan: item.hargaSatuan,
-          totalHargaBeli,
-          nilaiPersediaan
+          hari, tanggal: tgl, nama: item.nama, satuan: item.satuan,
+          kategori: item.kategori, saldoAwal, masuk: masukHariIni, keluar: keluarHariIni,
+          saldoAkhir, hargaSatuan: item.hargaSatuan, totalHargaBeli, nilaiPersediaan
         });
       }
     });
   });
 
-  // Terapkan filter tanggal & pencarian
   const filteredRows = rowsData.filter(r => {
     if (startDate && r.tanggal !== '-' && r.tanggal < startDate) return false;
     if (endDate && r.tanggal !== '-' && r.tanggal > endDate) return false;
@@ -1832,7 +2261,7 @@ window.submitSingleInputItem = async function(e) {
     return;
   }
 
-  if (!tempFormPhotos || tempFormPhotos.length === 0) {
+  if (navigator.onLine && (!tempFormPhotos || tempFormPhotos.length === 0)) {
     Swal.fire({ title: 'Foto Belum Ada!', text: 'Silakan unggah minimal satu foto barang untuk disimpan ke Sistem.', icon: 'warning', confirmButtonColor: '#4f46e5' });
     return;
   }
@@ -1857,21 +2286,48 @@ window.submitSingleInputItem = async function(e) {
         const file = filesToUpload[fIndex];
         const compressedBase64 = await compressImage(file, 800, 0.6);
         const customFileName = `${sanitizedNama}_${dateKey}_${Date.now()}_${fIndex}.jpg`;
+        const payload = { image: compressedBase64, fileName: customFileName, dateString: dateKey, itemName: nama, sourceType: 'barang_masuk' };
 
-        try {
-          const response = await fetch(GAS_WEB_APP_URL, {
-            method: "POST",
-            body: JSON.stringify({ image: compressedBase64, fileName: customFileName, dateString: dateKey, itemName: nama })
-          });
-          const res = await response.json();
-          if (res.status === "success" && res.downloadUrl) {
-            uploadedPhotoUrls.push(res.downloadUrl);
-            uploadedFileIds.push(res.fileId || (res.fileIds ? res.fileIds[0] : ''));
+        if (navigator.onLine) {
+          try {
+            const response = await fetch(GAS_WEB_APP_URL, {
+              method: "POST",
+              body: JSON.stringify(payload)
+            });
+            const res = await response.json();
+            if (res.status === "success" && res.downloadUrl) {
+              uploadedPhotoUrls.push(res.downloadUrl);
+              uploadedFileIds.push(res.fileId || (res.fileIds ? res.fileIds[0] : ''));
+            } else {
+              uploadedPhotoUrls.push(compressedBase64);
+            }
+          } catch (fetchErr) {
+            uploadedPhotoUrls.push(compressedBase64);
+            window.enqueueOfflineOperation({ type: 'upload_drive_photo', payload });
           }
-        } catch (fetchErr) {
-          console.error("Gagal kirim fetch ke GAS:", fetchErr);
+        } else {
+          uploadedPhotoUrls.push(compressedBase64);
+          window.enqueueOfflineOperation({ type: 'upload_drive_photo', payload });
+        }
+
+        if (window.savePhotoToBahanBakuMasukStorage) {
+          await window.savePhotoToBahanBakuMasukStorage(dateKey, {
+            nama,
+            sumber: 'barang_masuk',
+            photoUrl: uploadedPhotoUrls[uploadedPhotoUrls.length - 1] || '',
+            createdAt: new Date().toISOString()
+          });
         }
       }
+    }
+
+    if (!masterMetaMap[nama]) {
+      masterMetaMap[nama] = {
+        kategori: window.predictCategoryWithAI(nama),
+        harga: 0
+      };
+      if (!masterItems.includes(nama)) masterItems.push(nama);
+      saveMasterItems();
     }
 
     addRow(nama, order, masuk, satuan, kondisiKemasan, kondisiFisik, suhu, tglExpired, sesuaiSpec, ket, uploadedPhotoUrls, uploadedFileIds, []);
@@ -1892,9 +2348,15 @@ window.submitSingleInputItem = async function(e) {
     }
 
     const roleInfo = localStorage.getItem('userRole') || 'aslap';
-    sendTelegramNotification(`🟢 *PENERIMAAN BAHAN BAKU*\n\n*Barang:* ${nama}\n*Jumlah Diterima:* ${masuk} ${satuan}\n*Tanggal:* ${dateKey}\n*Role:* ${roleInfo}\n*Status:* Berhasil disimpan.`);
+    sendTelegramNotification(`🟢 *PENERIMAAN BAHAN BAKU*\n\n*Barang:* ${nama}\n*Jumlah Diterima:* ${masuk} ${satuan}\n*Tanggal:* ${dateKey}\n*Role:* ${roleInfo}\n*Status:* ${navigator.onLine ? 'Tersimpan' : 'Tersimpan Offline (Menunggu Sync)'}.`);
 
-    Swal.fire({ icon: 'success', title: 'Berhasil!', text: 'Mantap Berhasil terkirim.', timer: 2000, showConfirmButton: false });
+    Swal.fire({
+      icon: 'success',
+      title: 'Berhasil!',
+      text: navigator.onLine ? 'Mantap Berhasil terkirim.' : 'Tersimpan offline, akan otomatis sinkron saat online.',
+      timer: 2000,
+      showConfirmButton: false
+    });
 
   } catch (err) {
     console.error("Gagal mengunggah foto:", err);
@@ -1932,7 +2394,13 @@ window.addRow = function(nama = '', order = '', masuk = '', satuan = '1 kg', kem
   const tbody = document.getElementById('tableBody');
   const rowCount = tbody.children.length + 1;
 
-  if (nama && !masterItems.includes(nama)) { masterItems.push(nama); saveMasterItems(); }
+  if (nama && !masterItems.includes(nama)) {
+    masterItems.push(nama);
+    if (!masterMetaMap[nama]) {
+      masterMetaMap[nama] = { kategori: window.predictCategoryWithAI(nama), harga: 0 };
+    }
+    saveMasterItems();
+  }
 
   let photoArray = Array.isArray(photo) ? photo : (photo ? [photo] : []);
   let fileIdArray = Array.isArray(fileId) ? fileId : (fileId ? [fileId] : []);
@@ -1989,13 +2457,21 @@ window.addRow = function(nama = '', order = '', masuk = '', satuan = '1 kg', kem
 
 window.handleItemInputChange = function(inputElem) {
   const val = inputElem.value.trim();
-  if (val && !masterItems.includes(val)) { masterItems.push(val); saveMasterItems(); }
+  if (val && !masterItems.includes(val)) {
+    masterItems.push(val);
+    if (!masterMetaMap[val]) {
+      masterMetaMap[val] = { kategori: window.predictCategoryWithAI(val), harga: 0 };
+    }
+    saveMasterItems();
+  }
 };
 
-// MODAL KELOLA MASTER BARANG (DENGAN KATEGORI & HARGA SATUAN)
+// MODAL KELOLA MASTER BARANG (DENGAN KATEGORI OTOMATIS AI & HARGA SATUAN)
 window.openMasterModal = function() {
   document.getElementById('masterModal').classList.remove('hidden');
   document.getElementById('searchMasterInput').value = '';
+  const katInput = document.getElementById('newMasterKategori');
+  if (katInput) katInput.dataset.manualEdited = '';
   renderMasterList();
 };
 
@@ -2014,7 +2490,6 @@ window.renderMasterList = function() {
   const searchVal = document.getElementById('searchMasterInput').value.toLowerCase();
   container.innerHTML = '';
 
-  // Gabungkan semua nama barang dari masterItems + barang yang pernah masuk
   const allNames = new Set(masterItems);
   calculateStockSummary().forEach(s => allNames.add(s.nama));
   const filtered = Array.from(allNames).filter(item => item.toLowerCase().includes(searchVal)).sort();
@@ -2025,7 +2500,7 @@ window.renderMasterList = function() {
   }
 
   filtered.forEach(item => {
-    const meta = masterMetaMap[item] || { kategori: 'Bahan Baku', harga: 0 };
+    const meta = masterMetaMap[item] || { kategori: window.predictCategoryWithAI(item), harga: 0 };
     const div = document.createElement('div');
     div.className = 'flex flex-wrap justify-between items-center gap-2 p-3 hover:bg-gray-50 text-sm';
     div.innerHTML = `
@@ -2043,7 +2518,7 @@ window.renderMasterList = function() {
 };
 
 window.editMasterMetaPrompt = async function(itemName) {
-  const current = masterMetaMap[itemName] || { kategori: 'Bahan Baku', harga: 0 };
+  const current = masterMetaMap[itemName] || { kategori: window.predictCategoryWithAI(itemName), harga: 0 };
   const { value: formValues } = await Swal.fire({
     title: `Atur Data: ${itemName}`,
     html: `
@@ -2063,7 +2538,7 @@ window.editMasterMetaPrompt = async function(itemName) {
     cancelButtonText: 'Batal',
     confirmButtonColor: '#4f46e5',
     preConfirm: () => ({
-      kategori: document.getElementById('swalEditKategori').value.trim() || 'Bahan Baku',
+      kategori: document.getElementById('swalEditKategori').value.trim() || window.predictCategoryWithAI(itemName),
       harga: parseFloat(document.getElementById('swalEditHarga').value) || 0
     })
   });
@@ -2084,17 +2559,19 @@ window.addMasterItemFromModal = function() {
   const val = input.value.trim();
   if (!val) return;
 
+  const autoKategori = katInput.value.trim() || window.predictCategoryWithAI(val);
   if (!masterItems.includes(val)) masterItems.push(val);
   masterMetaMap[val] = {
-    kategori: katInput.value.trim() || 'Bahan Baku',
+    kategori: autoKategori,
     harga: parseFloat(hargaInput.value) || 0
   };
   saveMasterItems();
   input.value = '';
   katInput.value = '';
+  katInput.dataset.manualEdited = '';
   hargaInput.value = '';
   renderMasterList();
-  showToast('success', 'Master barang berhasil disimpan');
+  showToast('success', `Master barang disimpan (Kategori: ${autoKategori})`);
 };
 
 window.deleteMasterItem = function(itemName) {
@@ -2130,7 +2607,7 @@ window.deleteRow = async function(btn) {
       try { fileIds = JSON.parse(fileIdInput.value || "[]"); } catch(e){}
 
       for (const fId of fileIds) {
-        if (fId) {
+        if (fId && navigator.onLine) {
           try {
             await fetch(GAS_WEB_APP_URL, {
               method: "POST",
@@ -2177,6 +2654,11 @@ window.saveCurrentData = async function() {
     const rSatuan = inputs[3] ? inputs[3].value.trim() : '';
     const tglExp = inputs[7] ? inputs[7].value : '';
 
+    if (namaBarang && !masterMetaMap[namaBarang]) {
+      masterMetaMap[namaBarang] = { kategori: window.predictCategoryWithAI(namaBarang), harga: 0 };
+      if (!masterItems.includes(namaBarang)) masterItems.push(namaBarang);
+    }
+
     if (!rSatuan || !/\d/.test(rSatuan)) {
       Swal.fire({
         icon: 'warning',
@@ -2193,6 +2675,8 @@ window.saveCurrentData = async function() {
     }
   }
 
+  saveMasterItems();
+
   try {
     for (let rIndex = 0; rIndex < rows.length; rIndex++) {
       const row = rows[rIndex];
@@ -2203,7 +2687,7 @@ window.saveCurrentData = async function() {
       const inputs = row.querySelectorAll('input:not(.photo-data):not(.drive-file-id), select');
       const nama = inputs[0] ? inputs[0].value.trim() : 'TanpaNama';
 
-      if (row._rawFiles && row._rawFiles.length > 0) {
+      if (row._rawFiles && row._rawFiles.length > 0 && navigator.onLine) {
         const sanitizedNama = nama.replace(/[^a-zA-Z0-9-]/g, '_');
         for (let fIndex = 0; fIndex < row._rawFiles.length; fIndex++) {
           const file = row._rawFiles[fIndex];
@@ -2213,7 +2697,7 @@ window.saveCurrentData = async function() {
           try {
             const response = await fetch(GAS_WEB_APP_URL, {
               method: "POST",
-              body: JSON.stringify({ image: compressedBase64, fileName: customFileName, dateString: dateKey, itemName: nama })
+              body: JSON.stringify({ image: compressedBase64, fileName: customFileName, dateString: dateKey, itemName: nama, sourceType: 'barang_masuk' })
             });
             const res = await response.json();
             if (res.status === "success" && res.downloadUrl) {
@@ -2240,8 +2724,8 @@ window.saveCurrentData = async function() {
       const success = await window.saveDataToFirebase(dateKey, getTableDataArray());
       if (success) { 
         await syncAllInventoryData(false);
-        sendTelegramNotification(`💾 *PENYIMPANAN DATA (SIMPAN KE SISTEM)*\n\n*Tanggal Transaksi:* ${dateKey}\n*Total Item:* ${rows.length} barang\n*Status:* Berhasil disinkronkan ke Firebase & Sistem.`);
-        showToast('success', `Data tanggal ${dateKey} tersinkronisasi sempurna!`); 
+        sendTelegramNotification(`💾 *PENYIMPANAN DATA (SIMPAN KE SISTEM)*\n\n*Tanggal Transaksi:* ${dateKey}\n*Total Item:* ${rows.length} barang\n*Status:* ${navigator.onLine ? 'Tersinkronisasi' : 'Tersimpan Offline (Antrean Sync)'}.`);
+        showToast('success', navigator.onLine ? `Data tanggal ${dateKey} tersinkronisasi sempurna!` : `Data tanggal ${dateKey} disimpan offline & akan sinkron otomatis saat online.`); 
         return true; 
       }
     }
@@ -2268,7 +2752,7 @@ window.deleteSavedDataFirebase = async function() {
         let fileIds = [];
         try { fileIds = JSON.parse(row.querySelector('.drive-file-id').value || "[]"); } catch(e){}
         for (const fId of fileIds) {
-          if (fId) {
+          if (fId && navigator.onLine) {
             try {
               await fetch(GAS_WEB_APP_URL, {
                 method: "POST",
@@ -2467,7 +2951,7 @@ function updateNetworkStatus() {
 
   if (!navigator.onLine) {
     badge.className = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 border border-red-200";
-    icon.className = "fa-solid fa-wifi text-[10px]"; text.innerText = "Offline";
+    icon.className = "fa-solid fa-wifi text-[10px]"; text.innerText = "Mode Offline";
     return;
   }
 
@@ -2477,7 +2961,7 @@ function updateNetworkStatus() {
     const rtt = conn.rtt;
     if (effectiveType === '4g' && (rtt === undefined || rtt < 250)) {
       badge.className = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-200";
-      icon.className = "fa-solid fa-wifi text-[10px]"; text.innerText = "Sangat Baik (4G)";
+      icon.className = "fa-solid fa-wifi text-[10px]"; text.innerText = "Online (4G)";
     } else {
       badge.className = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 border border-amber-200";
       icon.className = "fa-solid fa-wifi text-[10px]"; text.innerText = "Online (" + effectiveType.toUpperCase() + ")";
@@ -2488,12 +2972,22 @@ function updateNetworkStatus() {
   }
 }
 
-window.addEventListener('online', updateNetworkStatus);
+window.addEventListener('online', () => {
+  updateNetworkStatus();
+  processOfflineQueueInBackground();
+});
 window.addEventListener('offline', updateNetworkStatus);
 
 document.addEventListener('DOMContentLoaded', () => {
+  const katInput = document.getElementById('newMasterKategori');
+  if (katInput) {
+    katInput.addEventListener('input', () => {
+      katInput.dataset.manualEdited = katInput.value.trim() ? '1' : '';
+    });
+  }
   checkLocation();
   updateNetworkStatus();
+  updateOfflineBadge();
 });
 </script>
 </body>
