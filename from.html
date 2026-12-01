@@ -378,12 +378,12 @@ input, select, textarea { border: none !important; background: transparent !impo
 <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-md border border-gray-200">
 <div class="flex flex-col gap-3 border-b pb-4 mb-4">
 <div>
-<h2 class="text-lg sm:text-xl font-bold text-gray-800 flex items-center gap-2"><i class="fa-solid fa-dolly text-amber-600"></i> Pengambilan / Barang Keluar Dapur</h2>
+<h2 class="text-lg sm:text-xl font-bold text-gray-800 flex items-center gap-2"><i class="fa-solid fa-dolly text-amber-600"></i> Pemakaian / Bahan Baku Dapur</h2>
 <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Tap salah satu baris barang di bawah untuk mencatat pemakaian. Stok otomatis berkurang.</p>
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 <div>
-<label class="block text-xs font-semibold text-gray-600 mb-1">Tanggal Pengambilan</label>
+<label class="block text-xs font-semibold text-gray-600 mb-1">Tanggal Pemakaian</label>
 <input type="date" id="keluarDateInput" onchange="renderBarangKeluarView()" class="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-amber-500">
 </div>
 <div>
@@ -601,7 +601,7 @@ input, select, textarea { border: none !important; background: transparent !impo
 <i class="fa-solid fa-plus"></i> Tambah Data Manual
 </button>
 <button onclick="autoClassifyAllMasterItems(true)" class="px-3 py-2 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-lg flex items-center gap-1.5">
-<i class="fa-solid fa-wand-magic-sparkles"></i> Klasifikasi AI Otomatis
+<i class="fa-solid fa-wand-magic-sparkles"></i> Kategori Bahan Baku Otomatis
 </button>
 <button onclick="openMasterModal()" class="px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg flex items-center gap-1.5">
 <i class="fa-solid fa-pen-to-square"></i> Atur Harga & Kategori
@@ -1036,7 +1036,7 @@ window.autoClassifyAllMasterItems = function(showAlert = false) {
   saveMasterItems();
   renderMasterDataFullTable();
   if (showAlert) {
-    showToast('success', `AI mengklasifikasikan ${updatedCount} item otomatis.`);
+    showToast('success', `Kategori mengklasifikasikan ${updatedCount} item otomatis.`);
   }
 };
 
@@ -1369,7 +1369,7 @@ async function showMainApp() {
   } else if (role === 'cheef') {
     adminTabs.classList.add('hidden');
     applyViewportModeForSection('barang-keluar');
-    document.getElementById('mainHeaderTitle').innerText = 'Sistem Pengambilan Bahan Baku Dapur (Cheef)';
+    document.getElementById('mainHeaderTitle').innerText = 'Sistem Pemakaian Bahan Baku Dapur (Cheef)';
     document.getElementById('section-barang-keluar').classList.remove('hidden');
     document.getElementById('keluarDateInput').value = getFormattedToday();
   } else {
@@ -3267,7 +3267,7 @@ function prepareDesktopCloneForExport(sourceEl, desktopWidth = 1320) {
 window.exportTableToPNG = async function(containerId, filePrefix) {
   const sourceEl = document.getElementById(containerId);
   if (!sourceEl) return;
-  Swal.fire({ title: 'Proses Cepat...', text: 'Menyiapkan berkas PNG mode desktop...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+  Swal.fire({ title: 'Proses Cepat...', text: 'Menyiapkan berkas PNG...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
   setTimeout(async () => {
     const desktopWrapper = prepareDesktopCloneForExport(sourceEl, 1320);
     try {
@@ -3297,7 +3297,7 @@ window.exportTableToPNG = async function(containerId, filePrefix) {
 window.exportTableToPDF = async function(containerId, filePrefix) {
   const sourceEl = document.getElementById(containerId);
   if (!sourceEl) return;
-  Swal.fire({ title: 'Proses Cepat...', text: 'Menyiapkan berkas PDF mode desktop...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+  Swal.fire({ title: 'Proses Cepat...', text: 'Menyiapkan berkas PDF...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
   setTimeout(async () => {
     const desktopWrapper = prepareDesktopCloneForExport(sourceEl, 1320);
     const opt = {
