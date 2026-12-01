@@ -363,12 +363,12 @@ input, select, textarea { border: none !important; background: transparent !impo
 <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-md border border-gray-200">
 <div class="flex flex-col gap-3 border-b pb-4 mb-4">
 <div>
-<h2 class="text-lg sm:text-xl font-bold text-gray-800 flex items-center gap-2"><i class="fa-solid fa-dolly text-amber-600"></i> Pengambilan / Barang Keluar Dapur</h2>
+<h2 class="text-lg sm:text-xl font-bold text-gray-800 flex items-center gap-2"><i class="fa-solid fa-dolly text-amber-600"></i> Pemakaian / Bahan Baku Dapur</h2>
 <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Tap salah satu baris barang di bawah untuk mencatat pemakaian. Stok otomatis berkurang.</p>
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 <div>
-<label class="block text-xs font-semibold text-gray-600 mb-1">Tanggal Pengambilan</label>
+<label class="block text-xs font-semibold text-gray-600 mb-1">Tanggal Pemakaian</label>
 <input type="date" id="keluarDateInput" onchange="renderBarangKeluarView()" class="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-amber-500">
 </div>
 <div>
@@ -1299,7 +1299,7 @@ async function showMainApp() {
   } else if (role === 'cheef') {
     adminTabs.classList.add('hidden');
     applyViewportModeForSection('barang-keluar');
-    document.getElementById('mainHeaderTitle').innerText = 'Sistem Pengambilan Bahan Baku Dapur (Cheef)';
+    document.getElementById('mainHeaderTitle').innerText = 'Sistem Pemakaian Bahan Baku Dapur (Cheef)';
     document.getElementById('section-barang-keluar').classList.remove('hidden');
     document.getElementById('keluarDateInput').value = getFormattedToday();
   } else {
