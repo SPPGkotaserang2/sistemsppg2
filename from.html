@@ -13,9 +13,17 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <style>
-body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
-body.desktop-mode { min-width: 1400px; }
-body.mobile-focus-mode { min-width: 100% !important; }
+body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; min-width: 100%; }
+.table-desktop-force {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.table-desktop-force > table,
+.table-desktop-force .desktop-export-area {
+  min-width: 1200px !important;
+  width: 1200px !important;
+}
 .swal2-popup { font-family: 'Inter', sans-serif !important; border-radius: 1rem !important; }
 @media print {
 .no-print { display: none !important; }
@@ -94,7 +102,7 @@ input, select, textarea { border: none !important; background: transparent !impo
 </button>
 </div>
 </div>
-<div class="flex-1 overflow-y-auto border border-gray-200 rounded-lg">
+<div class="flex-1 overflow-y-auto table-desktop-force border border-gray-200 rounded-lg">
 <table class="w-full text-left border-collapse text-xs">
 <thead>
 <tr class="bg-gray-100 text-gray-700 font-semibold uppercase text-[11px]">
@@ -324,7 +332,7 @@ input, select, textarea { border: none !important; background: transparent !impo
 </div>
 </div>
 
-<div class="overflow-x-auto mb-6">
+<div class="table-desktop-force mb-6">
 <table id="penerimaanTable" class="print-table w-full text-left border-collapse border border-gray-300 text-xs">
 <thead>
 <tr class="bg-gray-100 text-gray-700 font-semibold uppercase text-[11px]">
@@ -388,15 +396,20 @@ input, select, textarea { border: none !important; background: transparent !impo
 <h3 class="text-base sm:text-lg font-bold text-gray-800 flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-indigo-600"></i> Riwayat Pemakaian & Sisa (<span id="riwayatKeluarDateLabel"></span>)</h3>
 <p class="text-xs text-gray-500">Klik <b>Sisa Pemakaian</b> untuk mencatat apa saja sisanya agar kembali ke jumlah stok.</p>
 </div>
+<div class="flex flex-wrap items-center gap-1.5">
+<button onclick="exportTableToPNG('riwayatKeluarDesktopExport', 'Riwayat_Barang_Keluar_' + (document.getElementById('keluarDateInput').value || getFormattedToday()))" class="px-3 py-2 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl flex items-center gap-1.5">
+<i class="fa-solid fa-file-image"></i> PNG
+</button>
+<button onclick="exportTableToPDF('riwayatKeluarDesktopExport', 'Riwayat_Barang_Keluar_' + (document.getElementById('keluarDateInput').value || getFormattedToday()))" class="px-3 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl flex items-center gap-1.5">
+<i class="fa-solid fa-file-pdf"></i> PDF
+</button>
 <button onclick="exportBarangKeluarExcel()" class="px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl flex items-center gap-1.5">
-<i class="fa-solid fa-file-excel"></i> Export Excel
+<i class="fa-solid fa-file-excel"></i> Excel
 </button>
 </div>
+</div>
 
-<!-- LIST RIWAYAT PER BARIS MOBILE-FRIENDLY -->
-<div id="riwayatKeluarMobileList" class="space-y-3 mb-4"></div>
-
-<div class="overflow-x-auto hidden md:block">
+<div id="riwayatKeluarDesktopExport" class="table-desktop-force bg-white">
 <table id="tableBarangKeluar" class="w-full text-left border-collapse border border-gray-300 text-xs">
 <thead>
 <tr class="bg-gray-100 text-gray-700 font-semibold uppercase text-[11px]">
@@ -409,7 +422,7 @@ input, select, textarea { border: none !important; background: transparent !impo
 <th class="border border-gray-300 p-2 text-center">Satuan</th>
 <th class="border border-gray-300 p-2">Diambil Oleh</th>
 <th class="border border-gray-300 p-2">Keterangan & Detail Sisa</th>
-<th class="border border-gray-300 p-2 text-center w-28">Aksi</th>
+<th class="border border-gray-300 p-2 text-center w-28 no-print">Aksi</th>
 </tr>
 </thead>
 <tbody id="tbodyBarangKeluar"></tbody>
@@ -430,13 +443,13 @@ input, select, textarea { border: none !important; background: transparent !impo
 </div>
 <div class="flex flex-wrap items-center gap-2">
 <input type="text" id="searchSisaBarang" oninput="renderSisaBarangTable()" placeholder="Cari sisa barang..." class="p-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500">
-<button onclick="exportSisaBarangExcel()" class="px-3.5 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg flex items-center gap-1.5 shadow-sm">
-<i class="fa-solid fa-file-excel"></i> Unduh Excel
-</button>
+<button onclick="exportTableToPNG('sisaBarangDesktopExport', 'Sisa_Barang_' + getFormattedToday())" class="px-3 py-2 text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 rounded-lg flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-file-image"></i> PNG</button>
+<button onclick="exportTableToPDF('sisaBarangDesktopExport', 'Sisa_Barang_' + getFormattedToday())" class="px-3 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-lg flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+<button onclick="exportSisaBarangExcel()" class="px-3.5 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-file-excel"></i> Excel</button>
 </div>
 </div>
 
-<div class="overflow-x-auto">
+<div id="sisaBarangDesktopExport" class="table-desktop-force bg-white">
 <table id="tableSisaBarang" class="w-full text-left border-collapse border border-gray-300 text-xs">
 <thead>
 <tr class="bg-emerald-50 text-emerald-900 font-semibold uppercase text-[11px]">
@@ -486,9 +499,9 @@ input, select, textarea { border: none !important; background: transparent !impo
 <button onclick="renderKartuStok()" class="flex-1 py-2 px-3 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg transition-colors flex items-center justify-center gap-1.5">
 <i class="fa-solid fa-filter"></i> Tampilkan
 </button>
-<button onclick="exportKartuStokExcel()" class="py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg transition-colors flex items-center justify-center gap-1.5" title="Unduh Excel">
-<i class="fa-solid fa-file-excel"></i>
-</button>
+<button onclick="exportTableToPNG('kartuStokDesktopExport', 'Kartu_Stok_' + (document.getElementById('kartuStokItemSelect').value || 'Semua'))" class="py-2 px-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium rounded-lg transition-colors flex items-center justify-center" title="Unduh PNG"><i class="fa-solid fa-file-image"></i></button>
+<button onclick="exportTableToPDF('kartuStokDesktopExport', 'Kartu_Stok_' + (document.getElementById('kartuStokItemSelect').value || 'Semua'))" class="py-2 px-2.5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium rounded-lg transition-colors flex items-center justify-center" title="Unduh PDF"><i class="fa-solid fa-file-pdf"></i></button>
+<button onclick="exportKartuStokExcel()" class="py-2 px-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg transition-colors flex items-center justify-center" title="Unduh Excel"><i class="fa-solid fa-file-excel"></i></button>
 </div>
 </div>
 
@@ -515,7 +528,7 @@ input, select, textarea { border: none !important; background: transparent !impo
 </div>
 </div>
 
-<div class="overflow-x-auto">
+<div id="kartuStokDesktopExport" class="table-desktop-force bg-white">
 <table id="tableKartuStok" class="w-full text-left border-collapse border border-gray-300 text-xs">
 <thead>
 <tr class="bg-gray-100 text-gray-700 font-semibold uppercase text-[11px]">
@@ -555,9 +568,9 @@ input, select, textarea { border: none !important; background: transparent !impo
 <button onclick="openMasterModal()" class="px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg flex items-center gap-1.5">
 <i class="fa-solid fa-pen-to-square"></i> Atur Harga & Kategori Barang
 </button>
-<button onclick="exportMasterDataExcel()" class="px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg flex items-center gap-1.5 shadow-sm">
-<i class="fa-solid fa-file-excel"></i> Export Master Data
-</button>
+<button onclick="exportTableToPNG('masterDataDesktopExport', 'Master_Data_' + getFormattedToday())" class="px-3 py-2 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-lg flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-file-image"></i> PNG</button>
+<button onclick="exportTableToPDF('masterDataDesktopExport', 'Master_Data_' + getFormattedToday())" class="px-3 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+<button onclick="exportMasterDataExcel()" class="px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-file-excel"></i> Excel</button>
 </div>
 </div>
 
@@ -580,7 +593,7 @@ input, select, textarea { border: none !important; background: transparent !impo
 </div>
 </div>
 
-<div class="overflow-x-auto">
+<div id="masterDataDesktopExport" class="table-desktop-force bg-white">
 <table id="tableMasterDataFull" class="w-full text-left border-collapse border border-gray-300 text-xs">
 <thead>
 <tr class="bg-purple-50 text-purple-950 font-bold uppercase text-[10px]">
@@ -1252,16 +1265,9 @@ window.handleLogout = function() {
 
 function applyViewportModeForSection(sectionName) {
   const viewportMeta = document.getElementById('viewportMeta');
-  const isMobileScreen = window.innerWidth <= 768;
-  if (sectionName === 'barang-keluar' || isMobileScreen) {
-    document.body.classList.remove('desktop-mode');
-    document.body.classList.add('mobile-focus-mode');
-    if (viewportMeta) viewportMeta.setAttribute('content', 'width=device-width, initial-scale=1.0');
-  } else {
-    document.body.classList.remove('mobile-focus-mode');
-    document.body.classList.add('desktop-mode');
-    if (viewportMeta) viewportMeta.setAttribute('content', 'width=1400, initial-scale=1.0');
-  }
+  document.body.classList.remove('desktop-mode');
+  document.body.classList.add('mobile-focus-mode');
+  if (viewportMeta) viewportMeta.setAttribute('content', 'width=device-width, initial-scale=1.0');
 }
 
 // SETUP TAMPILAN BERDASARKAN ROLE
@@ -1365,6 +1371,8 @@ window.syncAllInventoryData = async function(showNotif = false) {
   if (window.loadAllBarangKeluarFromFirebase) {
     allKeluarCache = await window.loadAllBarangKeluarFromFirebase();
   }
+  await ensureStockClosedOnNov30();
+
   if (window.loadMasterMetaFromFirebase) {
     const remoteMeta = await window.loadMasterMetaFromFirebase();
     if (remoteMeta) {
@@ -1394,6 +1402,80 @@ window.syncAllInventoryData = async function(showNotif = false) {
 
   if (showNotif) showToast('success', 'Stok berhasil disinkronkan!');
 };
+
+
+let isRunningNov30Cutoff = false;
+async function ensureStockClosedOnNov30() {
+  const CUTOFF_DATE = '2026-11-30';
+  if (isRunningNov30Cutoff || !allPenerimaanCache || allPenerimaanCache.length === 0) return;
+
+  // Hitung total masuk & keluar netto hingga tanggal 2026-11-30
+  const cutoffMap = {};
+  allPenerimaanCache.forEach(doc => {
+    const dStr = doc.date || doc.id || '';
+    if (!dStr || dStr > CUTOFF_DATE) return;
+    (doc.items || []).forEach(it => {
+      const rawName = (it.nama || '').trim();
+      if (!rawName) return;
+      const key = rawName.toLowerCase();
+      if (!cutoffMap[key]) {
+        cutoffMap[key] = { nama: rawName, satuan: it.satuan || '-', masuk: 0, keluar: 0 };
+      }
+      cutoffMap[key].masuk += parseFloat(it.masuk) || 0;
+      if (it.satuan) cutoffMap[key].satuan = it.satuan;
+    });
+  });
+
+  allKeluarCache.forEach(doc => {
+    const dStr = doc.date || doc.id || '';
+    if (!dStr || dStr > CUTOFF_DATE) return;
+    (doc.items || []).forEach(it => {
+      const rawName = (it.nama || '').trim();
+      if (!rawName) return;
+      const key = rawName.toLowerCase();
+      if (!cutoffMap[key]) {
+        cutoffMap[key] = { nama: rawName, satuan: it.satuan || '-', masuk: 0, keluar: 0 };
+      }
+      cutoffMap[key].keluar += getNetKeluarItem(it);
+    });
+  });
+
+  const itemsToClose = Object.values(cutoffMap)
+    .map(x => ({ ...x, sisaCutoff: Number((x.masuk - x.keluar).toFixed(4)) }))
+    .filter(x => x.sisaCutoff > 0);
+
+  if (itemsToClose.length === 0) return;
+
+  isRunningNov30Cutoff = true;
+  try {
+    const existingDoc = allKeluarCache.find(d => (d.date || d.id) === CUTOFF_DATE);
+    const updatedItems = existingDoc && Array.isArray(existingDoc.items) ? [...existingDoc.items] : [];
+
+    itemsToClose.forEach(it => {
+      updatedItems.push({
+        id: 'CUTOFF_NOV30_' + it.nama.replace(/[^a-zA-Z0-9]/g, '_') + '_' + Date.now(),
+        nama: it.nama,
+        keluar: it.sisaCutoff,
+        sisaKembali: 0,
+        catatanSisa: '',
+        satuan: it.satuan,
+        oleh: 'Sistem (Tutup Stok 30 Nov)',
+        ket: 'Stok Keluar Semua per 30 November',
+        photo: '',
+        timestamp: '2026-11-30T23:59:00.000Z'
+      });
+    });
+
+    if (window.saveBarangKeluarToFirebase) {
+      await window.saveBarangKeluarToFirebase(CUTOFF_DATE, updatedItems);
+      if (window.loadAllBarangKeluarFromFirebase) {
+        allKeluarCache = await window.loadAllBarangKeluarFromFirebase();
+      }
+    }
+  } finally {
+    isRunningNov30Cutoff = false;
+  }
+}
 
 // KALKULASI RINGKASAN STOK PER BARANG (MEMPERHITUNGKAN SISA PEMAKAIAN YANG KEMBALI)
 function getNetKeluarItem(it) {
@@ -1741,16 +1823,13 @@ window.openSisaPemakaianModal = async function(dateKey, index) {
 function renderRiwayatBarangKeluarTable() {
   const dateKey = document.getElementById('keluarDateInput').value || getFormattedToday();
   const tbody = document.getElementById('tbodyBarangKeluar');
-  const mobileList = document.getElementById('riwayatKeluarMobileList');
   const docData = allKeluarCache.find(d => d.date === dateKey || d.id === dateKey);
   const items = docData?.items || [];
 
   tbody.innerHTML = '';
-  mobileList.innerHTML = '';
 
   if (items.length === 0) {
     tbody.innerHTML = `<tr><td colspan="10" class="text-center p-6 text-gray-500">Belum ada barang keluar pada tanggal ${dateKey}.</td></tr>`;
-    mobileList.innerHTML = `<div class="text-center p-6 bg-gray-50 rounded-xl border border-dashed text-xs text-gray-500">Belum ada barang keluar pada tanggal ${dateKey}.</div>`;
     return;
   }
 
@@ -1761,28 +1840,6 @@ function renderRiwayatBarangKeluarTable() {
     const infoSisaText = sisaKembali > 0
       ? `Sisa kembali: ${sisaKembali} ${it.satuan || ''}${it.catatanSisa ? ' (' + it.catatanSisa + ')' : ''}`
       : '';
-
-    const mCard = document.createElement('div');
-    mCard.className = 'p-3.5 rounded-xl border border-gray-200 bg-slate-50/70 space-y-2';
-    mCard.innerHTML = `
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <div class="text-sm font-bold text-gray-900">${idx + 1}. ${it.nama}</div>
-          <div class="text-xs text-gray-600 mt-0.5">Diambil: <b>${diambil}</b> • Sisa Kembali: <b class="text-emerald-700">${sisaKembali}</b> • Keluar Netto: <b class="text-amber-700">${nettoKeluar}</b> ${it.satuan || ''}</div>
-          <div class="text-xs text-gray-500 mt-0.5">${it.ket || '-'}${infoSisaText ? ' • <span class="text-emerald-700 font-semibold">' + infoSisaText + '</span>' : ''}</div>
-        </div>
-        ${it.photo ? `<img src="${it.photo}" alt="Foto" class="w-12 h-12 object-cover rounded-lg border shrink-0">` : ''}
-      </div>
-      <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-200">
-        <button onclick="openSisaPemakaianModal('${dateKey}', ${idx})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1">
-          <i class="fa-solid fa-rotate-left"></i> Sisa Pemakaian
-        </button>
-        <button onclick="deleteBarangKeluarItem('${dateKey}', ${idx})" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold" title="Batalkan">
-          <i class="fa-solid fa-trash-can"></i>
-        </button>
-      </div>
-    `;
-    mobileList.appendChild(mCard);
 
     const tr = document.createElement('tr');
     tr.className = 'hover:bg-gray-50';
@@ -1796,7 +1853,7 @@ function renderRiwayatBarangKeluarTable() {
       <td class="border border-gray-300 p-2 text-center">${it.satuan || '-'}</td>
       <td class="border border-gray-300 p-2">${it.oleh || '-'}</td>
       <td class="border border-gray-300 p-2">${it.ket || '-'}${infoSisaText ? '<div class="text-[11px] text-emerald-700 font-semibold mt-0.5">' + infoSisaText + '</div>' : ''}</td>
-      <td class="border border-gray-300 p-2 text-center whitespace-nowrap">
+      <td class="border border-gray-300 p-2 text-center whitespace-nowrap no-print">
         <button onclick="openSisaPemakaianModal('${dateKey}', ${idx})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold px-2 py-1 rounded mr-1" title="Input Sisa Pemakaian">Sisa</button>
         <button onclick="deleteBarangKeluarItem('${dateKey}', ${idx})" class="text-red-500 hover:text-red-700 p-1 rounded" title="Batalkan / Hapus"><i class="fa-solid fa-trash-can"></i></button>
       </td>
@@ -1831,9 +1888,11 @@ window.deleteBarangKeluarItem = async function(dateKey, index) {
 };
 
 window.exportBarangKeluarExcel = function() {
-  const table = document.getElementById('tableBarangKeluar');
+  const origTable = document.getElementById('tableBarangKeluar');
+  const cloneTable = origTable.cloneNode(true);
+  cloneTable.querySelectorAll('.no-print').forEach(el => el.remove());
   const dateKey = document.getElementById('keluarDateInput').value || getFormattedToday();
-  XLSX.writeFile(XLSX.utils.table_to_book(table, { raw: true }), `Barang_Keluar_${dateKey}.xlsx`);
+  XLSX.writeFile(XLSX.utils.table_to_book(cloneTable, { raw: true }), `Barang_Keluar_${dateKey}.xlsx`);
 };
 
 // =========================================================================
@@ -2855,26 +2914,113 @@ function restoreInputs(replacedList) {
 
 function getExportDateSuffix() { return document.getElementById('inputDate').value || getFormattedToday(); }
 
+function prepareDesktopCloneForExport(sourceEl, desktopWidth = 1320) {
+  const wrapper = document.createElement('div');
+  wrapper.style.position = 'fixed';
+  wrapper.style.left = '-99999px';
+  wrapper.style.top = '0';
+  wrapper.style.width = desktopWidth + 'px';
+  wrapper.style.minWidth = desktopWidth + 'px';
+  wrapper.style.backgroundColor = '#ffffff';
+  wrapper.style.padding = '16px';
+  wrapper.style.zIndex = '-1';
+
+  const clone = sourceEl.cloneNode(true);
+  clone.style.width = '100%';
+  clone.style.minWidth = (desktopWidth - 32) + 'px';
+  clone.style.overflow = 'visible';
+
+  clone.querySelectorAll('.no-print').forEach(el => el.remove());
+  clone.querySelectorAll('.table-desktop-force, .overflow-x-auto').forEach(el => {
+    el.style.overflow = 'visible';
+    el.style.width = '100%';
+  });
+  clone.querySelectorAll('table').forEach(tbl => {
+    tbl.style.width = '100%';
+    tbl.style.minWidth = (desktopWidth - 32) + 'px';
+  });
+
+  wrapper.appendChild(clone);
+  document.body.appendChild(wrapper);
+  return wrapper;
+}
+
+window.exportTableToPNG = async function(containerId, filePrefix) {
+  const sourceEl = document.getElementById(containerId);
+  if (!sourceEl) return;
+  Swal.fire({ title: 'Proses Cepat...', text: 'Menyiapkan berkas PNG mode desktop...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+  setTimeout(async () => {
+    const desktopWrapper = prepareDesktopCloneForExport(sourceEl, 1320);
+    try {
+      const canvas = await html2canvas(desktopWrapper, {
+        scale: 1.5,
+        width: 1320,
+        windowWidth: 1400,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: '#ffffff'
+      });
+      document.body.removeChild(desktopWrapper);
+      const link = document.createElement('a');
+      link.download = `${filePrefix}_${Date.now()}.png`;
+      link.href = canvas.toDataURL('image/png', 0.9);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      Swal.fire({ icon: 'success', title: 'Unduh PNG Berhasil!', timer: 1500, showConfirmButton: false });
+    } catch (err) {
+      if (desktopWrapper.parentNode) document.body.removeChild(desktopWrapper);
+      Swal.fire('Gagal Export PNG', err.message, 'error');
+    }
+  }, 100);
+};
+
+window.exportTableToPDF = async function(containerId, filePrefix) {
+  const sourceEl = document.getElementById(containerId);
+  if (!sourceEl) return;
+  Swal.fire({ title: 'Proses Cepat...', text: 'Menyiapkan berkas PDF mode desktop...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+  setTimeout(async () => {
+    const desktopWrapper = prepareDesktopCloneForExport(sourceEl, 1320);
+    const opt = {
+      margin: [5, 5, 5, 5],
+      filename: `${filePrefix}_${Date.now()}.pdf`,
+      image: { type: 'jpeg', quality: 0.9 },
+      html2canvas: { scale: 1.5, width: 1320, windowWidth: 1400, useCORS: true, allowTaint: true },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+    };
+    try {
+      await html2pdf().set(opt).from(desktopWrapper).save();
+      document.body.removeChild(desktopWrapper);
+      Swal.fire({ icon: 'success', title: 'Unduh PDF Berhasil!', timer: 1500, showConfirmButton: false });
+    } catch (err) {
+      if (desktopWrapper.parentNode) document.body.removeChild(desktopWrapper);
+      Swal.fire('Gagal Export PDF', err.message, 'error');
+    }
+  }, 100);
+};
+
 window.downloadPNGDirect = async function() {
   if (document.querySelectorAll('#tableBody tr').length === 0) {
     Swal.fire({ icon: 'warning', title: 'Tabel Masih Kosong!', text: 'Tidak ada data.', confirmButtonColor: '#0d9488' });
     return;
   }
-  Swal.fire({ title: 'Proses Cepat...', text: 'Menyiapkan berkas PNG...', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
+  Swal.fire({ title: 'Proses Cepat...', text: 'Menyiapkan berkas PNG mode desktop...', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
 
   setTimeout(async () => {
     const dateSuffix = getExportDateSuffix();
     const filename = `Penerimaan_Bahan_Baku_${dateSuffix}_${Date.now()}.png`;
     const element = document.getElementById('formContent');
     const replaced = replaceInputsWithText(element);
+    const desktopWrapper = prepareDesktopCloneForExport(element, 1320);
+    restoreInputs(replaced);
     try {
-      const canvas = await html2canvas(element, { scale: 1.5, useCORS: true, allowTaint: true, backgroundColor: '#ffffff', ignoreElements: (el) => el.classList.contains('no-print') });
-      restoreInputs(replaced);
-      const link = document.createElement('a'); link.download = filename; link.href = canvas.toDataURL('image/png', 0.85);
+      const canvas = await html2canvas(desktopWrapper, { scale: 1.5, width: 1320, windowWidth: 1400, useCORS: true, allowTaint: true, backgroundColor: '#ffffff' });
+      document.body.removeChild(desktopWrapper);
+      const link = document.createElement('a'); link.download = filename; link.href = canvas.toDataURL('image/png', 0.9);
       document.body.appendChild(link); link.click(); document.body.removeChild(link);
       Swal.fire({ icon: 'success', title: 'Unduh Berhasil!', timer: 1500, showConfirmButton: false });
     } catch(e) {
-      restoreInputs(replaced);
+      if (desktopWrapper.parentNode) document.body.removeChild(desktopWrapper);
       Swal.fire('Gagal Export', e.message, 'error');
     }
   }, 100);
@@ -2885,24 +3031,26 @@ window.downloadPDFDirect = async function() {
     Swal.fire({ icon: 'warning', title: 'Tabel Masih Kosong!', text: 'Tidak ada data.', confirmButtonColor: '#e11d48' });
     return;
   }
-  Swal.fire({ title: 'Proses Cepat...', text: 'Menyiapkan berkas PDF...', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
+  Swal.fire({ title: 'Proses Cepat...', text: 'Menyiapkan berkas PDF mode desktop...', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
 
   setTimeout(async () => {
     const dateSuffix = getExportDateSuffix();
     const filename = `Penerimaan_Bahan_Baku_${dateSuffix}_${Date.now()}.pdf`;
     const element = document.getElementById('formContent');
     const replaced = replaceInputsWithText(element);
+    const desktopWrapper = prepareDesktopCloneForExport(element, 1320);
+    restoreInputs(replaced);
     const opt = {
-      margin: [5, 5, 5, 5], filename: filename, image: { type: 'jpeg', quality: 0.85 },
-      html2canvas: { scale: 1.5, useCORS: true, allowTaint: true, ignoreElements: (el) => el.classList.contains('no-print') },
+      margin: [5, 5, 5, 5], filename: filename, image: { type: 'jpeg', quality: 0.9 },
+      html2canvas: { scale: 1.5, width: 1320, windowWidth: 1400, useCORS: true, allowTaint: true },
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
     };
     try {
-      await html2pdf().set(opt).from(element).save();
-      restoreInputs(replaced);
+      await html2pdf().set(opt).from(desktopWrapper).save();
+      document.body.removeChild(desktopWrapper);
       Swal.fire({ icon: 'success', title: 'Unduh Berhasil!', timer: 1500, showConfirmButton: false });
     } catch(err) {
-      restoreInputs(replaced);
+      if (desktopWrapper.parentNode) document.body.removeChild(desktopWrapper);
       Swal.fire('Gagal Export', err.message, 'error');
     }
   }, 100);
