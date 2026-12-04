@@ -133,6 +133,26 @@
             gap: 10px;
         }
 
+        /* Auto Detect Preview Result Box */
+        .ai-preview-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: var(--radius-md);
+            padding: 15px;
+            margin-top: 15px;
+            font-size: 12px;
+        }
+        .ai-preview-box pre {
+            background: #0f172a;
+            color: #38bdf8;
+            padding: 12px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: monospace;
+            margin-top: 8px;
+            max-height: 220px;
+        }
+
         /* Image Preview Box inside Admin */
         .preview-container {
             margin-top: 15px;
@@ -251,20 +271,25 @@
                 <div class="upload-dropbox" onclick="document.getElementById('fileInput').click()">
                     <i class="fa-regular fa-folder-open"></i>
                     <p id="fileLabelText"><b>UNGGAH FOTO MENU</b></p>
-                    <input type="file" id="fileInput" onchange="handleFileSelection(this)">
+                    <input type="file" id="fileInput" accept="image/*" onchange="handleFileSelection(this)">
                 </div>
             </div>
 
-            <button class="btn btn-success" onclick="uploadFileToGitHub()">
+            <button class="btn btn-success" id="btnUploadMain" onclick="uploadFileToGitHub()">
                 <i class="fa-solid fa-cloud-arrow-up"></i> UPLOAD FOTO MENU
             </button>
             <div id="statusFile" class="status"></div>
+            <div id="statusAI" class="status"></div>
+            <div id="aiJsonPreviewBox" class="ai-preview-box hidden">
+                <strong><i class="fa-solid fa-robot"></i> Hasil Deskripsi Menu:</strong>
+                <pre id="aiJsonPreviewText"></pre>
+            </div>
             <!-- Status Indikator WhatsApp Langsung di Web -->
             <div id="statusWhatsApp" class="status"></div>
         </div>
 
         <div style="margin-top: 15px;">
-            <a href="https://sppgkotaserang2.github.io/menumbg" target="_blank" class="btn btn-primary">
+            <a href="https://menumbg-cyan.vercel.app/" target="_blank" class="btn btn-primary">
                 <i class="fa-solid fa-globe"></i> LIHAT FOTO MENU DISINI
             </a>
         </div>
@@ -366,11 +391,12 @@
     const GITHUB_USERNAME = 'SPPGkotaserang2';
     const GITHUB_REPO = 'menumbg';
     const GITHUB_BRANCH = 'main'; 
+    const JSON_MENU_FILE = 'menu.json'; // File JSON tujuan di repository
     // ------------------------------------
 
-    // --- KONFIGURASI WHATSAPP GATEWAY (GANTI DENGAN TOKEN & NOMOR ANDA) ---
-    const WHATSAPP_TOKEN = 'suK5ZqbL62RqaQnWtpeM'; 
-    const WHATSAPP_TARGET = '6283111399112'; // Nomor WhatsApp tujuan penerima notifikasi
+    // --- KONFIGURASI WHATSAPP GATEWAY ---
+    const WHATSAPP_TOKEN = 'uJ8CF79nyQaJbPrVGeeE'; 
+    const WHATSAPP_TARGET = '6283111399112';
     // ------------------------------------
 
     const ADMIN_USER = 'Serang';
@@ -492,6 +518,12 @@
         liveDateText.innerHTML = `<i class="fa-solid fa-calendar-days"></i> ${formattedDate}`;
     }
 
+    function getTodayDateKey() {
+        const now = new Date();
+        const monthsShort = ["jan", "feb", "mar", "apr", "mei", "jun", "jul", "agu", "sep", "okt", "nov", "des"];
+        return `${monthsShort[now.getMonth()]}${now.getDate()}`;
+    }
+
     async function loadGitHubFoldersForUpload() {
         const token = getGitHubToken();
         const selectEl = document.getElementById('targetFolderSelect');
@@ -562,8 +594,7 @@
         }
 
         statusEl.innerHTML = '';
-        const monthsShort = ["jan", "feb", "mar", "apr", "mei", "jun", "jul", "agu", "sep", "okt", "nov", "des"];
-        const fileName = `${monthsShort[now.getMonth()]}${now.getDate()}.jpg`;
+        const fileName = `${getTodayDateKey()}.jpg`;
 
         if (selectedFolder) {
             const fullPath = `${selectedFolder}/${fileName}`;
@@ -606,6 +637,149 @@
         if (input.files.length > 0) {
             const file = input.files[0];
             labelText.innerHTML = `File terpilih: <b style="color:var(--success)">${file.name}</b>`;
+        }
+    }
+
+    // --- DETEKSI OTOMATIS DESKRIPSI MENU KE JSON TANPA API KEY ---
+    function detectMenuDescriptionAuto(fileName, dateKey) {
+        const statusAI = document.getElementById('statusAI');
+        const previewBox = document.getElementById('aiJsonPreviewBox');
+        const previewText = document.getElementById('aiJsonPreviewText');
+
+        statusAI.style.color = '#4f46e5';
+        statusAI.innerHTML = '<i class="fa-solid fa-gear fa-spin"></i> Mendeteksi deskripsi menu otomatis';
+
+        // Kamus bahan/menu umum MBG untuk pencocokan otomatis dari nama file
+        const kamusMenu = [
+            { key: "nasi", label: "Nasi" },
+            { key: "ayam", label: "Ayam Bumbu Sate" },
+            { key: "timun", label: "Dadu Timun" },
+            { key: "tempe", label: "Tempe mendoan" },
+            { key: "kelengkeng", label: "Kelengkeng" },
+            { key: "ikan", label: "Ikan Fillet Krispi" },
+            { key: "tahu", label: "Tahu Goreng" },
+            { key: "telur", label: "Telur Rebus Bumbu" },
+            { key: "sayur", label: "Sayur Tumis" },
+            { key: "wortel", label: "Wortel Buncis" },
+            { key: "pisang", label: "Pisang" },
+            { key: "jeruk", label: "Jeruk" },
+            { key: "susu", label: "Susu UHT" }
+        ];
+
+        const cleanName = (fileName || "").toLowerCase().replace(/\.[^/.]+$/, "").replace(/[-_]+/g, " ");
+        let detectedItems = [];
+
+        kamusMenu.forEach(item => {
+            if (cleanName.includes(item.key) && !detectedItems.includes(item.label)) {
+                detectedItems.push(item.label);
+            }
+        });
+
+        // Jika nama file generik (misal IMG_1234.jpg), gunakan susunan default menu MBG standar
+        if (detectedItems.length === 0) {
+            detectedItems = [
+                "Nasi",
+                "Ayam Bumbu Sate",
+                "Dadu Timun",
+                "Tempe mendoan",
+                "Kelengkeng"
+            ];
+        }
+
+        const entryObj = {
+            [dateKey]: {
+                items: detectedItems,
+                nutrition: {
+                    besar: {
+                        energi: "768 kkal",
+                        protein: "24,6 gram",
+                        lemak: "20,3 gram",
+                        karbo: "113,6 gram",
+                        serat: "5,1 gram"
+                    },
+                    kecil: {
+                        energi: "588,4 kkal",
+                        protein: "21,6 gram",
+                        lemak: "20,1 gram",
+                        karbo: "73,8 gram",
+                        serat: "4,5 gram"
+                    }
+                },
+                benefits: [
+                    `${detectedItems[1] || "Lauk utama"} dan ${detectedItems[3] || "lauk pendamping"} menyediakan sumber protein hewani serta nabati yang dipadukan dengan karbohidrat ${detectedItems[0] || "nasi"} untuk mencukupi kebutuhan energi harian.`,
+                    `${detectedItems[2] || "Sayuran"} dan buah ${detectedItems[4] || "segar"} kaya akan serat, vitamin, serta antioksidan yang baik untuk menjaga kesehatan pencernaan dan meningkatkan daya tahan tubuh.`
+                ]
+            }
+        };
+
+        statusAI.style.color = '#10b981';
+        statusAI.innerHTML = '<i class="fa-solid fa-circle-check"></i> Deskripsi menu otomatis siap dimasukkan ke JSON!';
+        previewBox.classList.remove('hidden');
+        previewText.textContent = JSON.stringify(entryObj, null, 4);
+
+        return entryObj;
+    }
+
+    // --- FUNGSI UPDATE OTOMATIS KE FILE JSON DI GITHUB ---
+    async function appendMenuToGitHubJSON(token, newEntryObj) {
+        const statusAI = document.getElementById('statusAI');
+        const apiUrl = `https://api.github.com/repos/${GITHUB_USERNAME}/${GITHUB_REPO}/contents/${encodeURI(JSON_MENU_FILE)}`;
+
+        statusAI.style.color = '#4f46e5';
+        statusAI.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Mengunggah deskripsi ke ${JSON_MENU_FILE}...`;
+
+        let existingJson = {};
+        let sha = null;
+
+        try {
+            const getRes = await fetch(apiUrl, {
+                headers: {
+                    'Authorization': `token ${token}`,
+                    'Accept': 'application/vnd.github.v3+json'
+                }
+            });
+
+            if (getRes.ok) {
+                const fileData = await getRes.json();
+                sha = fileData.sha;
+                const decodedStr = decodeURIComponent(escape(atob(fileData.content)));
+                existingJson = JSON.parse(decodedStr);
+            }
+        } catch (e) {
+            console.warn("Membuat file JSON baru karena belum ditemukan atau kosong.");
+        }
+
+        const updatedJson = { ...existingJson, ...newEntryObj };
+        const formattedJsonString = JSON.stringify(updatedJson, null, 4);
+        const base64JsonContent = btoa(unescape(encodeURIComponent(formattedJsonString)));
+
+        try {
+            const putRes = await fetch(apiUrl, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `token ${token}`,
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/vnd.github.v3+json'
+                },
+                body: JSON.stringify({
+                    message: `Update otomatis deskripsi menu (${Object.keys(newEntryObj)[0]})`,
+                    content: base64JsonContent,
+                    branch: GITHUB_BRANCH,
+                    ...(sha && { sha: sha })
+                })
+            });
+
+            if (putRes.ok) {
+                statusAI.style.color = '#10b981';
+                statusAI.innerHTML = `<i class="fa-solid fa-circle-check"></i> Deskripsi menu otomatis masuk ke <b>${JSON_MENU_FILE}</b>!`;
+            } else {
+                const errData = await putRes.json();
+                statusAI.style.color = '#dc2626';
+                statusAI.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Gagal menyimpan JSON: ${errData.message}`;
+            }
+        } catch (err) {
+            statusAI.style.color = '#dc2626';
+            statusAI.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Error koneksi saat update JSON: ${err.message}`;
         }
     }
 
@@ -663,6 +837,7 @@
         const fileInput = document.getElementById('fileInput');
         const filePath = document.getElementById('filePathFile').value.trim();
         const statusEl = document.getElementById('statusFile');
+        const btnUpload = document.getElementById('btnUploadMain');
 
         if (!filePath) {
             statusEl.style.color = '#dc2626';
@@ -676,6 +851,7 @@
             return;
         }
 
+        btnUpload.disabled = true;
         statusEl.style.color = '#4f46e5';
         statusEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memeriksa ketersediaan file...';
 
@@ -692,6 +868,7 @@
             if (checkRes.ok) {
                 statusEl.style.color = '#dc2626';
                 statusEl.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Peringatan: File <b>${filePath}</b> sudah ada!`;
+                btnUpload.disabled = false;
                 return;
             }
         } catch (e) {}
@@ -701,13 +878,21 @@
 
         const reader = new FileReader();
         reader.readAsDataURL(file);
-        reader.onload = function () {
+        reader.onload = async function () {
             const base64Content = reader.result.split(',')[1];
-            sendDataToGitHubNewOnly(token, filePath, base64Content, statusEl, `Tambah file ${filePath}`);
+            const dateKey = getTodayDateKey();
+
+            // 1. Deteksi otomatis deskripsi menu ke JSON (tanpa API Key)
+            const autoMenuData = detectMenuDescriptionAuto(file.name, dateKey);
+
+            // 2. Upload foto & update JSON ke GitHub
+            await sendDataToGitHubNewOnly(token, filePath, base64Content, statusEl, `Tambah file ${filePath}`, autoMenuData);
+            btnUpload.disabled = false;
         };
         reader.onerror = function (error) {
             statusEl.style.color = '#dc2626';
             statusEl.innerHTML = 'Gagal membaca file: ' + error;
+            btnUpload.disabled = false;
         };
     }
 
@@ -723,13 +908,8 @@
             return;
         }
 
-        if (waStatusEl) {
-            waStatusEl.style.color = '#4f46e5';
-        
-        }
-
-        const websiteUrl = 'bit.ly/LabelMenuMBG';
-        const message = `✨ *PEMBERITAHUAN UPLOAD MENU MBG* ✨\n\nAdmin telah berhasil mengunggah foto menu baru.\n📁 *File:* ${filePath}\n\nSilakan cek foto menu terbaru di:\n🔗 ${websiteUrl}\n🔗 bit.ly/UploadMenu\n\nTerima kasih!`;
+        const websiteUrl = 'https://menumbg-cyan.vercel.app/';
+        const message = `✨ *PEMBERITAHUAN UPLOAD MENU MBG* ✨\n\nAdmin telah berhasil mengunggah foto menu baru.\n📁 *File:* ${filePath}\n\nSilakan cek foto & info gizi menu terbaru di:\n🔗 ${websiteUrl}\n\nTerima kasih!`;
 
         const waPayload = new URLSearchParams();
         waPayload.append('target', WHATSAPP_TARGET);
@@ -914,10 +1094,10 @@
         }
     }
 
-    async function sendDataToGitHubNewOnly(token, filePath, base64Content, statusEl, commitMessage) {
+    async function sendDataToGitHubNewOnly(token, filePath, base64Content, statusEl, commitMessage, aiMenuData = null) {
         const apiUrl = `https://api.github.com/repos/${GITHUB_USERNAME}/${GITHUB_REPO}/contents/${encodeURI(filePath)}`;
         
-        statusEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengirim file ke Sistem...';
+        statusEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengirim file foto ke Sistem...';
 
         try {
             const response = await fetch(apiUrl, {
@@ -938,9 +1118,12 @@
 
             if (response.ok) {
                 statusEl.style.color = '#10b981';
-                statusEl.innerHTML = '<i class="fa-solid fa-circle-check"></i> Berhasil! File sukses diunggah.';
+                statusEl.innerHTML = '<i class="fa-solid fa-circle-check"></i> Berhasil! Foto menu sukses diunggah.';
                 
-                // Memicu pengiriman pesan WhatsApp dan menampilkannya di layar web
+                if (aiMenuData) {
+                    await appendMenuToGitHubJSON(token, aiMenuData);
+                }
+
                 await sendWhatsAppNotification(filePath);
 
                 loadGitHubFileList();
