@@ -659,7 +659,7 @@
             return new Blob([byteArray], { type: mimeType });
         }
 
-        // Kirim Laporan + Album Foto ke Telegram & Simpan Message IDs
+        // Kirim Laporan + Album Foto ke Simpan Message IDs
         async function sendTelegramReportWithPhotos(captionText, filesList) {
             let messageIds = [];
             try {
@@ -1065,7 +1065,7 @@
                     await window.dbSet(newReportRef, reportPayload);
                 }
 
-                showNotification('Laporan disimpan & mengirim foto ke Telegram & Server...', 'success');
+                showNotification('Laporan disimpan...', 'success');
                 document.getElementById('distributionForm').reset();
                 isUserEditingDate = false;
                 updateLiveInputDate();
