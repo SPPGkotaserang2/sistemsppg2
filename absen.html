@@ -11,13 +11,21 @@
 
     <style>
         :root {
-            --biru-telur-asin: #80cbd3;
-            --biru-telur-asin-light: #e0f2f1;
-            --biru-telur-asin-dark: #00897b;
-            --bg-gradient: linear-gradient(135deg, #e0f7fa 0%, #80cbd3 50%, #4db6ac 100%);
-            --dark-color: #263238;
+            --bgn-navy: #09254a;
+            --bgn-primary: #0f4c81;
+            --bgn-accent: #1d70b8;
+            --bgn-sky: #e8f1fa;
+            --bgn-ice: #f4f8fc;
+            --bgn-gold: #d4af37;
+            --bgn-gradient: linear-gradient(135deg, #061830 0%, #0d3b66 48%, #165a96 100%);
+            --win-surface: rgba(255, 255, 255, 0.92);
+            --win-glass: rgba(244, 248, 252, 0.85);
+            --win-border: rgba(15, 76, 129, 0.22);
+            --dark-color: #10243e;
+            --muted-text: #4c6480;
             --white: #ffffff;
-            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+            --shadow-lux: 0 22px 55px rgba(4, 18, 38, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.16);
+            --shadow-card: 0 8px 24px rgba(9, 37, 74, 0.08);
         }
 
         * {
@@ -29,12 +37,41 @@
         }
 
         body {
-            background: #80cbd3;
-            background: var(--bg-gradient);
+            background: var(--bgn-gradient);
+            background-attachment: fixed;
             min-height: 100vh;
             color: var(--dark-color);
             padding: 20px;
             -webkit-text-size-adjust: 100%;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 12% 15%, rgba(212, 175, 55, 0.14), transparent 36%),
+                radial-gradient(circle at 88% 82%, rgba(56, 163, 235, 0.22), transparent 42%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Custom Windows Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(9, 37, 74, 0.06);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(15, 76, 129, 0.42);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--bgn-primary);
         }
 
         /* Modal Overlay & Lock Screen */
@@ -44,9 +81,9 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.78);
-            -webkit-backdrop-filter: blur(8px);
-            backdrop-filter: blur(8px);
+            background: rgba(5, 19, 38, 0.78);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
             display: none;
             justify-content: center;
             align-items: center;
@@ -55,27 +92,29 @@
         }
 
         .modal-card {
-            background: #ffffff;
-            padding: 26px;
+            background: linear-gradient(180deg, #ffffff 0%, #f7fafe 100%);
+            padding: 28px;
             border-radius: 16px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(15, 76, 129, 0.18);
             width: 100%;
-            max-width: 390px;
+            max-width: 400px;
             text-align: center;
             position: relative;
+            border-top: 4px solid var(--bgn-primary);
         }
 
         .modal-card h2 {
-            color: var(--biru-telur-asin-dark);
-            margin-bottom: 5px;
-            font-size: 20px;
+            color: var(--bgn-navy);
+            margin-bottom: 6px;
+            font-size: 19px;
+            font-weight: 700;
         }
 
         .modal-card p {
             font-size: 13px;
-            color: #555;
+            color: var(--muted-text);
             margin-bottom: 20px;
-            line-height: 1.5;
+            line-height: 1.55;
         }
 
         .form-group {
@@ -88,21 +127,29 @@
             font-size: 12px;
             font-weight: 600;
             margin-bottom: 5px;
+            color: var(--bgn-navy);
         }
 
         .form-group input {
             width: 100%;
-            padding: 10px;
-            border: 1px solid #ccc;
+            padding: 10px 12px;
+            border: 1px solid #bfd2e6;
             border-radius: 8px;
             outline: none;
             font-size: 14px;
+            background: #ffffff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--bgn-accent);
+            box-shadow: 0 0 0 3px rgba(29, 112, 184, 0.15);
         }
 
         .modal-btn {
             width: 100%;
-            padding: 10px;
-            background: var(--biru-telur-asin-dark);
+            padding: 11px 14px;
+            background: linear-gradient(135deg, var(--bgn-primary), var(--bgn-accent));
             color: white;
             border: none;
             border-radius: 8px;
@@ -110,33 +157,99 @@
             cursor: pointer;
             -webkit-transition: 0.25s;
             transition: 0.25s;
+            box-shadow: 0 6px 16px rgba(15, 76, 129, 0.28);
         }
 
         .modal-btn:hover {
-            background: #00695c;
+            filter: brightness(1.06);
+            transform: translateY(-1px);
         }
 
         .close-modal {
             position: absolute;
-            top: 15px;
-            right: 15px;
-            background: none;
-            border: none;
-            font-size: 16px;
+            top: 14px;
+            right: 14px;
+            background: #eef4fa;
+            border: 1px solid #d5e3f2;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            font-size: 14px;
             cursor: pointer;
-            color: #888;
+            color: var(--bgn-navy);
+            transition: all 0.2s;
         }
 
+        .close-modal:hover {
+            background: #fdecec;
+            color: #c62828;
+            border-color: #f5c2c2;
+        }
+
+        /* Windows Luxury Desktop Shell */
         .container {
-            max-width: 1200px;
+            position: relative;
+            z-index: 1;
+            max-width: 1240px;
             margin: 0 auto;
-            background: rgba(255, 255, 255, 0.95);
-            -webkit-backdrop-filter: blur(10px);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 25px;
-            box-shadow: var(--shadow);
-            border: 1px solid rgba(255, 255, 255, 0.4);
+            background: var(--win-surface);
+            -webkit-backdrop-filter: blur(18px);
+            backdrop-filter: blur(18px);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: var(--shadow-lux);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+        }
+
+        .win-titlebar {
+            background: linear-gradient(90deg, var(--bgn-navy) 0%, var(--bgn-primary) 65%, #165e9c 100%);
+            color: #ffffff;
+            padding: 9px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.45);
+        }
+
+        .win-titlebar-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+
+        .win-bgn-pill {
+            background: rgba(212, 175, 55, 0.18);
+            color: #f7e39c;
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+        }
+
+        .win-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .win-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            display: inline-block;
+            opacity: 0.9;
+        }
+        .win-dot.min { background: #f5b942; }
+        .win-dot.max { background: #38b06b; }
+        .win-dot.cls { background: #e05252; }
+
+        .win-body {
+            padding: 24px 26px 20px;
         }
 
         header {
@@ -144,26 +257,42 @@
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            border-bottom: 3px solid var(--biru-telur-asin);
-            padding-bottom: 15px;
-            margin-bottom: 25px;
-            gap: 12px;
+            background: linear-gradient(135deg, #f4f8fd 0%, #e7f0fa 100%);
+            border: 1px solid var(--win-border);
+            border-left: 5px solid var(--bgn-primary);
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            gap: 14px;
+            box-shadow: var(--shadow-card);
         }
 
         .header-title h1 {
-            font-size: 22px;
-            color: var(--biru-telur-asin-dark);
+            font-size: 20px;
+            color: var(--bgn-navy);
             text-transform: uppercase;
-            letter-spacing: 0.8px;
+            letter-spacing: 0.7px;
             display: flex;
             align-items: center;
             gap: 10px;
+            font-weight: 700;
+        }
+
+        .header-title h1 i {
+            color: var(--bgn-primary);
+            background: #ffffff;
+            padding: 9px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(15, 76, 129, 0.14);
+            border: 1px solid rgba(15, 76, 129, 0.15);
         }
 
         .header-title p {
-            font-size: 14px;
-            color: #555;
+            font-size: 13px;
+            color: var(--muted-text);
             font-weight: 500;
+            margin-top: 4px;
+            padding-left: 44px;
         }
 
         .header-right {
@@ -177,62 +306,157 @@
             display: none;
             align-items: center;
             gap: 8px;
-            font-size: 13px;
-            background: #e0f2f1;
-            padding: 6px 12px;
-            border-radius: 8px;
-            color: var(--biru-telur-asin-dark);
+            font-size: 12.5px;
+            background: linear-gradient(135deg, #e3f0fc, #d2e6fa);
+            padding: 7px 13px;
+            border-radius: 10px;
+            color: var(--bgn-navy);
             font-weight: 600;
-            border: 1px solid var(--biru-telur-asin);
+            border: 1px solid rgba(15, 76, 129, 0.32);
+            box-shadow: 0 3px 10px rgba(9, 37, 74, 0.08);
         }
 
         .live-clock {
-            background: var(--biru-telur-asin-dark);
+            background: linear-gradient(135deg, var(--bgn-navy) 0%, var(--bgn-primary) 100%);
             color: white;
-            padding: 8px 15px;
+            padding: 9px 16px;
             border-radius: 12px;
             text-align: right;
-            box-shadow: 0 4px 10px rgba(0, 137, 123, 0.3);
+            box-shadow: 0 6px 16px rgba(9, 37, 74, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.18);
         }
 
         .live-clock #clock {
             font-weight: 700;
-            font-size: 16px;
+            font-size: 15px;
+            letter-spacing: 0.4px;
         }
 
         .live-clock #date {
             font-size: 11px;
-            opacity: 0.9;
+            color: #dcebfa;
         }
 
+        /* Windows Ribbon / Tab Bar */
         .nav-tabs {
             display: flex;
             gap: 10px;
             margin-bottom: 20px;
-            border-bottom: 2px solid #ddd;
-            padding-bottom: 10px;
+            background: var(--bgn-sky);
+            padding: 7px;
+            border-radius: 12px;
+            border: 1px solid var(--win-border);
             flex-wrap: wrap;
         }
 
         .tab-btn {
             padding: 10px 20px;
-            border: none;
-            background: #e0e0e0;
-            color: #333;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--bgn-navy);
             font-weight: 600;
-            border-radius: 8px;
+            border-radius: 9px;
             cursor: pointer;
-            -webkit-transition: 0.25s;
-            transition: 0.25s;
+            -webkit-transition: 0.22s;
+            transition: 0.22s;
             display: flex;
             align-items: center;
             gap: 8px;
+            font-size: 13.5px;
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.72);
+            border-color: rgba(15, 76, 129, 0.15);
         }
 
         .tab-btn.active {
-            background: var(--biru-telur-asin-dark);
+            background: linear-gradient(135deg, var(--bgn-navy) 0%, var(--bgn-primary) 100%);
             color: white;
-            box-shadow: 0 4px 12px rgba(0, 137, 123, 0.3);
+            box-shadow: 0 5px 14px rgba(9, 37, 74, 0.25);
+            border-color: rgba(212, 175, 55, 0.4);
+        }
+
+        /* Admin Missing Attendance Alert Box */
+        .admin-alert-box {
+            display: none;
+            background: linear-gradient(135deg, #fff8eb 0%, #fff1d6 100%);
+            border: 1px solid #f0be65;
+            border-left: 5px solid #d97706;
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 22px rgba(217, 119, 6, 0.12);
+        }
+
+        .admin-alert-box.all-complete {
+            background: linear-gradient(135deg, #eaf6ff 0%, #dbeeff 100%);
+            border-color: #7ab8eb;
+            border-left-color: var(--bgn-primary);
+            box-shadow: 0 8px 22px rgba(15, 76, 129, 0.1);
+        }
+
+        .admin-alert-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .admin-alert-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            color: #8a4300;
+        }
+
+        .admin-alert-box.all-complete .admin-alert-title {
+            color: var(--bgn-navy);
+        }
+
+        .alert-count-pill {
+            background: #d97706;
+            color: #ffffff;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+
+        .admin-alert-box.all-complete .alert-count-pill {
+            background: var(--bgn-primary);
+        }
+
+        .missing-chips-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            max-height: 132px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .missing-chip {
+            background: #ffffff;
+            border: 1px solid rgba(217, 119, 6, 0.35);
+            color: #4a2500;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        }
+
+        .missing-chip span.chip-role {
+            color: #7c5832;
+            font-size: 11px;
         }
 
         .control-panel {
@@ -241,10 +465,11 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 15px;
-            background: var(--biru-telur-asin-light);
-            padding: 15px;
+            background: linear-gradient(135deg, #edf4fc 0%, #e1eefb 100%);
+            padding: 15px 18px;
             border-radius: 12px;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
+            border: 1px solid var(--win-border);
         }
 
         .date-picker-group {
@@ -257,27 +482,36 @@
         .date-picker-group label {
             font-weight: 600;
             font-size: 13px;
+            color: var(--bgn-navy);
         }
 
         input[type="date"], select, input[type="text"] {
-            padding: 8px 12px;
+            padding: 9px 12px;
             border-radius: 8px;
-            border: 1px solid #ccc;
+            border: 1px solid #c2d4e8;
             outline: none;
-            font-size: 14px;
-            background-color: #fff;
+            font-size: 13.5px;
+            background-color: #ffffff;
+            color: var(--dark-color);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="date"]:focus, select:focus, input[type="text"]:focus {
+            border-color: var(--bgn-accent);
+            box-shadow: 0 0 0 3px rgba(29, 112, 184, 0.14);
         }
 
         .input-form-grid {
             display: grid;
             grid-template-columns: 2fr 2fr 1.5fr 2fr auto;
-            gap: 10px;
+            gap: 12px;
             align-items: center;
-            background: #fff;
-            padding: 15px;
+            background: #ffffff;
+            padding: 16px 18px;
             border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-            margin-bottom: 20px;
+            box-shadow: var(--shadow-card);
+            margin-bottom: 22px;
+            border: 1px solid var(--win-border);
         }
 
         .btn {
@@ -293,71 +527,104 @@
             -webkit-transition: all 0.2s ease;
             transition: all 0.2s ease;
             font-size: 13px;
+            box-shadow: 0 4px 12px rgba(9, 37, 74, 0.14);
         }
 
-        .btn-primary { background: var(--biru-telur-asin-dark); color: white; }
-        .btn-success { background: #2e7d32; color: white; }
-        .btn-excel { background: #2e7d32; color: white; }
-        .btn-pdf { background: #c62828; color: white; }
-        .btn-png { background: #ef6c00; color: white; }
-        .btn-delete { background: #e53935; color: white; padding: 6px 10px; font-size: 12px; }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--bgn-navy) 0%, var(--bgn-accent) 100%);
+            color: white;
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #125b8c 0%, #1d70b8 100%);
+            color: white;
+        }
+        .btn-warn-outline {
+            background: #ffffff;
+            color: #9a4a00;
+            border: 1px solid #e3a746;
+            box-shadow: none;
+            padding: 6px 11px;
+            font-size: 11.5px;
+        }
+        .btn-excel { background: linear-gradient(135deg, #1b6b3a 0%, #2e7d32 100%); color: white; }
+        .btn-pdf { background: linear-gradient(135deg, #9e1b1b 0%, #c62828 100%); color: white; }
+        .btn-png { background: linear-gradient(135deg, #0d47a1 0%, #1976d2 100%); color: white; }
+        .btn-delete { background: #d32f2f; color: white; padding: 6px 10px; font-size: 12px; box-shadow: none; }
 
         .btn:hover {
-            opacity: 0.92;
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+        }
+
+        .section-heading {
+            margin-bottom: 10px;
+            font-size: 15.5px;
+            color: var(--bgn-navy);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
         }
 
         .table-responsive {
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
             border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            box-shadow: var(--shadow-card);
             background: white;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
+            border: 1px solid var(--win-border);
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
             text-align: left;
-            font-size: 14px;
+            font-size: 13.5px;
             min-width: 650px;
         }
 
         thead {
-            background: var(--biru-telur-asin);
-            color: #004d40;
+            background: linear-gradient(90deg, var(--bgn-navy) 0%, var(--bgn-primary) 100%);
+            color: #ffffff;
         }
 
         th, td {
             padding: 12px 14px;
-            border-bottom: 1px solid #e0e0e0;
+            border-bottom: 1px solid #e4edf6;
             vertical-align: middle;
         }
 
         th {
             font-weight: 600;
             text-transform: uppercase;
-            font-size: 12px;
-            letter-spacing: 0.5px;
+            font-size: 11.5px;
+            letter-spacing: 0.6px;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #fafcff;
         }
 
         tbody tr:hover {
-            background: #f5f5f5;
+            background: #edf5fc;
         }
 
         .badge {
             padding: 4px 10px;
             border-radius: 20px;
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 600;
             display: inline-block;
             white-space: nowrap;
         }
-        .badge-hadir { background: #c8e6c9; color: #2e7d32; }
-        .badge-izin { background: #bbdefb; color: #1565c0; }
-        .badge-sakit { background: #fff9c4; color: #f57f17; }
-        .badge-alpa { background: #ffcdd2; color: #c62828; }
-        .badge-backup { background: #e1bee7; color: #6a1b9a; }
+        .badge-hadir { background: #d5f0e2; color: #166534; border: 1px solid #9fdcb9; }
+        .badge-izin { background: #dceeff; color: #0f4c81; border: 1px solid #9ecaf5; }
+        .badge-sakit { background: #fff4cc; color: #92400e; border: 1px solid #f5d678; }
+        .badge-alpa { background: #ffe0e0; color: #b91c1c; border: 1px solid #f7a8a8; }
+        .badge-backup { background: #e8e2ff; color: #4338ca; border: 1px solid #c3b8fa; }
 
         /* Styling Log Absensi Matriks */
         .log-matrix-table {
@@ -367,15 +634,15 @@
         }
         .log-matrix-table th,
         .log-matrix-table td {
-            border-right: 1px solid #e0e0e0;
-            border-bottom: 1px solid #e0e0e0;
+            border-right: 1px solid #e1ebf5;
+            border-bottom: 1px solid #e1ebf5;
             padding: 8px 10px;
         }
         .log-matrix-table th {
             text-align: center;
             white-space: nowrap;
-            background: var(--biru-telur-asin);
-            color: #004d40;
+            background: var(--bgn-primary);
+            color: #ffffff;
         }
         .log-matrix-table td.log-cell {
             text-align: center;
@@ -396,29 +663,30 @@
             left: 45px;
             z-index: 3;
             background: #ffffff;
-            min-width: 190px;
+            min-width: 195px;
             text-align: left !important;
-            box-shadow: 2px 0 5px rgba(0,0,0,0.06);
+            box-shadow: 2px 0 6px rgba(9, 37, 74, 0.08);
         }
         .log-matrix-table thead th.sticky-col-no,
         .log-matrix-table thead th.sticky-col-nama {
             z-index: 5;
-            background: var(--biru-telur-asin);
+            background: var(--bgn-navy);
+            color: #ffffff;
         }
         .log-matrix-table tbody tr:hover td.sticky-col-no,
         .log-matrix-table tbody tr:hover td.sticky-col-nama {
-            background: #f5f5f5;
+            background: #edf5fc;
         }
         .check-hadir {
-            color: #2e7d32;
-            font-size: 16px;
+            color: #15803d;
+            font-size: 15px;
             font-weight: 700;
             display: block;
             line-height: 1.2;
         }
         .cross-absen {
             color: #c62828;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 700;
             display: block;
             line-height: 1.2;
@@ -426,14 +694,14 @@
         .jam-masuk-sub {
             display: block;
             font-size: 10px;
-            color: #37474f;
+            color: #1e3a5f;
             font-weight: 600;
             margin-top: 2px;
         }
         .status-sub-ket {
             display: block;
             font-size: 9.5px;
-            color: #b71c1c;
+            color: #b91c1c;
             font-weight: 600;
             margin-top: 1px;
         }
@@ -443,24 +711,44 @@
             gap: 16px;
             align-items: center;
             font-size: 12px;
-            background: #ffffff;
+            background: #f4f8fd;
             padding: 10px 14px;
             border-radius: 10px;
             margin-bottom: 12px;
-            border: 1px solid #d0ece9;
+            border: 1px solid var(--win-border);
+            color: var(--bgn-navy);
         }
 
         .tab-content { display: none; }
         .tab-content.active { display: block; }
         .export-group { display: flex; gap: 10px; flex-wrap: wrap; }
-        .footer-credit { margin-top: 20px; text-align: center; font-size: 12px; color: #666; font-weight: 600; }
+
+        /* Windows Luxury Status Bar */
+        .win-statusbar {
+            background: linear-gradient(90deg, #e8f1fa 0%, #dce9f7 100%);
+            border-top: 1px solid var(--win-border);
+            padding: 9px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 11.5px;
+            color: var(--bgn-navy);
+            font-weight: 600;
+        }
+
+        .footer-credit {
+            letter-spacing: 0.5px;
+        }
+
         .spinner {
             display: none;
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid var(--biru-telur-asin-dark);
+            border: 4px solid #dce9f7;
+            border-top: 4px solid var(--bgn-primary);
             border-radius: 50%;
-            width: 30px;
-            height: 30px;
+            width: 32px;
+            height: 32px;
             -webkit-animation: spin 1s linear infinite;
             animation: spin 1s linear infinite;
             margin: 20px auto;
@@ -479,8 +767,10 @@
         @media (max-width: 900px) {
             .input-form-grid { grid-template-columns: 1fr; }
             body { padding: 10px; }
-            .container { padding: 16px; border-radius: 14px; }
-            .header-title h1 { font-size: 18px; }
+            .win-body { padding: 16px; }
+            .container { border-radius: 14px; }
+            .header-title h1 { font-size: 17px; }
+            .header-title p { padding-left: 0; }
         }
     </style>
 </head>
@@ -489,7 +779,7 @@
 <!-- MODAL LOCK SCREEN / CEK LOKASI AWAL -->
 <div class="modal-overlay" id="locationLockModal" style="display: flex;">
     <div class="modal-card" style="max-width: 400px;">
-        <div id="lockIcon" onclick="handleSecretAdminTrigger()" style="font-size: 45px; color: var(--biru-telur-asin-dark); margin-bottom: 15px; cursor: pointer;" title="Pemeriksaan Lokasi">
+        <div id="lockIcon" onclick="handleSecretAdminTrigger()" style="font-size: 44px; color: var(--bgn-primary); margin-bottom: 14px; cursor: pointer;" title="Pemeriksaan Lokasi">
             <i class="fa-solid fa-location-crosshairs fa-spin"></i>
         </div>
         <h2 id="lockTitle">Memeriksa Lokasi Anda</h2>
@@ -505,7 +795,7 @@
     <div class="modal-card">
         <button class="close-modal" onclick="toggleLoginModal(false)"><i class="fa-solid fa-xmark"></i></button>
         <h2><i class="fa-solid fa-lock"></i> LOGIN ADMIN</h2>
-        <p>SPPG KOTA SERANG SERANG SERANG 2</p>
+        <p>SPPG KOTA SERANG 2 &bull; BADAN GIZI NASIONAL</p>
         <form onsubmit="handleLoginAdmin(event)">
             <div class="form-group">
                 <label>Username</label>
@@ -523,10 +813,10 @@
 <!-- MODAL NOTIFIKASI PROFESIONAL -->
 <div class="modal-overlay" id="customNotificationModal">
     <div class="modal-card">
-        <div id="notifIcon" style="font-size: 40px; color: var(--biru-telur-asin-dark); margin-bottom: 15px;">
+        <div id="notifIcon" style="font-size: 40px; color: var(--bgn-primary); margin-bottom: 14px;">
             <i class="fa-solid fa-circle-check"></i>
         </div>
-        <h2 id="notifTitle" style="margin-bottom: 10px;">Informasi Sistem</h2>
+        <h2 id="notifTitle" style="margin-bottom: 8px;">Informasi Sistem</h2>
         <p id="notifMessage">Pesan informasi sistem akan muncul di sini.</p>
         <button class="modal-btn" onclick="closeNotification()">OK, Mengerti</button>
     </div>
@@ -535,197 +825,249 @@
 <!-- MODAL KONFIRMASI HAPUS (PROFESIONAL) -->
 <div class="modal-overlay" id="customConfirmModal">
     <div class="modal-card">
-        <div style="font-size: 40px; color: #e53935; margin-bottom: 15px;">
+        <div style="font-size: 40px; color: #c62828; margin-bottom: 14px;">
             <i class="fa-solid fa-triangle-exclamation"></i>
         </div>
-        <h2 style="margin-bottom: 10px; color: #e53935;">Konfirmasi Hapus</h2>
+        <h2 style="margin-bottom: 8px; color: #c62828;">Konfirmasi Hapus</h2>
         <p id="confirmMessage">Apakah Anda yakin ingin menghapus data relawan ini dari sistem?</p>
         <div style="display: flex; gap: 10px;">
-            <button class="modal-btn" style="background: #e53935;" id="btnConfirmYes">Ya, Hapus</button>
-            <button class="modal-btn" style="background: #888;" onclick="closeConfirmModal()">Batal</button>
+            <button class="modal-btn" style="background: #c62828; box-shadow: none;" id="btnConfirmYes">Ya, Hapus</button>
+            <button class="modal-btn" style="background: #64748b; box-shadow: none;" onclick="closeConfirmModal()">Batal</button>
         </div>
     </div>
 </div>
 
-<!-- UTAMA CONTAINER -->
+<!-- UTAMA CONTAINER (WINDOWS LUXURY SHELL) -->
 <div class="container" id="mainContainer">
-    <header>
-        <div class="header-title">
-            <h1><i class="fa-solid fa-clipboard-user"></i> SPPG KOTA SERANG SERANG SERANG 2</h1>
-            <p>Sistem Presensi Relawan & Operasional Dapur</p>
+    <div class="win-titlebar">
+        <div class="win-titlebar-left">
+            <i class="fa-brands fa-windows" style="color: #f7e39c; font-size: 14px;"></i>
+            <span>SPPG WorkSpace &bull; Sistem Presensi Terpadu</span>
+            <span class="win-bgn-pill"><i class="fa-solid fa-shield-halved"></i> BADAN GIZI NASIONAL</span>
         </div>
-        <div class="header-right">
-            <button class="btn btn-primary" id="btnLoginToggle" onclick="toggleLoginModal(true)">
-                <i class="fa-solid fa-user-shield"></i> Admin
+        <div class="win-controls" aria-hidden="true">
+            <span class="win-dot min"></span>
+            <span class="win-dot max"></span>
+            <span class="win-dot cls"></span>
+        </div>
+    </div>
+
+    <div class="win-body">
+        <header>
+            <div class="header-title">
+                <h1><i class="fa-solid fa-clipboard-user"></i> SPPG KOTA SERANG SERANG SERANG 2</h1>
+                <p>Sistem Presensi Relawan &amp; Operasional Dapur &bull; Badan Gizi Nasional</p>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-primary" id="btnLoginToggle" onclick="toggleLoginModal(true)">
+                    <i class="fa-solid fa-user-shield"></i> Admin
+                </button>
+                <div class="admin-badge" id="adminBadgeInfo">
+                    <span><i class="fa-solid fa-circle-check"></i> <span id="adminBadgeText">ADMIN AKTIF</span></span>
+                    <button class="btn-delete" style="padding: 2px 7px; font-size: 10.5px;" onclick="logoutAdmin()">Keluar</button>
+                </div>
+                <div class="live-clock">
+                    <div id="clock">00:00:00 WIB</div>
+                    <div id="date">Hari, 00 Bulan 0000</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="tab-btn active" id="tabInputBtn" onclick="switchTab('input-tab')">
+                <i class="fa-solid fa-pen-to-square"></i> Input Presensi
             </button>
-            <div class="admin-badge" id="adminBadgeInfo">
-                <span><i class="fa-solid fa-circle-check"></i> <span id="adminBadgeText">ADMIN AKTIF</span></span>
-                <button class="btn-delete" style="padding: 2px 6px; font-size: 10px;" onclick="logoutAdmin()">Keluar</button>
-            </div>
-            <div class="live-clock">
-                <div id="clock">00:00:00 WIB</div>
-                <div id="date">Hari, 00 Bulan 0000</div>
-            </div>
-        </div>
-    </header>
-
-    <!-- Navigation Tabs -->
-    <div class="nav-tabs">
-        <button class="tab-btn active" id="tabInputBtn" onclick="switchTab('input-tab')">
-            <i class="fa-solid fa-pen-to-square"></i> Input Presensi
-        </button>
-        <button class="tab-btn" id="tabHistoryBtn" onclick="switchTab('history-tab')" style="display: none;">
-            <i class="fa-solid fa-chart-line"></i> Riwayat
-        </button>
-    </div>
-
-    <!-- TAB 1: INPUT PRESENSI -->
-    <div id="input-tab" class="tab-content active">
-        <div class="control-panel">
-            <div class="date-picker-group">
-                <label for="presensiDate"><i class="fa-regular fa-calendar-days"></i> Tanggal Presensi:</label>
-                <input type="date" id="presensiDate" onchange="fetchExistingPresensi()">
-            </div>
-            <button class="btn btn-success" onclick="fetchExistingPresensi()" title="Muat ulang data terbaru">
-                <i class="fa-solid fa-rotate"></i> Refresh Data
+            <button class="tab-btn" id="tabHistoryBtn" onclick="switchTab('history-tab')" style="display: none;">
+                <i class="fa-solid fa-chart-line"></i> Riwayat
             </button>
         </div>
 
-        <!-- FORM INPUT SATU PERSATU -->
-        <div class="input-form-grid" id="inputFormSection">
-            <div>
-                <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 4px;">PILIH RELAWAN</label>
-                <select id="selectRelawan" style="width: 100%;" onchange="updateBagianOtomatis()">
-                    <option value="">-- Pilih Nama Relawan --</option>
-                </select>
+        <!-- TAB 1: INPUT PRESENSI -->
+        <div id="input-tab" class="tab-content active">
+            <!-- PERINGATAN RELAWAN BELUM ABSEN UNTUK ADMIN -->
+            <div class="admin-alert-box" id="adminMissingInputBox">
+                <div class="admin-alert-header">
+                    <div class="admin-alert-title">
+                        <i class="fa-solid fa-bell" style="font-size: 16px;"></i>
+                        <span id="missingInputTitle">Peringatan Admin: Relawan Belum Presensi</span>
+                        <span class="alert-count-pill" id="missingInputCount">0 Orang</span>
+                    </div>
+                    <button type="button" class="btn btn-warn-outline" onclick="copyMissingList('input')">
+                        <i class="fa-regular fa-copy"></i> Salin Daftar Belum Absen
+                    </button>
+                </div>
+                <div class="missing-chips-wrap" id="missingInputChips"></div>
             </div>
-            <div>
-                <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 4px;">BAGIAN / JABATAN</label>
-                <input type="text" id="inputBagian" placeholder="Otomatis terisi" readonly style="width: 100%; background: #f0f0f0;">
-            </div>
-            <div>
-                <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 4px;">STATUS</label>
-                <select id="selectStatus" style="width: 100%;">
-                    <option value="Hadir" selected>Hadir</option>
-                    <option value="Izin">Izin</option>
-                    <option value="Sakit">Sakit</option>
-                    <option value="Tanpa Keterangan">Tanpa Keterangan</option>
-                    <option value="Backup">Backup</option>
-                </select>
-            </div>
-            <div>
-                <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 4px;">KETERANGAN</label>
-                <input type="text" id="inputCatatan" placeholder="misalkan yang backup atau lainnya..." style="width: 100%;">
-            </div>
-            <div>
-                <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 4px;">&nbsp;</label>
-                <button class="btn btn-primary" id="btnSimpanSatu" onclick="tambahDanSimpanSatu()">
-                    <i class="fa-solid fa-plus"></i> Simpan
+
+            <div class="control-panel">
+                <div class="date-picker-group">
+                    <label for="presensiDate"><i class="fa-regular fa-calendar-days"></i> Tanggal Presensi:</label>
+                    <input type="date" id="presensiDate" onchange="fetchExistingPresensi()">
+                </div>
+                <button class="btn btn-success" onclick="fetchExistingPresensi()" title="Muat ulang data terbaru">
+                    <i class="fa-solid fa-rotate"></i> Refresh Data
                 </button>
+            </div>
+
+            <!-- FORM INPUT SATU PERSATU -->
+            <div class="input-form-grid" id="inputFormSection">
+                <div>
+                    <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 4px; color: var(--bgn-navy);">PILIH RELAWAN</label>
+                    <select id="selectRelawan" style="width: 100%;" onchange="updateBagianOtomatis()">
+                        <option value="">-- Pilih Nama Relawan --</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 4px; color: var(--bgn-navy);">BAGIAN / JABATAN</label>
+                    <input type="text" id="inputBagian" placeholder="Otomatis terisi" readonly style="width: 100%; background: #f1f6fb;">
+                </div>
+                <div>
+                    <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 4px; color: var(--bgn-navy);">STATUS</label>
+                    <select id="selectStatus" style="width: 100%;">
+                        <option value="Hadir" selected>Hadir</option>
+                        <option value="Izin">Izin</option>
+                        <option value="Sakit">Sakit</option>
+                        <option value="Tanpa Keterangan">Tanpa Keterangan</option>
+                        <option value="Backup">Backup</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 4px; color: var(--bgn-navy);">KETERANGAN</label>
+                    <input type="text" id="inputCatatan" placeholder="misalkan yang backup atau lainnya..." style="width: 100%;">
+                </div>
+                <div>
+                    <label style="font-size: 11px; font-weight: 600; display: block; margin-bottom: 4px;">&nbsp;</label>
+                    <button class="btn btn-primary" id="btnSimpanSatu" onclick="tambahDanSimpanSatu()">
+                        <i class="fa-solid fa-plus"></i> Simpan
+                    </button>
+                </div>
+            </div>
+
+            <div id="loadingInputSpinner" class="spinner"></div>
+
+            <!-- TABEL ARSIP DI BAWAH -->
+            <div class="section-heading">
+                <span><i class="fa-solid fa-list-check"></i> Daftar Hadir Tanggal Terpilih</span>
+                <span id="summaryHadirHariIni" style="font-size: 12.5px; font-weight: 600; color: var(--muted-text);"></span>
+            </div>
+            <div class="table-responsive">
+                <table id="tableArsipHarian">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">NO</th>
+                            <th>NAMA RELAWAN</th>
+                            <th>BAGIAN</th>
+                            <th>STATUS</th>
+                            <th>KETERANGAN</th>
+                            <th style="width: 80px; text-align: center;" id="thAksiHeader">AKSI</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyArsip">
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: #888;">Memuat data...</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
 
-        <div id="loadingInputSpinner" class="spinner"></div>
+        <!-- TAB 2: RIWAYAT & ADMIN EXPORT -->
+        <div id="history-tab" class="tab-content">
+            <!-- PERINGATAN RELAWAN BELUM ABSEN PADA TANGGAL RIWAYAT -->
+            <div class="admin-alert-box" id="adminMissingHistoryBox">
+                <div class="admin-alert-header">
+                    <div class="admin-alert-title">
+                        <i class="fa-solid fa-triangle-exclamation" style="font-size: 16px;"></i>
+                        <span id="missingHistoryTitle">Peringatan Admin: Relawan Belum Presensi</span>
+                        <span class="alert-count-pill" id="missingHistoryCount">0 Orang</span>
+                    </div>
+                    <button type="button" class="btn btn-warn-outline" onclick="copyMissingList('history')">
+                        <i class="fa-regular fa-copy"></i> Salin Daftar Belum Absen
+                    </button>
+                </div>
+                <div class="missing-chips-wrap" id="missingHistoryChips"></div>
+            </div>
 
-        <!-- TABEL ARSIRAN DI BAWAH -->
-        <h3 style="margin-bottom: 10px; font-size: 16px; color: var(--biru-telur-asin-dark);"><i class="fa-solid fa-list-check"></i> Daftar Hadir Tanggal Terpilih</h3>
-        <div class="table-responsive">
-            <table id="tableArsipHarian">
-                <thead>
-                    <tr>
-                        <th style="width: 50px;">NO</th>
-                        <th>NAMA RELAWAN</th>
-                        <th>BAGIAN</th>
-                        <th>STATUS</th>
-                        <th>KETERANGAN</th>
-                        <th style="width: 80px; text-align: center;" id="thAksiHeader">AKSI</th>
-                    </tr>
-                </thead>
-                <tbody id="tbodyArsip">
-                    <tr>
-                        <td colspan="6" style="text-align: center; color: #888;">Memuat data...</td>
-                    </tr>
-                </tbody>
-            </table>
+            <div class="control-panel" style="flex-direction: column; align-items: stretch; gap: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <div class="date-picker-group">
+                        <label><i class="fa-solid fa-filter"></i> Filter Tanggal:</label>
+                        <input type="date" id="filterStartDate">
+                        <span>s/d</span>
+                        <input type="date" id="filterEndDate">
+                    </div>
+                    <div class="date-picker-group">
+                        <label><i class="fa-solid fa-briefcase"></i> Bagian/Posisi:</label>
+                        <select id="filterBagian" style="min-width: 180px;">
+                            <option value="">-- Semua Bagian/Posisi --</option>
+                        </select>
+                    </div>
+                    <div class="date-picker-group">
+                        <label><i class="fa-solid fa-user"></i> Nama:</label>
+                        <select id="filterNama" style="min-width: 180px;">
+                            <option value="">-- Semua Relawan --</option>
+                        </select>
+                    </div>
+                    <div class="date-picker-group">
+                        <label><i class="fa-solid fa-table-columns"></i> Format:</label>
+                        <select id="filterFormat" onchange="loadHistory()">
+                            <option value="log" selected>Log Absensi (Ceklis &amp; Jam)</option>
+                            <option value="detail">Daftar Harian Detail</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="loadHistory()">
+                        <i class="fa-solid fa-magnifying-glass"></i> Tampilkan
+                    </button>
+                </div>
+
+                <div class="export-group" style="justify-content: flex-end; border-top: 1px solid rgba(15, 76, 129, 0.14); padding-top: 10px;">
+                    <button class="btn btn-excel" onclick="exportExcel()">
+                        <i class="fa-solid fa-file-excel"></i> Excel
+                    </button>
+                    <button class="btn btn-pdf" onclick="exportPDF()">
+                        <i class="fa-solid fa-file-pdf"></i> PDF
+                    </button>
+                    <button class="btn btn-png" onclick="exportPNG()">
+                        <i class="fa-solid fa-file-image"></i> PNG
+                    </button>
+                </div>
+            </div>
+
+            <div class="log-legend" id="logLegendBar">
+                <span><strong>Keterangan Log:</strong></span>
+                <span><strong style="color: #15803d;">&#10004;</strong> Hadir / Backup (+ Jam Masuk)</span>
+                <span><strong style="color: #c62828;">&#10006;</strong> Tidak Hadir / Belum Presensi</span>
+            </div>
+
+            <div id="loadingSpinner" class="spinner"></div>
+
+            <div class="table-responsive" id="exportArea">
+                <table id="tableHistory" class="log-matrix-table">
+                    <thead id="theadHistory">
+                        <tr>
+                            <th style="width: 50px;">NO</th>
+                            <th>NAMA RELAWAN</th>
+                            <th>BAGIAN</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyHistory">
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: #888;">Silakan klik "Tampilkan" untuk memuat data.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 
-    <!-- TAB 2: RIWAYAT & ADMIN EXPORT -->
-    <div id="history-tab" class="tab-content">
-        <div class="control-panel" style="flex-direction: column; align-items: stretch; gap: 12px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-                <div class="date-picker-group">
-                    <label><i class="fa-solid fa-filter"></i> Filter Tanggal:</label>
-                    <input type="date" id="filterStartDate">
-                    <span>s/d</span>
-                    <input type="date" id="filterEndDate">
-                </div>
-                <div class="date-picker-group">
-                    <label><i class="fa-solid fa-briefcase"></i> Bagian/Posisi:</label>
-                    <select id="filterBagian" style="min-width: 180px;">
-                        <option value="">-- Semua Bagian/Posisi --</option>
-                    </select>
-                </div>
-                <div class="date-picker-group">
-                    <label><i class="fa-solid fa-user"></i> Nama:</label>
-                    <select id="filterNama" style="min-width: 180px;">
-                        <option value="">-- Semua Relawan --</option>
-                    </select>
-                </div>
-                <div class="date-picker-group">
-                    <label><i class="fa-solid fa-table-columns"></i> Format:</label>
-                    <select id="filterFormat" onchange="loadHistory()">
-                        <option value="log" selected>Log Absensi (Ceklis & Jam)</option>
-                        <option value="detail">Daftar Harian Detail</option>
-                    </select>
-                </div>
-                <button class="btn btn-primary" onclick="loadHistory()">
-                    <i class="fa-solid fa-magnifying-glass"></i> Tampilkan
-                </button>
-            </div>
-            
-            <div class="export-group" style="justify-content: flex-end; border-top: 1px solid rgba(0,0,0,0.1); padding-top: 10px;">
-                <button class="btn btn-excel" onclick="exportExcel()">
-                    <i class="fa-solid fa-file-excel"></i> Excel
-                </button>
-                <button class="btn btn-pdf" onclick="exportPDF()">
-                    <i class="fa-solid fa-file-pdf"></i> PDF
-                </button>
-                <button class="btn btn-png" onclick="exportPNG()">
-                    <i class="fa-solid fa-file-image"></i> PNG
-                </button>
-            </div>
+    <div class="win-statusbar">
+        <div class="footer-credit">
+            <i class="fa-solid fa-building-columns" style="color: var(--bgn-primary);"></i>
+            SISTEM SPPG KOTA SERANG SERANG SERANG 2 &bull; BADAN GIZI NASIONAL
         </div>
-
-        <div class="log-legend" id="logLegendBar">
-            <span><strong>Keterangan Log:</strong></span>
-            <span><strong style="color: #2e7d32;">✔</strong> Hadir / Backup (+ Jam Masuk)</span>
-            <span><strong style="color: #c62828;">✖</strong> Tidak Hadir / Belum Presensi</span>
-        </div>
-
-        <div id="loadingSpinner" class="spinner"></div>
-
-        <div class="table-responsive" id="exportArea">
-            <table id="tableHistory" class="log-matrix-table">
-                <thead id="theadHistory">
-                    <tr>
-                        <th style="width: 50px;">NO</th>
-                        <th>NAMA RELAWAN</th>
-                        <th>BAGIAN</th>
-                        <th>STATUS</th>
-                    </tr>
-                </thead>
-                <tbody id="tbodyHistory">
-                    <tr>
-                        <td colspan="4" style="text-align: center; color: #888;">Silakan klik "Tampilkan" untuk memuat data.</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <div class="footer-credit">
-        SISTEM SPPG KOTA SERANG SERANG SERANG 2
+        <div id="statusBarMissingInfo">Status Presensi Aktif</div>
     </div>
 </div>
 
@@ -858,6 +1200,8 @@
     var isViewerAdmin = adminRole === 'viewer';
 
     var daftarAbsenHariIni = [];
+    var belumAbsenInputList = [];
+    var belumAbsenHistoryList = [];
     var secretClickCount = 0;
     var secretClickTimer = null;
 
@@ -995,11 +1339,11 @@
         msgEl.textContent = message;
 
         if (type === "success") {
-            iconEl.innerHTML = '<i class="fa-solid fa-circle-check" style="color: #2e7d32;"></i>';
+            iconEl.innerHTML = '<i class="fa-solid fa-circle-check" style="color: #15803d;"></i>';
         } else if (type === "error") {
             iconEl.innerHTML = '<i class="fa-solid fa-circle-exclamation" style="color: #c62828;"></i>';
         } else {
-            iconEl.innerHTML = '<i class="fa-solid fa-circle-info" style="color: var(--biru-telur-asin-dark);"></i>';
+            iconEl.innerHTML = '<i class="fa-solid fa-circle-info" style="color: var(--bgn-primary);"></i>';
         }
 
         modal.style.display = 'flex';
@@ -1048,6 +1392,7 @@
             toggleLoginModal(false);
             document.getElementById('locationLockModal').style.display = 'none';
             showNotification("Autentikasi Berhasil", "Selamat datang, Administrator berhasil masuk.", "success");
+            renderMissingAdminAlerts();
             renderArsipTable();
         } else if (u === "1" && p === "1") {
             adminRole = 'viewer';
@@ -1077,6 +1422,7 @@
         } catch (err) {}
         applyAdminUIState();
         switchTab('input-tab');
+        renderMissingAdminAlerts();
         renderArsipTable();
         showNotification("Keluar Sesi", "Anda telah berhasil keluar dari mode Administrator.", "info");
         initLocationCheck();
@@ -1102,8 +1448,120 @@
             document.getElementById('tabInputBtn').style.display = 'flex';
             document.getElementById('tabHistoryBtn').style.display = 'none';
         }
+        renderMissingAdminAlerts();
     }
     applyAdminUIState();
+
+    // Hitung & tampilkan peringatan relawan belum absen khusus sistem admin
+    function computeMissingForDate(records) {
+        var recordedMap = {};
+        for (var i = 0; i < records.length; i++) {
+            var n = String(records[i].nama || '').trim().toLowerCase();
+            if (n) recordedMap[n] = true;
+        }
+        var missing = [];
+        for (var j = 0; j < dataRelawan.length; j++) {
+            var rel = dataRelawan[j];
+            if (!recordedMap[rel.nama.trim().toLowerCase()]) {
+                missing.push(rel);
+            }
+        }
+        return missing;
+    }
+
+    function renderMissingBoxElement(boxId, titleId, countId, chipsId, missingList, labelDateText) {
+        var box = document.getElementById(boxId);
+        var titleEl = document.getElementById(titleId);
+        var countEl = document.getElementById(countId);
+        var chipsEl = document.getElementById(chipsId);
+
+        if (!isAdmin && !isViewerAdmin) {
+            box.style.display = 'none';
+            return;
+        }
+
+        box.style.display = 'block';
+        countEl.textContent = missingList.length + ' Orang';
+
+        if (missingList.length === 0) {
+            box.classList.add('all-complete');
+            titleEl.textContent = 'Semua Relawan Sudah Presensi (' + labelDateText + ')';
+            chipsEl.innerHTML = '<div class="missing-chip" style="border-color: rgba(15, 76, 129, 0.35); color: #09254a;"><i class="fa-solid fa-circle-check" style="color: #0f4c81;"></i> Seluruh ' + dataRelawan.length + ' relawan telah tercatat pada tanggal ini.</div>';
+        } else {
+            box.classList.remove('all-complete');
+            titleEl.textContent = 'Peringatan Admin: Belum Absen (' + labelDateText + ')';
+            var html = '';
+            for (var i = 0; i < missingList.length; i++) {
+                var item = missingList[i];
+                html +=
+                    '<div class="missing-chip">' +
+                        '<i class="fa-solid fa-user-clock" style="color: #d97706;"></i>' +
+                        '<strong>' + item.nama + '</strong>' +
+                        '<span class="chip-role">(' + item.bagian + ')</span>' +
+                    '</div>';
+            }
+            chipsEl.innerHTML = html;
+        }
+    }
+
+    function renderMissingAdminAlerts() {
+        var selectedInputDate = document.getElementById('presensiDate').value || '-';
+        belumAbsenInputList = computeMissingForDate(daftarAbsenHariIni);
+
+        renderMissingBoxElement(
+            'adminMissingInputBox',
+            'missingInputTitle',
+            'missingInputCount',
+            'missingInputChips',
+            belumAbsenInputList,
+            selectedInputDate
+        );
+
+        var selectedHistDate = document.getElementById('filterEndDate').value || document.getElementById('filterStartDate').value || selectedInputDate;
+        renderMissingBoxElement(
+            'adminMissingHistoryBox',
+            'missingHistoryTitle',
+            'missingHistoryCount',
+            'missingHistoryChips',
+            belumAbsenHistoryList,
+            selectedHistDate
+        );
+
+        var statusBar = document.getElementById('statusBarMissingInfo');
+        if (isAdmin || isViewerAdmin) {
+            statusBar.innerHTML = '<i class="fa-solid fa-bell" style="color: #d97706;"></i> Peringatan Admin: <strong>' + belumAbsenInputList.length + '</strong> belum absen (' + selectedInputDate + ')';
+        } else {
+            statusBar.innerHTML = '<i class="fa-solid fa-location-dot" style="color: var(--bgn-primary);"></i> Tanggal Presensi: <strong>' + selectedInputDate + '</strong>';
+        }
+    }
+
+    function copyMissingList(mode) {
+        var list = mode === 'history' ? belumAbsenHistoryList : belumAbsenInputList;
+        var tgl = mode === 'history'
+            ? (document.getElementById('filterEndDate').value || document.getElementById('filterStartDate').value)
+            : document.getElementById('presensiDate').value;
+
+        if (!list || list.length === 0) {
+            showNotification("Info", "Tidak ada relawan yang belum absen pada tanggal " + tgl + ".", "info");
+            return;
+        }
+
+        var lines = ["Peringatan Belum Absen - SPPG KOTA SERANG SERANG SERANG 2 (" + tgl + "):"];
+        for (var i = 0; i < list.length; i++) {
+            lines.push((i + 1) + ". " + list[i].nama + " - " + list[i].bagian);
+        }
+        var textToCopy = lines.join("\n");
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(textToCopy).then(function() {
+                showNotification("Tersalin", "Daftar " + list.length + " relawan belum absen berhasil disalin.", "success");
+            }).catch(function() {
+                showNotification("Info", "Gagal menyalin otomatis ke clipboard.", "info");
+            });
+        } else {
+            showNotification("Info", "Browser tidak mendukung salin otomatis.", "info");
+        }
+    }
 
     function updateClock() {
         var now = new Date();
@@ -1242,6 +1700,7 @@
             daftarAbsenHariIni = finalRecords;
             spinner.style.display = 'none';
             populateDropdownRelawan();
+            renderMissingAdminAlerts();
             renderArsipTable();
         });
     }
@@ -1311,7 +1770,7 @@
                 if (jarak > MAX_RADIUS_METERS) {
                     lockIcon.innerHTML = '<i class="fa-solid fa-location-dot" style="color: #c62828;"></i>';
                     lockTitle.textContent = "Diluar Area Dapur";
-                    lockMessage.textContent = "Anda berada di luar area Dapur SPPG KOTA SERANG 2. Jarak Anda sekitar " + Math.round(jarak) + " meter dari lokasi utama (Maksimal " + MAX_RADIUS_METERS + " meter).";
+                    lockMessage.textContent = "Anda berada di luar area Dapur SPPG KOTA SERANG SERANG SERANG 2. Jarak Anda sekitar " + Math.round(jarak) + " meter dari lokasi utama (Maksimal " + MAX_RADIUS_METERS + " meter).";
                     btnRetry.style.display = 'block';
                 } else {
                     lockModal.style.display = 'none';
@@ -1339,12 +1798,13 @@
         if (isViewerAdmin) {
             switchTab('history-tab');
         }
+        renderMissingAdminAlerts();
         initLocationCheck();
     });
 
     function sendTelegramNotification(nama, bagian, status, tanggal, keterangan, jamMasuk) {
         var pesan = "📢 *NOTIFIKASI PRESENSI RELAWAN*\n" +
-            "SPPG KOTA SERANG SERANG SERANG 2\n\n" +
+            "SPPG KOTA SERANG SERANG SERANG 2 (BADAN GIZI NASIONAL)\n\n" +
             "- Tanggal: " + tanggal + "\n" +
             "- Nama: *" + nama + "*\n" +
             "- Bagian: " + bagian + "\n" +
@@ -1428,7 +1888,10 @@
     function renderArsipTable() {
         var tbody = document.getElementById('tbodyArsip');
         var thAksi = document.getElementById('thAksiHeader');
+        var summaryEl = document.getElementById('summaryHadirHariIni');
         tbody.innerHTML = '';
+
+        summaryEl.textContent = 'Tercatat: ' + daftarAbsenHariIni.length + ' / ' + dataRelawan.length + ' Relawan';
 
         if (isAdmin) {
             thAksi.style.display = 'table-cell';
@@ -1509,6 +1972,7 @@
         document.getElementById(tabId).classList.add('active');
         if (tabId === 'input-tab') {
             document.getElementById('tabInputBtn').classList.add('active');
+            renderMissingAdminAlerts();
         }
         if (tabId === 'history-tab') {
             document.getElementById('tabHistoryBtn').classList.add('active');
@@ -1570,6 +2034,17 @@
 
         window.ambilRiwayatFirebase(startDate, endDate, namaFilter, bagianFilter).then(function(data) {
             spinner.style.display = 'none';
+
+            // Perbarui daftar peringatan belum absen pada tanggal akhir / tanggal terpilih di Riwayat
+            var targetRefDate = endDate || startDate;
+            var recordsOnRefDate = [];
+            for (var rIdx = 0; rIdx < data.length; rIdx++) {
+                if (data[rIdx].tanggal === targetRefDate) {
+                    recordsOnRefDate.push(data[rIdx]);
+                }
+            }
+            belumAbsenHistoryList = computeMissingForDate(recordsOnRefDate);
+            renderMissingAdminAlerts();
 
             if (formatMode === 'detail') {
                 // FORMAT DAFTAR HARIAN DETAIL
@@ -1663,8 +2138,8 @@
                 headHtml += '<th>' + formatShortDateHeader(dateList[dtIdx]) + '</th>';
             }
 
-            headHtml += '<th style="background: #c8e6c9; color: #1b5e20;">HADIR</th>';
-            headHtml += '<th style="background: #ffcdd2; color: #b71c1c;">TIDAK HADIR</th>';
+            headHtml += '<th style="background: #1b6b3a; color: #ffffff;">HADIR</th>';
+            headHtml += '<th style="background: #9e1b1b; color: #ffffff;">TIDAK HADIR</th>';
             headHtml += '</tr>';
             thead.innerHTML = headHtml;
 
@@ -1696,29 +2171,27 @@
                         var ketBackup = logEntry.status === 'Backup' ? ' (Backup)' : '';
                         rowHtml +=
                             '<td class="log-cell" style="background: #f1f8e9;" title="' + tgl + ' - ' + logEntry.status + ' (' + (logEntry.jamMasuk || '-') + ')">' +
-                                '<span class="check-hadir">✔</span>' +
+                                '<span class="check-hadir">&#10004;</span>' +
                                 '<span class="jam-masuk-sub">' + jamTampil + ketBackup + '</span>' +
                             '</td>';
                     } else if (logEntry) {
-                        // Tercatat Izin / Sakit / Tanpa Keterangan
                         totalTidakHadir++;
                         rowHtml +=
                             '<td class="log-cell" style="background: #ffebee;" title="' + tgl + ' - ' + logEntry.status + (logEntry.catatan ? ': ' + logEntry.catatan : '') + '">' +
-                                '<span class="cross-absen">✖</span>' +
+                                '<span class="cross-absen">&#10006;</span>' +
                                 '<span class="status-sub-ket">' + logEntry.status + '</span>' +
                             '</td>';
                     } else {
-                        // Tidak ada presensi pada tanggal tersebut
                         totalTidakHadir++;
                         rowHtml +=
                             '<td class="log-cell" title="' + tgl + ' - Tidak Hadir / Belum Presensi">' +
-                                '<span class="cross-absen">✖</span>' +
+                                '<span class="cross-absen">&#10006;</span>' +
                             '</td>';
                     }
                 }
 
-                rowHtml += '<td style="text-align: center; font-weight: 700; color: #2e7d32; background: #f1f8e9;">' + totalHadir + '</td>';
-                rowHtml += '<td style="text-align: center; font-weight: 700; color: #c62828; background: #ffebee;">' + totalTidakHadir + '</td>';
+                rowHtml += '<td style="text-align: center; font-weight: 700; color: #15803d; background: #f1f8e9;">' + totalHadir + '</td>';
+                rowHtml += '<td style="text-align: center; font-weight: 700; color: #b91c1c; background: #ffebee;">' + totalTidakHadir + '</td>';
 
                 var trRow = document.createElement('tr');
                 trRow.innerHTML = rowHtml;
@@ -1762,7 +2235,7 @@
             var doc = new jsPDF(isLogMode ? 'l' : 'p', 'pt', 'a4');
 
             doc.setFontSize(13);
-            doc.text("REKAP LOG PRESENSI RELAWAN SPPG KOTA SERANG SERANG SERANG 2", 30, 35);
+            doc.text("REKAP LOG PRESENSI RELAWAN SPPG KOTA SERANG SERANG SERANG 2 - BADAN GIZI NASIONAL", 30, 35);
             doc.setFontSize(9);
             doc.text("Periode: " + document.getElementById('filterStartDate').value + " s/d " + document.getElementById('filterEndDate').value, 30, 50);
 
@@ -1770,7 +2243,7 @@
                 html: '#tableHistory',
                 startY: 62,
                 theme: 'grid',
-                headStyles: { fillColor: [128, 203, 211], textColor: [0, 77, 64], fontSize: 6.5 },
+                headStyles: { fillColor: [15, 76, 129], textColor: [255, 255, 255], fontSize: 6.5 },
                 styles: { fontSize: 6.5, cellPadding: 3, halign: 'center' },
                 columnStyles: {
                     1: { halign: 'left', fontStyle: 'bold' },
