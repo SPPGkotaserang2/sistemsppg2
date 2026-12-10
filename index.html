@@ -19,10 +19,13 @@
                     theme: {
                         extend: {
                             colors: {
-                                'sky-theme-light': '#E0F7FA',
-                                'sky-theme-mid': '#B3E5FC',
-                                'sky-theme-deep': '#0288D1',
-                                'sky-theme-glow': '#03A9F4',
+                                'bgn-ice': '#EBF3FA',
+                                'bgn-sky': '#D6E6F5',
+                                'bgn-navy': '#0B2D5B',
+                                'bgn-royal': '#12468A',
+                                'bgn-primary': '#1962B8',
+                                'bgn-accent': '#2B82E4',
+                                'bgn-gold': '#D4A843',
                             },
                             fontFamily: {
                                 sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
@@ -40,51 +43,91 @@
             padding: 0;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             -webkit-text-size-adjust: 100%;
-            -webkit-tap-highlight-color: rgba(2, 136, 209, 0.15);
+            -webkit-tap-highlight-color: rgba(25, 98, 184, 0.16);
         }
 
+        /* Latar belakang biru BGN elegan beraksen cahaya lembut ala Windows */
+        .bgn-win-bg {
+            background-color: #E8F1FA;
+            background-image:
+                radial-gradient(circle at 12% 8%, rgba(43, 130, 228, 0.16) 0%, transparent 42%),
+                radial-gradient(circle at 88% 15%, rgba(11, 45, 91, 0.11) 0%, transparent 45%),
+                radial-gradient(circle at 50% 95%, rgba(212, 168, 67, 0.08) 0%, transparent 50%),
+                linear-gradient(155deg, #EEF5FC 0%, #E1ECF7 52%, #D4E4F4 100%);
+        }
+
+        /* Panel kaca mewah bergaya Windows (Mica / Acrylic dengan garis highlight atas) */
         .glass-card {
             background: #ffffff;
-            background: rgba(255, 255, 255, 0.96);
-            border: 1px solid #B3E5FC;
-            -webkit-box-shadow: 0 4px 16px -2px rgba(2, 136, 209, 0.08);
-            box-shadow: 0 4px 16px -2px rgba(2, 136, 209, 0.08);
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid rgba(25, 98, 184, 0.22);
+            -webkit-box-shadow:
+                0 10px 28px -8px rgba(11, 45, 91, 0.12),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+            box-shadow:
+                0 10px 28px -8px rgba(11, 45, 91, 0.12),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
         }
 
-        /* Gaya Ikon Aplikasi Android (App Drawer / Launcher) */
+        /* Bingkai jendela mewah ala Windows modern */
+        .win-window {
+            background: rgba(255, 255, 255, 0.97);
+            border: 1px solid rgba(25, 98, 184, 0.3);
+            -webkit-box-shadow:
+                0 24px 60px -15px rgba(11, 45, 91, 0.28),
+                0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+            box-shadow:
+                0 24px 60px -15px rgba(11, 45, 91, 0.28),
+                0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+        }
+
+        .win-titlebar {
+            background: linear-gradient(90deg, #092347 0%, #0E3A73 48%, #1659A8 100%);
+            border-bottom: 1px solid rgba(212, 168, 67, 0.45);
+        }
+
+        /* Gaya Ikon Aplikasi (Launcher Grid Mewah + Sentuhan Windows Hover/Press) */
         .android-app-tile {
+            position: relative;
             display: flex;
             flex-direction: column;
             align-items: center;
             text-align: center;
-            padding: 12px 6px;
-            border-radius: 20px;
+            padding: 13px 7px;
+            border-radius: 18px;
+            border: 1px solid transparent;
             cursor: pointer;
             user-select: none;
             -webkit-user-select: none;
-            transition: transform 0.14s ease, background-color 0.14s ease;
+            transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
         }
 
         .android-app-tile:hover {
-            background-color: rgba(255, 255, 255, 0.65);
+            background-color: rgba(255, 255, 255, 0.88);
+            border-color: rgba(25, 98, 184, 0.28);
+            box-shadow: 0 8px 18px -6px rgba(11, 45, 91, 0.14);
+            transform: translateY(-2px);
         }
 
         .android-app-tile:active {
-            transform: scale(0.92);
-            background-color: rgba(2, 136, 209, 0.12);
+            transform: scale(0.95);
+            background-color: rgba(25, 98, 184, 0.12);
         }
 
         .android-app-icon {
             position: relative;
             width: 60px;
             height: 60px;
-            border-radius: 18px;
+            border-radius: 17px;
             display: flex;
             align-items: center;
             justify-content: center;
             color: #ffffff;
-            font-size: 24px;
-            box-shadow: 0 8px 16px -4px rgba(15, 23, 42, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+            font-size: 23px;
+            box-shadow:
+                0 10px 18px -5px rgba(11, 45, 91, 0.28),
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.52),
+                inset 0 -2px 4px rgba(9, 35, 71, 0.22);
             margin-bottom: 8px;
         }
 
@@ -92,8 +135,8 @@
             .android-app-icon {
                 width: 66px;
                 height: 66px;
-                border-radius: 20px;
-                font-size: 26px;
+                border-radius: 19px;
+                font-size: 25px;
             }
         }
 
@@ -105,22 +148,22 @@
             height: 20px;
             padding: 0 5px;
             border-radius: 9999px;
-            background: #0f172a;
+            background: #092347;
             color: #ffffff;
             font-size: 10px;
             font-weight: 800;
-            line-height: 20px;
+            line-height: 18px;
             text-align: center;
             border: 2px solid #ffffff;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 2px 6px rgba(9, 35, 71, 0.28);
         }
 
         .android-app-label {
             font-size: 11px;
             line-height: 1.25;
             font-weight: 800;
-            color: #1e293b;
-            letter-spacing: 0.01em;
+            color: #0F294A;
+            letter-spacing: 0.015em;
             max-width: 100%;
             word-break: break-word;
         }
@@ -132,15 +175,21 @@
         }
 
         /* Aktifkan blur hanya pada perangkat yang mendukung & bukan mode hemat daya/RAM rendah */
-        @supports ((-webkit-backdrop-filter: blur(10px)) or (backdrop-filter: blur(10px))) {
+        @supports ((-webkit-backdrop-filter: blur(12px)) or (backdrop-filter: blur(12px))) {
             .glass-card {
-                background: rgba(255, 255, 255, 0.90);
-                -webkit-backdrop-filter: blur(10px);
-                backdrop-filter: blur(10px);
+                background: rgba(255, 255, 255, 0.84);
+                -webkit-backdrop-filter: blur(12px);
+                backdrop-filter: blur(12px);
+            }
+            .win-window {
+                background: rgba(255, 255, 255, 0.94);
+                -webkit-backdrop-filter: blur(16px);
+                backdrop-filter: blur(16px);
             }
         }
 
         .low-spec-mode .glass-card,
+        .low-spec-mode .win-window,
         .low-spec-mode .android-app-tile:hover {
             background: #ffffff !important;
             -webkit-backdrop-filter: none !important;
@@ -151,6 +200,7 @@
         .low-spec-mode .animate-fade,
         .low-spec-mode .glow-hover,
         .low-spec-mode .glow-hover:hover,
+        .low-spec-mode .android-app-tile:hover,
         .low-spec-mode .android-app-tile:active {
             animation: none !important;
             -webkit-animation: none !important;
@@ -160,13 +210,13 @@
         }
 
         .glow-effect {
-            -webkit-box-shadow: 0 0 12px rgba(3, 169, 244, 0.2);
-            box-shadow: 0 0 12px rgba(3, 169, 244, 0.2);
+            -webkit-box-shadow: 0 0 16px rgba(25, 98, 184, 0.22);
+            box-shadow: 0 0 16px rgba(25, 98, 184, 0.22);
         }
 
         .glow-hover:hover {
-            -webkit-box-shadow: 0 0 18px rgba(3, 169, 244, 0.35);
-            box-shadow: 0 0 18px rgba(3, 169, 244, 0.35);
+            -webkit-box-shadow: 0 12px 26px -6px rgba(11, 45, 91, 0.34);
+            box-shadow: 0 12px 26px -6px rgba(11, 45, 91, 0.34);
             -webkit-transform: translateY(-2px);
             transform: translateY(-2px);
             -webkit-transition: all 0.2s ease-in-out;
@@ -174,12 +224,12 @@
         }
 
         @-webkit-keyframes fadeIn {
-            from { opacity: 0; -webkit-transform: translateY(4px); transform: translateY(4px); }
+            from { opacity: 0; -webkit-transform: translateY(5px); transform: translateY(5px); }
             to { opacity: 1; -webkit-transform: translateY(0); transform: translateY(0); }
         }
 
         @keyframes fadeIn {
-            from { opacity: 0; -webkit-transform: translateY(4px); transform: translateY(4px); }
+            from { opacity: 0; -webkit-transform: translateY(5px); transform: translateY(5px); }
             to { opacity: 1; -webkit-transform: translateY(0); transform: translateY(0); }
         }
 
@@ -188,16 +238,16 @@
             animation: fadeIn 0.35s ease-in-out forwards;
         }
 
-        /* Custom Scrollbar yang Ringan */
+        /* Custom Scrollbar yang Ringan & Elegan */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
         }
         ::-webkit-scrollbar-track {
-            background: #E0F7FA;
+            background: #DCE9F6;
         }
         ::-webkit-scrollbar-thumb {
-            background: #0288D1;
+            background: #14539A;
             border-radius: 3px;
         }
 
@@ -212,9 +262,9 @@
             width: 100%;
             height: 100%;
             z-index: 9999;
-            background: #E0F7FA;
-            background: -webkit-linear-gradient(135deg, #E0F7FA 0%, #E1F5FE 50%, #B3E5FC 100%);
-            background: linear-gradient(135deg, #E0F7FA 0%, #E1F5FE 50%, #B3E5FC 100%);
+            background: #E8F1FA;
+            background: -webkit-linear-gradient(135deg, #E8F1FA 0%, #DCE9F6 55%, #C8DDF2 100%);
+            background: linear-gradient(135deg, #E8F1FA 0%, #DCE9F6 55%, #C8DDF2 100%);
             overflow-y: auto;
             padding: 20px;
             -webkit-box-sizing: border-box;
@@ -226,132 +276,165 @@
         }
     </style>
 </head>
-<body class="bg-gradient-to-br from-[#E0F7FA] via-[#E1F5FE] to-[#B3E5FC] min-h-screen text-slate-800 font-sans flex flex-col justify-between selection:bg-[#0288D1] selection:text-white">
+<body class="bgn-win-bg min-h-screen text-slate-800 font-sans flex flex-col justify-between selection:bg-[#1962B8] selection:text-white">
 
     <!-- HALAMAN PERINGATAN: JARINGAN ANDA LELET -->
     <div id="slow-network-page" role="alert" aria-live="assertive">
-        <div class="max-w-lg mx-auto my-8 bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border-2 border-amber-400 text-center">
-            <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-500 text-3xl font-bold">
-                <i class="fa-solid fa-wifi"></i>
+        <div class="max-w-lg mx-auto my-8 win-window rounded-2xl overflow-hidden border-2 border-amber-400 text-center">
+            <div class="win-titlebar px-4 py-2.5 flex items-center justify-between text-white text-xs font-bold">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-amber-300"></i>
+                    <span>BGN Sistem • Peringatan Konektivitas</span>
+                </div>
+                <div class="flex items-center gap-1.5 opacity-80">
+                    <span class="w-2.5 h-2.5 rounded-full bg-white/30"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-white/30"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>
+                </div>
             </div>
 
-            <span class="inline-block text-xs font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 px-3 py-1 rounded-full mb-3">
-                Peringatan Koneksi
-            </span>
+            <div class="p-6 sm:p-8">
+                <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-500 text-3xl font-bold shadow-sm">
+                    <i class="fa-solid fa-wifi"></i>
+                </div>
 
-            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-2">
-                Jaringan Anda Lelet
-            </h2>
+                <span class="inline-block text-xs font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 px-3 py-1 rounded-full mb-3">
+                    Peringatan Koneksi
+                </span>
 
-            <p id="slow-network-reason" class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
-                Koneksi internet perangkat Anda sedang lambat atau tidak stabil. Daripada halaman terus macet dan gagal terbuka, kami menampilkan halaman peringatan ini agar Anda tidak menunggu terlalu lama.
-            </p>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-[#092347] mb-2">
+                    Jaringan Anda Lelet
+                </h2>
 
-            <div id="slow-network-target-box" class="hidden bg-sky-50 border border-sky-200 rounded-xl p-3 mb-5 text-left text-xs text-slate-700">
-                <div class="font-bold text-[#0288D1] mb-0.5">Halaman yang dituju:</div>
-                <div id="slow-network-target-label" class="font-semibold break-all">-</div>
-                <div id="slow-network-status-detail" class="text-[11px] text-slate-500 mt-1">Status jaringan: Terdeteksi lambat</div>
-            </div>
+                <p id="slow-network-reason" class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+                    Koneksi internet perangkat Anda sedang lambat atau tidak stabil. Daripada halaman terus macet dan gagal terbuka, kami menampilkan halaman peringatan ini agar Anda tidak menunggu terlalu lama.
+                </p>
 
-            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-6 text-left text-xs text-slate-600 space-y-1.5">
-                <div class="font-bold text-slate-800">Saran cepat:</div>
-                <div>1. Periksa sinyal data seluler atau Wi-Fi Anda.</div>
-                <div>2. Matikan/nyalakan ulang mode pesawat sebentar jika perlu.</div>
-                <div>3. Coba muat ulang halaman saat sinyal sudah membaik.</div>
-            </div>
+                <div id="slow-network-target-box" class="hidden bg-[#EDF4FC] border border-[#1962B8]/25 rounded-xl p-3 mb-5 text-left text-xs text-slate-700">
+                    <div class="font-bold text-[#12468A] mb-0.5">Halaman yang dituju:</div>
+                    <div id="slow-network-target-label" class="font-semibold break-all">-</div>
+                    <div id="slow-network-status-detail" class="text-[11px] text-slate-500 mt-1">Status jaringan: Terdeteksi lambat</div>
+                </div>
 
-            <div class="space-y-2.5">
-                <button type="button" onclick="retrySlowNetwork()" class="w-full py-3 px-4 bg-gradient-to-r from-[#01579B] via-[#0288D1] to-[#03A9F4] text-white font-bold text-xs sm:text-sm rounded-xl shadow-md">
-                    <i class="fa-solid fa-rotate-right mr-1.5"></i> Cek Ulang & Muat Halaman
-                </button>
+                <div class="bg-[#F4F8FD] border border-slate-200 rounded-xl p-4 mb-6 text-left text-xs text-slate-600 space-y-1.5">
+                    <div class="font-bold text-[#092347]">Saran cepat:</div>
+                    <div>1. Periksa sinyal data seluler atau Wi-Fi Anda.</div>
+                    <div>2. Matikan/nyalakan ulang mode pesawat sebentar jika perlu.</div>
+                    <div>3. Coba muat ulang halaman saat sinyal sudah membaik.</div>
+                </div>
 
-                <button type="button" id="btn-force-open-target" onclick="forceOpenTargetUrl()" class="hidden w-full py-2.5 px-4 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl">
-                    <i class="fa-solid fa-up-right-from-square mr-1.5"></i> Tetap Paksa Buka Halaman Ini
-                </button>
+                <div class="space-y-2.5">
+                    <button type="button" onclick="retrySlowNetwork()" class="w-full py-3 px-4 bg-gradient-to-r from-[#092347] via-[#12468A] to-[#1E73D1] hover:opacity-95 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md transition-all">
+                        <i class="fa-solid fa-rotate-right mr-1.5"></i> Cek Ulang & Muat Halaman
+                    </button>
 
-                <button type="button" onclick="dismissSlowNetworkWarning()" class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl border border-slate-200">
-                    <i class="fa-solid fa-house mr-1.5"></i> Kembali ke Dashboard
-                </button>
+                    <button type="button" id="btn-force-open-target" onclick="forceOpenTargetUrl()" class="hidden w-full py-2.5 px-4 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl transition-all">
+                        <i class="fa-solid fa-up-right-from-square mr-1.5"></i> Tetap Paksa Buka Halaman Ini
+                    </button>
+
+                    <button type="button" onclick="dismissSlowNetworkWarning()" class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition-all">
+                        <i class="fa-solid fa-house mr-1.5"></i> Kembali ke Dashboard
+                    </button>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Modal Login Access Code -->
-    <div id="login-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md flex items-center justify-center z-[100] p-4">
-        <div class="glass-card bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border-2 border-[#0288D1] animate-fade relative overflow-hidden text-center">
-            <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-[#01579B] via-[#0288D1] to-[#03A9F4]"></div>
-            
-            <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-white flex items-center justify-center p-2 shadow-lg border border-sky-200">
-                <img src="logo.png" alt="Logo SPPG" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://via.placeholder.com/150?text=SPPG';">
+    <!-- Modal Login Access Code (Gaya Jendela Windows Biru BGN Mewah) -->
+    <div id="login-modal" class="fixed inset-0 bg-[#071933]/75 backdrop-blur-md flex items-center justify-center z-[100] p-4">
+        <div class="win-window rounded-2xl max-w-md w-full shadow-2xl border-2 border-[#1962B8]/60 animate-fade relative overflow-hidden text-center">
+            <!-- Titlebar Mewah Ala Windows -->
+            <div class="win-titlebar px-4 py-2.5 flex items-center justify-between text-white text-xs font-semibold">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-[#E5BA52]"></span>
+                    <span class="tracking-wide uppercase text-[11px] font-bold">Badan Gizi Nasional • Portal Masuk</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-white/25"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-white/25"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#E5BA52]"></span>
+                </div>
             </div>
 
-            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-1">SELAMAT DATANG</h2>
-            <p class="text-xs text-[#0288D1] font-bold tracking-wider uppercase mb-6">SPPG KOTA SERANG SERANG SERANG 2</p>
+            <div class="p-6 sm:p-8">
+                <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-white flex items-center justify-center p-2 shadow-lg border-2 border-[#1962B8]/30 ring-4 ring-[#1962B8]/10">
+                    <img src="logo.png" alt="Logo SPPG" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://via.placeholder.com/150?text=SPPG';">
+                </div>
 
-            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4 text-left">
-                <div>
-                    <label for="access-code" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Kode Akses Masuk</label>
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                            <i class="fa-solid fa-key text-sm"></i>
-                        </span>
-                        <input type="password" id="access-code" placeholder="Masukkan kode akses..." required class="w-full pl-10 pr-10 py-3 rounded-xl border border-sky-200 focus:outline-none focus:ring-2 focus:ring-[#0288D1] focus:border-transparent text-sm font-semibold text-slate-800 bg-sky-50/50 transition-all">
-                        <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-[#0288D1] transition-colors focus:outline-none">
-                            <i id="toggle-eye-icon" class="fa-solid fa-eye text-sm"></i>
-                        </button>
+                <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest text-[#12468A] bg-[#E8F1FA] border border-[#1962B8]/25 px-3 py-1 rounded-full mb-2">
+                    Sistem Terintegrasi BGN
+                </span>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-[#092347] mb-1">SELAMAT DATANG</h2>
+                <p class="text-xs text-[#1962B8] font-bold tracking-wider uppercase mb-6">SPPG KOTA SERANG SERANG SERANG 2</p>
+
+                <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4 text-left">
+                    <div>
+                        <label for="access-code" class="block text-xs font-bold text-[#092347] uppercase tracking-wide mb-1.5">Kode Akses Masuk</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#1962B8]">
+                                <i class="fa-solid fa-key text-sm"></i>
+                            </span>
+                            <input type="password" id="access-code" placeholder="Masukkan kode akses..." required class="w-full pl-10 pr-10 py-3 rounded-xl border border-[#1962B8]/30 focus:outline-none focus:ring-2 focus:ring-[#1962B8] focus:border-[#1962B8] text-sm font-semibold text-slate-800 bg-[#F4F8FD] transition-all">
+                            <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-[#1962B8] transition-colors focus:outline-none">
+                                <i id="toggle-eye-icon" class="fa-solid fa-eye text-sm"></i>
+                            </button>
+                        </div>
                     </div>
-                </div>
 
-                <div id="login-error" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg p-2.5 font-medium flex items-center gap-2">
-                    <i class="fa-solid fa-circle-exclamation text-rose-500"></i>
-                    <span>Kode akses yang Anda masukkan salah!</span>
-                </div>
+                    <div id="login-error" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg p-2.5 font-medium flex items-center gap-2">
+                        <i class="fa-solid fa-circle-exclamation text-rose-500"></i>
+                        <span>Kode akses yang Anda masukkan salah!</span>
+                    </div>
 
-                <button type="submit" class="w-full py-3 px-4 bg-gradient-to-r from-[#01579B] via-[#0288D1] to-[#03A9F4] hover:opacity-95 text-white font-bold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 glow-hover">
-                    <i class="fa-solid fa-right-to-bracket"></i>
-                    <span>Masuk ke Dashboard</span>
-                </button>
-            </form>
-            <p class="text-[11px] text-slate-400 mt-5">Sistem Pengelolaan & Operasional Dapur Sehat</p>
+                    <button type="submit" class="w-full py-3 px-4 bg-gradient-to-r from-[#092347] via-[#12468A] to-[#1E73D1] hover:opacity-95 text-white font-bold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 glow-hover border-b-2 border-[#D4A843]">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span>Masuk ke Dashboard</span>
+                    </button>
+                </form>
+                <p class="text-[11px] text-slate-500 mt-5 font-medium">Sistem Pengelolaan & Operasional Dapur Sehat • Badan Gizi Nasional</p>
+            </div>
         </div>
     </div>
 
     <!-- Main Application UI (Hidden by default until logged in) -->
     <div id="main-content" class="hidden flex-col min-h-screen justify-between">
 
-        <!-- Top Header Bar -->
-        <header class="glass-card sticky top-0 z-50 border-b border-[#B3E5FC]">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row justify-between items-center gap-3">
+        <!-- Top Header Bar (Gaya Windows Taskbar / Ribbon Biru BGN) -->
+        <header class="sticky top-0 z-50 win-titlebar text-white shadow-lg">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row justify-between items-center gap-3">
                 
                 <!-- Logo Lokal & Title -->
                 <div class="flex items-center space-x-3.5">
-                    <div class="w-12 h-12 rounded-2xl bg-white flex items-center justify-center p-1.5 shadow-md glow-effect border border-sky-200 shrink-0">
+                    <div class="w-12 h-12 rounded-2xl bg-white flex items-center justify-center p-1.5 shadow-md glow-effect border-2 border-[#E5BA52]/75 shrink-0">
                         <!-- Memuat logo.png dari direktori lokal -->
                         <img src="logo.png" alt="Logo SPPG" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://via.placeholder.com/150?text=SPPG';">
                     </div>
                     <div>
-                        <h1 class="text-base sm:text-lg font-extrabold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-[#01579B] to-[#0288D1] uppercase">SPPG KOTA SERANG SERANG SERANG 2</h1>
-                        <p class="text-xs text-[#0288D1] font-semibold tracking-wide flex items-center gap-1.5">
-                            <span id="network-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <div class="flex items-center gap-2">
+                            <span class="hidden sm:inline-block text-[10px] font-extrabold tracking-widest uppercase bg-[#E5BA52] text-[#092347] px-2 py-0.5 rounded-md shadow-sm">BGN</span>
+                            <h1 class="text-base sm:text-lg font-extrabold tracking-wider text-white uppercase drop-shadow-sm">SPPG KOTA SERANG SERANG SERANG 2</h1>
+                        </div>
+                        <p class="text-xs text-sky-100 font-medium tracking-wide flex items-center gap-1.5 mt-0.5">
+                            <span id="network-dot" class="w-2 h-2 rounded-full bg-emerald-400 shadow"></span>
                             <span id="network-badge-text">Pusat Pengelolaan & Operasional Dapur Sehat</span>
                         </p>
                     </div>
                 </div>
 
-                <!-- Live Date, Time & Prayer Schedule -->
-                <div class="flex flex-wrap items-center justify-center gap-3 bg-white/90 px-4 py-2 rounded-2xl shadow-inner border border-[#B3E5FC] text-xs sm:text-sm">
-                    <div class="flex items-center gap-2 text-slate-700 font-semibold border-r border-sky-200 pr-3">
-                        <i class="fa-regular fa-calendar-days text-[#0288D1]"></i>
+                <!-- Live Date, Time & Prayer Schedule (Panel Kaca Biru BGN) -->
+                <div class="flex flex-wrap items-center justify-center gap-3 bg-[#071B36]/65 px-4 py-2 rounded-xl shadow-inner border border-white/15 text-xs sm:text-sm text-white">
+                    <div class="flex items-center gap-2 text-sky-100 font-semibold border-r border-white/15 pr-3">
+                        <i class="fa-regular fa-calendar-days text-[#E5BA52]"></i>
                         <span id="current-date">Memuat Tanggal...</span>
                     </div>
-                    <div class="flex items-center gap-2 text-slate-800 font-extrabold text-base border-r border-sky-200 pr-3 text-[#0288D1]">
-                        <i class="fa-regular fa-clock"></i>
+                    <div class="flex items-center gap-2 font-extrabold text-base border-r border-white/15 pr-3 text-[#F3D078] tracking-wide">
+                        <i class="fa-regular fa-clock text-sky-200 text-sm"></i>
                         <span id="current-clock">00:00:00</span>
                     </div>
                     <!-- Waktu Sholat Dinamis Serang -->
-                    <div class="flex items-center gap-2 text-slate-700 font-medium">
-                        <i class="fa-solid fa-mosque text-[#0288D1]" title="Waktu Sholat Serang"></i>
-                        <span id="prayer-times">Shubuh: --:-- | Dzuhur: --:-- | Ashar: --:-- | Maghrib: --:-- | Isya: --:--</span>
+                    <div class="flex items-center gap-2 text-sky-50 font-medium">
+                        <i class="fa-solid fa-mosque text-[#E5BA52]" title="Waktu Sholat Serang"></i>
+                        <span id="prayer-times">Shubuh: 04:18 | Dzuhur: 11:45 | Ashar: 14:58 | Maghrib: 17:52 | Isya: 19:01</span>
                     </div>
                 </div>
             </div>
@@ -361,20 +444,21 @@
         <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-grow space-y-6">
 
             <!-- Banner Motivasi Berputar Setiap 5 Menit -->
-            <section class="glass-card rounded-2xl p-6 shadow-lg border border-[#B3E5FC] relative overflow-hidden bg-gradient-to-r from-white via-[#F1F9FC] to-[#E0F7FA]">
+            <section class="glass-card rounded-2xl p-5 sm:p-6 shadow-lg border border-[#1962B8]/25 relative overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#092347] via-[#1962B8] to-[#D4A843]"></div>
                 <div class="flex items-start gap-4 relative z-10">
-                    <div class="p-3.5 bg-gradient-to-br from-[#0288D1] to-[#03A9F4] text-white rounded-2xl shadow-md shrink-0">
+                    <div class="p-3.5 bg-gradient-to-br from-[#092347] via-[#12468A] to-[#1E73D1] text-[#F3D078] rounded-2xl shadow-md shrink-0 border border-white/20">
                         <i class="fa-solid fa-quote-left text-2xl"></i>
                     </div>
                     <div class="w-full">
-                        <div class="flex justify-between items-center mb-2">
-                            <span class="text-xs font-extrabold uppercase tracking-widest text-white bg-gradient-to-r from-[#01579B] to-[#0288D1] px-3 py-1 rounded-full shadow-sm flex items-center gap-1.5">
-                                <i class="fa-solid fa-bolt text-yellow-300"></i> Motivasi & Inspirasi Dapur (<span id="timer-counter">5:00</span>)
+                        <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+                            <span class="text-xs font-extrabold uppercase tracking-widest text-white bg-gradient-to-r from-[#092347] to-[#1962B8] px-3 py-1 rounded-full shadow-sm flex items-center gap-1.5">
+                                <i class="fa-solid fa-bolt text-[#F3D078]"></i> Motivasi & Inspirasi Dapur (<span id="timer-counter">5:00</span>)
                             </span>
-                            <span class="text-xs text-sky-700 font-bold bg-white px-2.5 py-0.5 rounded-md border border-sky-200">Tetap Semangat tim!...</span>
+                            <span class="text-xs text-[#12468A] font-bold bg-[#EDF4FC] px-2.5 py-0.5 rounded-md border border-[#1962B8]/20">Tetap Semangat tim!...</span>
                         </div>
                         <div id="motivation-container" class="min-h-[50px] flex items-center animate-fade">
-                            <p id="motivation-text" class="text-sm sm:text-base font-semibold text-slate-700 italic">
+                            <p id="motivation-text" class="text-sm sm:text-base font-semibold text-[#0F294A] italic">
                                 "Kerja ikhlas, kerja tuntas, menghasilkan makanan bergizi berkualitas tinggi untuk generasi Kota Serang yang sehat dan gemilang."
                             </p>
                         </div>
@@ -385,56 +469,58 @@
             <!-- Menu Utama Cepat: APLIKASI MENU HARIAN & CATATAN LIMBAH DAPUR -->
             <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <!-- 1. APLIKASI MENU HARIAN -->
-                <a href="https://menumbg-cyan.vercel.app/" data-app-name="MENU HARIAN" onclick="return handleGuardedNavigation(event, this.href, 'MENU HARIAN')" class="glass-card p-5 rounded-2xl shadow-lg border border-[#B3E5FC] flex items-center justify-between glow-hover transition-all bg-gradient-to-r from-[#01579B] via-[#0288D1] to-[#03A9F4] text-white group relative overflow-hidden">
+                <a href="https://menumbg-cyan.vercel.app/" data-app-name="MENU HARIAN" onclick="return handleGuardedNavigation(event, this.href, 'MENU HARIAN')" class="p-5 rounded-2xl shadow-lg border border-[#1E73D1]/40 flex items-center justify-between glow-hover transition-all bg-gradient-to-r from-[#092347] via-[#12468A] to-[#1E73D1] text-white group relative overflow-hidden">
+                    <div class="absolute right-0 top-0 w-32 h-32 bg-white/5 rounded-full -mr-10 -mt-10 pointer-events-none"></div>
                     <div class="flex items-center gap-4 relative z-10">
-                        <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-2xl group-hover:scale-105 transition-transform shadow-inner shrink-0">
+                        <div class="w-14 h-14 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-2xl text-[#F3D078] group-hover:scale-105 transition-transform shadow-inner shrink-0">
                             <i class="fa-solid fa-calendar-days"></i>
                         </div>
                         <div>
-                            <span class="text-xs uppercase font-extrabold text-sky-200 tracking-wider bg-black/20 px-2 py-0.5 rounded">Portal Utama</span>
+                            <span class="text-[10px] uppercase font-extrabold text-[#F3D078] tracking-wider bg-black/25 px-2 py-0.5 rounded border border-[#E5BA52]/30">Portal Utama</span>
                             <h2 class="text-base sm:text-lg font-extrabold tracking-wide mt-1">MENU HARIAN</h2>
                             <p class="text-xs text-sky-100 font-medium">Jadwal menu harian operasional dapur secara real-time</p>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2 bg-white/20 px-3 py-2 rounded-xl text-xs font-bold shadow transition-all relative z-10 shrink-0">
+                    <div class="flex items-center gap-2 bg-white/15 hover:bg-white/25 border border-white/20 px-3 py-2 rounded-xl text-xs font-bold shadow transition-all relative z-10 shrink-0">
                         <span>Buka</span>
                         <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
                     </div>
                 </a>
 
                 <!-- 2. CATATAN LIMBAH DAPUR -->
-                <a href="limbah2.html" data-app-name="CATATAN LIMBAH DAPUR" onclick="return handleGuardedNavigation(event, this.href, 'CATATAN LIMBAH DAPUR')" class="glass-card p-5 rounded-2xl shadow-lg border border-[#B3E5FC] flex items-center justify-between glow-hover transition-all bg-gradient-to-r from-[#00695C] via-[#00897B] to-[#26A69A] text-white group relative overflow-hidden">
+                <a href="limbah2.html" data-app-name="CATATAN LIMBAH DAPUR" onclick="return handleGuardedNavigation(event, this.href, 'CATATAN LIMBAH DAPUR')" class="p-5 rounded-2xl shadow-lg border border-[#12468A]/40 flex items-center justify-between glow-hover transition-all bg-gradient-to-r from-[#0B2D5B] via-[#14539A] to-[#0E7490] text-white group relative overflow-hidden">
+                    <div class="absolute right-0 top-0 w-32 h-32 bg-white/5 rounded-full -mr-10 -mt-10 pointer-events-none"></div>
                     <div class="flex items-center gap-4 relative z-10">
-                        <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-2xl group-hover:scale-105 transition-transform shadow-inner shrink-0">
+                        <div class="w-14 h-14 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-2xl text-emerald-300 group-hover:scale-105 transition-transform shadow-inner shrink-0">
                             <i class="fa-solid fa-recycle"></i>
                         </div>
                         <div>
-                            <span class="text-xs uppercase font-extrabold text-teal-100 tracking-wider bg-black/20 px-2 py-0.5 rounded">Modul Operasional</span>
+                            <span class="text-[10px] uppercase font-extrabold text-emerald-200 tracking-wider bg-black/25 px-2 py-0.5 rounded border border-emerald-300/25">Modul Operasional</span>
                             <h2 class="text-base sm:text-lg font-extrabold tracking-wide mt-1">CATATAN LIMBAH DAPUR</h2>
-                            <p class="text-xs text-teal-50 font-medium">Rekapitulasi dan pengelolaan limbah sisa pengolahan dapur</p>
+                            <p class="text-xs text-sky-100 font-medium">Rekapitulasi dan pengelolaan limbah sisa pengolahan dapur</p>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2 bg-white/20 px-3 py-2 rounded-xl text-xs font-bold shadow transition-all relative z-10 shrink-0">
+                    <div class="flex items-center gap-2 bg-white/15 hover:bg-white/25 border border-white/20 px-3 py-2 rounded-xl text-xs font-bold shadow transition-all relative z-10 shrink-0">
                         <span>Buka</span>
                         <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
                     </div>
                 </a>
             </section>
 
-            <!-- Bagian: Daftar Divisi & Aplikasi Khusus Masing-Masing Divisi (Gaya Menu Aplikasi HP Android) -->
+            <!-- Bagian: Daftar Divisi & Aplikasi Khusus Masing-Masing Divisi (Gaya Menu Aplikasi HP Android / Launcher Mewah) -->
             <section class="space-y-4">
                 <div class="flex items-center justify-between">
-                    <h2 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-xl bg-[#0288D1] text-white flex items-center justify-center text-sm shadow">
+                    <h2 class="text-base sm:text-lg font-extrabold text-[#092347] flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#092347] to-[#1962B8] text-[#F3D078] flex items-center justify-center text-sm shadow">
                             <i class="fa-solid fa-grip"></i>
                         </div>
                         Direktori Divisi & Modul Aplikasi Terkait
                     </h2>
-                    <span class="text-xs bg-gradient-to-r from-[#0288D1] to-[#03A9F4] text-white px-3.5 py-1.5 rounded-xl font-bold shadow-md">10 Menu Divisi</span>
+                    <span class="text-xs bg-gradient-to-r from-[#092347] via-[#12468A] to-[#1962B8] text-white px-3.5 py-1.5 rounded-xl font-bold shadow-md border border-[#E5BA52]/40">10 Menu Divisi</span>
                 </div>
 
-                <!-- Launcher Grid Ala Menu Aplikasi Android -->
-                <div class="glass-card rounded-3xl p-4 sm:p-6 shadow-lg border border-[#B3E5FC] bg-white/75">
+                <!-- Launcher Grid Ala Menu Aplikasi Android dalam Bingkai Mewah -->
+                <div class="glass-card rounded-3xl p-4 sm:p-6 shadow-lg border border-[#1962B8]/25 relative overflow-hidden">
                     <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2 sm:gap-4">
 
                         <!-- SPPI -->
@@ -443,7 +529,7 @@
                             { name: 'AKUNTAN', url: 'perbaikan.html', icon: 'fa-calculator', desc: 'Pengelolaan Keuangan & Administrasi' },
                             { name: 'AHLI GIZI', url: 'perbaikan.html', icon: 'fa-apple-whole', desc: 'Kontrol Gizi & Kualitas Makanan' }
                         ])" class="android-app-tile">
-                            <div class="android-app-icon bg-gradient-to-br from-sky-500 to-blue-700">
+                            <div class="android-app-icon bg-gradient-to-br from-[#0F3B75] to-[#1D6AC4]">
                                 <i class="fa-solid fa-building-user"></i>
                                 <span class="android-app-badge">3</span>
                             </div>
@@ -455,7 +541,7 @@
                             { name: 'DAPUR', url: 'perbaikan.html', icon: 'fa-kitchen-set', desc: 'Pengelolaan Kerjasama Dapur' },
                             { name: 'INVENTARIS', url: 'perbaikan.html', icon: 'fa-toolbox', desc: 'Pengelolaan & Inventaris Alat Mitra' }
                         ])" class="android-app-tile">
-                            <div class="android-app-icon bg-gradient-to-br from-teal-500 to-emerald-700">
+                            <div class="android-app-icon bg-gradient-to-br from-[#0D5C75] to-[#14859E]">
                                 <i class="fa-solid fa-handshake"></i>
                                 <span class="android-app-badge">2</span>
                             </div>
@@ -479,11 +565,11 @@
                             { name: 'UPLOAD MENU HARIAN', url: 'upload.html', icon: 'fa-cloud-arrow-up', desc: '' },
                             { name: 'SERAH TERIMA MENU MAKANAN', url: 'serah.html', icon: 'fa-seedling', desc: '' }
                         ])" class="android-app-tile">
-                            <div class="android-app-icon bg-gradient-to-tr from-[#01579B] to-[#03A9F4] ring-2 ring-[#0288D1]/40">
+                            <div class="android-app-icon bg-gradient-to-tr from-[#092347] via-[#12468A] to-[#257DE0] ring-2 ring-[#D4A843]/70">
                                 <i class="fa-solid fa-laptop-code"></i>
-                                <span class="android-app-badge bg-[#0288D1]">14</span>
+                                <span class="android-app-badge bg-[#1962B8]">14</span>
                             </div>
-                            <span class="android-app-label text-[#01579B]">ADMIN</span>
+                            <span class="android-app-label text-[#092347]">ADMIN</span>
                         </div>
 
                         <!-- KOKI/CHEF -->
@@ -493,7 +579,7 @@
                             { name: 'SERAH TERIMA MENU MAKANAN', url: 'serah.html', icon: 'fa-seedling', desc: '' },
                             { name: 'CATATAN LIMBAH B3', url: 'b3.html', icon: 'fa-recycle', desc: '' }
                         ])" class="android-app-tile">
-                            <div class="android-app-icon bg-gradient-to-br from-amber-400 to-orange-600">
+                            <div class="android-app-icon bg-gradient-to-br from-[#B45309] to-[#D97706]">
                                 <i class="fa-solid fa-fire-burner"></i>
                                 <span class="android-app-badge">4</span>
                             </div>
@@ -508,7 +594,7 @@
                             { name: 'SERAH TERIMA MENU MAKANAN', url: 'serah.html', icon: 'fa-seedling', desc: '' },
                             { name: 'CATATAN LIMBAH B3', url: 'b3.html', icon: 'fa-recycle', desc: '' }
                         ])" class="android-app-tile">
-                            <div class="android-app-icon bg-gradient-to-br from-emerald-400 to-teal-600">
+                            <div class="android-app-icon bg-gradient-to-br from-[#0F766E] to-[#0D9488]">
                                 <i class="fa-solid fa-carrot"></i>
                                 <span class="android-app-badge">5</span>
                             </div>
@@ -522,7 +608,7 @@
                             { name: 'SERAH TERIMA MENU MAKANAN', url: 'serah.html', icon: 'fa-seedling', desc: '' },
                             { name: 'CATATAN LIMBAH B3', url: 'b3.html', icon: 'fa-recycle', desc: '' }
                         ])" class="android-app-tile">
-                            <div class="android-app-icon bg-gradient-to-br from-orange-400 to-red-500">
+                            <div class="android-app-icon bg-gradient-to-br from-[#9A3412] to-[#C2410C]">
                                 <i class="fa-solid fa-utensils"></i>
                                 <span class="android-app-badge">4</span>
                             </div>
@@ -537,7 +623,7 @@
                             { name: 'SERAH TERIMA MENU MAKANAN', url: 'serah.html', icon: 'fa-seedling', desc: '' },
                             { name: 'CATATAN LIMBAH B3', url: 'b3.html', icon: 'fa-recycle', desc: '' }
                         ])" class="android-app-tile">
-                            <div class="android-app-icon bg-gradient-to-br from-purple-400 to-indigo-600">
+                            <div class="android-app-icon bg-gradient-to-br from-[#1E3A8A] to-[#2563EB]">
                                 <i class="fa-solid fa-box-open"></i>
                                 <span class="android-app-badge">5</span>
                             </div>
@@ -551,7 +637,7 @@
                             { name: 'APLIKASI DISTRIBUSI', url: 'Distribusi.html', icon: 'fa-truck-fast', desc: '' },
                             { name: 'CATATAN LIMBAH B3', url: 'b3.html', icon: 'fa-recycle', desc: '' }
                         ])" class="android-app-tile">
-                            <div class="android-app-icon bg-gradient-to-br from-blue-400 to-sky-600">
+                            <div class="android-app-icon bg-gradient-to-br from-[#12468A] to-[#2B82E4]">
                                 <i class="fa-solid fa-truck-fast"></i>
                                 <span class="android-app-badge">4</span>
                             </div>
@@ -565,7 +651,7 @@
                             { name: 'CATATAN SISA MAKANAN FOODTRAY', url: 'foodtray.html', icon: 'fa-bowl-food', desc: '' },
                             { name: 'CATATAN LIMBAH B3', url: 'b3.html', icon: 'fa-recycle', desc: '' }
                         ])" class="android-app-tile">
-                            <div class="android-app-icon bg-gradient-to-br from-cyan-400 to-teal-700">
+                            <div class="android-app-icon bg-gradient-to-br from-[#155E75] to-[#0284C7]">
                                 <i class="fa-solid fa-sink"></i>
                                 <span class="android-app-badge">4</span>
                             </div>
@@ -578,7 +664,7 @@
                             { name: 'DOKUMENTASI KERJA', url: 'dok.html', icon: 'fa-camera-retro', desc: '' },
                             { name: 'CATATAN LIMBAH B3', url: 'b3.html', icon: 'fa-recycle', desc: '' }
                         ])" class="android-app-tile">
-                            <div class="android-app-icon bg-gradient-to-br from-lime-500 to-green-700">
+                            <div class="android-app-icon bg-gradient-to-br from-[#166534] to-[#15803D]">
                                 <i class="fa-solid fa-broom"></i>
                                 <span class="android-app-badge">3</span>
                             </div>
@@ -591,7 +677,7 @@
                             { name: 'DOKUMENTASI KERJA', url: 'dok.html', icon: 'fa-camera-retro', desc: '' },
                             { name: 'CATATAN LIMBAH B3', url: 'b3.html', icon: 'fa-recycle', desc: '' }
                         ])" class="android-app-tile">
-                            <div class="android-app-icon bg-gradient-to-br from-rose-500 to-red-700">
+                            <div class="android-app-icon bg-gradient-to-br from-[#092347] to-[#1E40AF]">
                                 <i class="fa-solid fa-shield-halved"></i>
                                 <span class="android-app-badge">3</span>
                             </div>
@@ -605,7 +691,7 @@
                             { name: 'FROM PENERIMAAN BAHAN BAKU', url: 'from.html', icon: 'fa-truck-ramp-box', desc: '' },
                             { name: 'CATATAN LIMBAH B3', url: 'b3.html', icon: 'fa-recycle', desc: '' }
                         ])" class="android-app-tile">
-                            <div class="android-app-icon bg-gradient-to-br from-yellow-500 to-amber-700">
+                            <div class="android-app-icon bg-gradient-to-br from-[#92400E] to-[#B45309]">
                                 <i class="fa-solid fa-user-tie"></i>
                                 <span class="android-app-badge">4</span>
                             </div>
@@ -620,7 +706,7 @@
                             { name: 'CATATAN SO BAHAN BAKU', url: 'so.html', icon: 'fa-clipboard-check', desc: '' },
                             { name: 'CATATAN KELUAR MASUK OPR DAPUR', url: 'soopr.html', icon: 'fa-right-left', desc: '' }
                         ])" class="android-app-tile">
-                            <div class="android-app-icon bg-gradient-to-br from-violet-500 to-purple-700">
+                            <div class="android-app-icon bg-gradient-to-br from-[#172554] to-[#1D4ED8]">
                                 <i class="fa-solid fa-warehouse"></i>
                                 <span class="android-app-badge">5</span>
                             </div>
@@ -634,34 +720,42 @@
         </main>
 
         <!-- Footer -->
-        <footer class="glass-card mt-8 border-t border-[#B3E5FC] py-4 text-center text-xs text-slate-600 font-medium">
-            <p>&copy; 2026 SPPG KOTA SERANG SERANG SERANG 2. All Rights Reserved. Professional Kitchen Operation System.</p>
+        <footer class="glass-card mt-8 border-t border-[#1962B8]/25 py-4 text-center text-xs text-[#0F294A] font-medium">
+            <p>&copy; 2026 SPPG KOTA SERANG SERANG SERANG 2. All Rights Reserved. Professional Kitchen Operation System • Badan Gizi Nasional.</p>
         </footer>
 
     </div>
 
-    <!-- Modal Pilihan Aplikasi Per Divisi -->
-    <div id="division-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
-        <div class="glass-card bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border-2 border-[#0288D1] animate-fade relative overflow-hidden">
-            <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-[#01579B] via-[#0288D1] to-[#03A9F4]"></div>
-            <button onclick="closeDivisionModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-base w-9 h-9 rounded-full bg-slate-100 hover:bg-red-100 hover:text-red-600 flex items-center justify-center transition-colors shadow-sm">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-            <div class="flex items-center gap-3.5 mb-4 mt-2">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#0288D1] to-[#03A9F4] text-white flex items-center justify-center text-xl shadow-md">
-                    <i class="fa-solid fa-cube"></i>
+    <!-- Modal Pilihan Aplikasi Per Divisi (Gaya Jendela Windows Biru BGN Mewah) -->
+    <div id="division-modal" class="fixed inset-0 bg-[#071933]/65 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="win-window rounded-2xl max-w-lg w-full shadow-2xl border-2 border-[#1962B8]/55 animate-fade relative overflow-hidden">
+            <div class="win-titlebar px-4 py-2.5 flex items-center justify-between text-white">
+                <div class="flex items-center gap-2 text-xs font-bold tracking-wide">
+                    <i class="fa-solid fa-window-restore text-[#F3D078]"></i>
+                    <span>BGN Workspace • Modul Divisi</span>
                 </div>
-                <div>
-                    <span class="text-[10px] font-extrabold text-[#0288D1] uppercase tracking-wider bg-sky-50 px-2.5 py-0.5 rounded border border-sky-200">Akses Modul Divisi</span>
-                    <h3 id="modal-division-title" class="text-lg font-extrabold text-slate-900 mt-0.5">Nama Divisi</h3>
-                </div>
+                <button onclick="closeDivisionModal()" aria-label="Tutup jendela" class="text-white/80 hover:text-white text-xs w-7 h-7 rounded-lg bg-white/10 hover:bg-rose-600 flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
             </div>
-            
-            <p class="text-xs text-slate-600 mb-4 font-medium">Silakan pilih aplikasi atau modul operasional yang tersedia untuk divisi ini:</p>
 
-            <!-- Daftar Tombol Aplikasi Di Dalam Modal -->
-            <div id="modal-apps-list" class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1">
-                <!-- Diisi via JavaScript -->
+            <div class="p-6">
+                <div class="flex items-center gap-3.5 mb-4">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#092347] via-[#12468A] to-[#1E73D1] text-[#F3D078] flex items-center justify-center text-xl shadow-md border border-white/20">
+                        <i class="fa-solid fa-cube"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-extrabold text-[#12468A] uppercase tracking-wider bg-[#EDF4FC] px-2.5 py-0.5 rounded border border-[#1962B8]/25">Akses Modul Divisi</span>
+                        <h3 id="modal-division-title" class="text-lg font-extrabold text-[#092347] mt-0.5">Nama Divisi</h3>
+                    </div>
+                </div>
+                
+                <p class="text-xs text-slate-600 mb-4 font-medium">Silakan pilih aplikasi atau modul operasional yang tersedia untuk divisi ini:</p>
+
+                <!-- Daftar Tombol Aplikasi Di Dalam Modal -->
+                <div id="modal-apps-list" class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1">
+                    <!-- Diisi via JavaScript -->
+                </div>
             </div>
         </div>
     </div>
@@ -767,10 +861,10 @@
                 if (!dot || !badge) return;
 
                 if (status.slow) {
-                    dot.className = "w-2 h-2 rounded-full bg-amber-500";
-                    badge.innerHTML = 'Pusat Pengelolaan & Operasional Dapur Sehat • <span class="text-amber-700 font-extrabold">Jaringan Lelet</span>';
+                    dot.className = "w-2 h-2 rounded-full bg-amber-400 shadow";
+                    badge.innerHTML = 'Pusat Pengelolaan & Operasional Dapur Sehat • <span class="text-amber-300 font-extrabold">Jaringan Lelet</span>';
                 } else {
-                    dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+                    dot.className = "w-2 h-2 rounded-full bg-emerald-400 shadow";
                     badge.innerHTML = 'Pusat Pengelolaan & Operasional Dapur Sehat';
                 }
             } catch (e) {}
@@ -805,12 +899,12 @@
             }
 
             if (pendingTargetUrl && targetBox && targetLabelEl && forceBtn) {
-                targetBox.className = "bg-sky-50 border border-sky-200 rounded-xl p-3 mb-5 text-left text-xs text-slate-700";
+                targetBox.className = "bg-[#EDF4FC] border border-[#1962B8]/25 rounded-xl p-3 mb-5 text-left text-xs text-slate-700";
                 targetLabelEl.innerText = (pendingTargetLabel ? pendingTargetLabel + " (" : "") + pendingTargetUrl + (pendingTargetLabel ? ")" : "");
-                forceBtn.className = "w-full py-2.5 px-4 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl";
+                forceBtn.className = "w-full py-2.5 px-4 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl transition-all";
             } else if (targetBox && forceBtn) {
-                targetBox.className = "hidden bg-sky-50 border border-sky-200 rounded-xl p-3 mb-5 text-left text-xs text-slate-700";
-                forceBtn.className = "hidden w-full py-2.5 px-4 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl";
+                targetBox.className = "hidden bg-[#EDF4FC] border border-[#1962B8]/25 rounded-xl p-3 mb-5 text-left text-xs text-slate-700";
+                forceBtn.className = "hidden w-full py-2.5 px-4 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl transition-all";
             }
 
             page.className = "active";
@@ -942,10 +1036,10 @@
             var mainContent = document.getElementById('main-content');
 
             if (isAuth === "true") {
-                if (loginModal) loginModal.className = "fixed inset-0 bg-slate-900/80 backdrop-blur-md hidden items-center justify-center z-[100] p-4";
+                if (loginModal) loginModal.className = "fixed inset-0 bg-[#071933]/75 backdrop-blur-md hidden items-center justify-center z-[100] p-4";
                 if (mainContent) mainContent.className = "flex flex-col min-h-screen justify-between";
             } else {
-                if (loginModal) loginModal.className = "fixed inset-0 bg-slate-900/80 backdrop-blur-md flex items-center justify-center z-[100] p-4";
+                if (loginModal) loginModal.className = "fixed inset-0 bg-[#071933]/75 backdrop-blur-md flex items-center justify-center z-[100] p-4";
                 if (mainContent) mainContent.className = "hidden flex-col min-h-screen justify-between";
             }
         }
@@ -1092,32 +1186,32 @@
                     };
                 })(app.url, app.name);
 
-                item.className = "flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 hover:bg-sky-50 border border-sky-100 hover:border-[#0288D1] transition-all group shadow-sm";
+                item.className = "flex items-center justify-between p-3.5 rounded-xl bg-[#F4F8FD] hover:bg-[#E6F0FC] border border-[#1962B8]/15 hover:border-[#1962B8] transition-all group shadow-sm";
                 item.innerHTML =
                     '<div class="flex items-center gap-3.5">' +
-                        '<div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#0288D1] to-[#03A9F4] text-white group-hover:scale-105 flex items-center justify-center text-base transition-transform shadow">' +
+                        '<div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#092347] via-[#12468A] to-[#1E73D1] text-[#F3D078] group-hover:scale-105 flex items-center justify-center text-base transition-transform shadow">' +
                             '<i class="fa-solid ' + app.icon + '"></i>' +
                         '</div>' +
                         '<div>' +
-                            '<h4 class="font-extrabold text-xs sm:text-sm text-slate-800 group-hover:text-[#0288D1]">' + app.name + '</h4>' +
+                            '<h4 class="font-extrabold text-xs sm:text-sm text-[#092347] group-hover:text-[#12468A]">' + app.name + '</h4>' +
                             '<span class="text-[10px] text-slate-500 font-medium">' + (app.desc || '') + '</span>' +
                         '</div>' +
                     '</div>' +
-                    '<div class="w-7 h-7 rounded-full bg-white flex items-center justify-center text-[#0288D1] shadow-sm group-hover:translate-x-1 transition-transform border border-sky-200">' +
+                    '<div class="w-7 h-7 rounded-full bg-white flex items-center justify-center text-[#12468A] shadow-sm group-hover:translate-x-1 transition-transform border border-[#1962B8]/25">' +
                         '<i class="fa-solid fa-chevron-right text-xs"></i>' +
                     '</div>';
                 listContainer.appendChild(item);
             }
 
             if (modal) {
-                modal.className = "fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4";
+                modal.className = "fixed inset-0 bg-[#071933]/65 backdrop-blur-sm flex items-center justify-center z-50 p-4";
             }
         }
 
         function closeDivisionModal() {
             var modal = document.getElementById('division-modal');
             if (modal) {
-                modal.className = "fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4";
+                modal.className = "fixed inset-0 bg-[#071933]/65 backdrop-blur-sm hidden items-center justify-center z-50 p-4";
             }
         }
 
