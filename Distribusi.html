@@ -4,21 +4,39 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sistem Distribusi Makanan Bergizi Gratis - SPPG KOTA SERANG 2</title>
+    <!-- Google Fonts: Plus Jakarta Sans untuk kesan mewah & modern -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
                     colors: {
-                        tealAccent: '#008080',
-                        duckEgg: '#A2E8DD',
-                        darkTeal: '#004d4d'
+                        bgnNavy: '#0B1F3A',      // Biru Gelap Utama BGN
+                        bgnRoyal: '#154384',     // Biru Royal BGN
+                        bgnBlue: '#1E5BB2',      // Biru Aksen Terang
+                        bgnGold: '#D4AF37',      // Aksen Emas Mewah
+                        bgnGoldLight: '#F3E5AB', // Emas Lembut
                     }
                 }
             }
         }
     </script>
+    <style>
+        /* Custom Scrollbar Mewah */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 8px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+        ::-webkit-scrollbar-thumb:hover { background: #154384; }
+    </style>
+
     <!-- Firebase SDK (Modular v10) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -46,79 +64,95 @@
         window.dbUpdate = update;
     </script>
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
+<body class="bg-slate-100/90 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-bgnRoyal selection:text-white">
 
     <!-- Toast Notification Container -->
     <div id="toastContainer" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-3 w-11/12 max-w-lg pointer-events-none"></div>
 
     <!-- Modal Konfirmasi Profesional -->
-    <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border-t-4 border-red-500 text-center animate-fade-in">
-            <div class="w-14 h-14 bg-red-100 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold shadow-inner">
+    <div id="confirmModal" class="fixed inset-0 bg-bgnNavy/75 z-50 hidden flex items-center justify-center p-4 backdrop-blur-md">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-7 shadow-2xl border-t-4 border-bgnGold text-center transform transition-all">
+            <div class="w-16 h-16 bg-red-50 text-red-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl shadow-inner border border-red-100">
                 ⚠️
             </div>
-            <h3 id="confirmTitle" class="text-lg font-bold text-slate-800 mb-2">Konfirmasi Tindakan</h3>
+            <h3 id="confirmTitle" class="text-lg font-extrabold text-bgnNavy mb-2">Konfirmasi Penghapusan</h3>
             <p id="confirmMessage" class="text-xs text-slate-600 mb-6 leading-relaxed">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
             <div class="flex gap-3">
-                <button id="confirmCancelBtn" class="w-1/2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-2.5 rounded-xl text-xs transition">Batal</button>
-                <button id="confirmOkBtn" class="w-1/2 bg-red-500 hover:bg-red-600 text-white font-semibold py-2.5 rounded-xl text-xs shadow-md transition">Ya, Lanjutkan</button>
+                <button id="confirmCancelBtn" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-xl text-xs transition">Batal</button>
+                <button id="confirmOkBtn" class="w-1/2 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold py-3 rounded-xl text-xs shadow-lg shadow-red-600/30 transition">Ya, Hapus</button>
             </div>
         </div>
     </div>
 
-    <!-- LOGIN SECTION -->
-    <div id="loginSection" class="fixed inset-0 bg-teal-900/90 z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 border-t-4 border-tealAccent">
-            <div class="text-center mb-6">
-                <div class="w-20 h-20 bg-teal-50 rounded-full flex items-center justify-center mx-auto mb-3 shadow-inner border border-teal-100 overflow-hidden">
-                    <img src="logo.png" alt="Logo SPPG" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'40\' height=\'40\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23008080\' stroke-width=\'2\'><path d=\'M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5\'/></svg>';">
+    <!-- LOGIN SECTION (TEMA MEWAH BADAN GIZI NASIONAL) -->
+    <div id="loginSection" class="fixed inset-0 bg-gradient-to-br from-bgnNavy via-bgnRoyal to-bgnNavy z-50 flex items-center justify-center p-4">
+        <!-- Dekorasi Latar Belakang Halus -->
+        <div class="absolute inset-0 overflow-hidden pointer-events-none opacity-20">
+            <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-bgnGold blur-3xl"></div>
+            <div class="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-blue-400 blur-3xl"></div>
+        </div>
+
+        <div class="relative bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl max-w-md w-full p-8 border border-white/40 border-t-4 border-t-bgnGold">
+            <div class="text-center mb-7">
+                <div class="w-24 h-24 bg-gradient-to-b from-blue-50 to-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg border-2 border-bgnGold/60 p-1 overflow-hidden">
+                    <img src="logo.png" alt="Logo SPPG" class="w-full h-full object-cover rounded-full" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'44\' height=\'44\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23154384\' stroke-width=\'2\'><path d=\'M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5\'/></svg>';">
                 </div>
-                <h2 class="text-xl font-bold text-slate-950">SPPG KOTA SERANG 2</h2>
-                <p class="text-xs text-slate-500 mt-1">Sistem Laporan Distribusi Makanan Bergizi Gratis</p>
+                <span class="inline-block px-3 py-1 rounded-full bg-blue-50 text-bgnRoyal text-[10px] font-extrabold tracking-widest uppercase border border-blue-200 mb-2">
+                    Badan Gizi Nasional
+                </span>
+                <h2 class="text-2xl font-extrabold text-bgnNavy tracking-tight">SPPG KOTA SERANG SERANG SERANG 2</h2>
+                <p class="text-xs text-slate-500 mt-1 font-medium">Sistem Pelaporan & Distribusi Makan Bergizi Gratis</p>
             </div>
             <form id="loginForm" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Username</label>
-                    <input type="text" id="loginUser" required class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-tealAccent focus:outline-none" placeholder="Masukkan username...">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-bgnNavy mb-1.5">Username Petugas</label>
+                    <input type="text" id="loginUser" required class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/70 text-sm focus:bg-white focus:ring-2 focus:ring-bgnRoyal focus:border-bgnRoyal focus:outline-none transition" placeholder="Masukkan username...">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Password</label>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-bgnNavy mb-1.5">Kata Sandi</label>
                     <div class="relative">
-                        <input type="password" id="loginPass" required class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-tealAccent focus:outline-none pr-10" placeholder="Masukkan password...">
-                        <button type="button" onclick="togglePassword()" class="absolute right-3 top-3 text-slate-400 hover:text-slate-600 text-sm focus:outline-none">
+                        <input type="password" id="loginPass" required class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/70 text-sm focus:bg-white focus:ring-2 focus:ring-bgnRoyal focus:border-bgnRoyal focus:outline-none pr-11 transition" placeholder="Masukkan password...">
+                        <button type="button" onclick="togglePassword()" class="absolute right-3.5 top-3.5 text-slate-400 hover:text-bgnRoyal text-sm focus:outline-none">
                             👁️
                         </button>
                     </div>
                 </div>
-                <button type="submit" class="w-full bg-tealAccent text-white font-semibold py-2.5 rounded-lg shadow hover:bg-teal-700 transition">Masuk Sistem</button>
+                <button type="submit" class="w-full bg-gradient-to-r from-bgnNavy via-bgnRoyal to-bgnBlue hover:from-bgnRoyal hover:to-bgnNavy text-white font-bold py-3.5 rounded-xl shadow-lg shadow-bgnRoyal/30 transition transform active:scale-[0.99] mt-2 tracking-wide">
+                    Masuk
+                </button>
             </form>
-            <div class="mt-6 text-center text-[11px] text-slate-400 border-t pt-4">
-                SISTEM RESMI SPPG KOTA SERANG 2 — <span id="currentYearText"></span>
+            <div class="mt-7 text-center text-[11px] text-slate-400 border-t border-slate-200/80 pt-4 font-medium">
+                SISTEM TERPADU SPPG KOTA SERANG SERANG SERANG 2 — <span id="currentYearText" class="text-bgnRoyal font-bold"></span>
             </div>
         </div>
     </div>
 
     <!-- MAIN APP CONTAINER -->
     <div id="appContainer" class="hidden flex flex-col min-h-screen">
-        <!-- Header -->
-        <header class="bg-tealAccent text-white shadow-md py-3 px-6 flex flex-col sm:flex-row justify-between items-center gap-2">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 bg-white/10 rounded-lg flex items-center justify-center overflow-hidden border border-white/20">
-                    <img src="logo.png" alt="Logo" class="w-full h-full object-cover" onerror="this.style.display='none'">
+        <!-- Header Mewah Biru BGN + Aksen Emas -->
+        <header class="bg-gradient-to-r from-bgnNavy via-bgnRoyal to-bgnNavy text-white shadow-xl py-3.5 px-6 flex flex-col sm:flex-row justify-between items-center gap-3 border-b-2 border-bgnGold sticky top-0 z-40">
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 bg-white rounded-xl flex items-center justify-center overflow-hidden border-2 border-bgnGold shadow-md p-0.5 shrink-0">
+                    <img src="logo.png" alt="Logo" class="w-full h-full object-cover rounded-lg" onerror="this.style.display='none'">
                 </div>
                 <div>
-                    <h1 id="welcomeText" class="text-base font-bold">Selamat Datang</h1>
-                    <p class="text-xs text-teal-100">SPPG KOTA SERANG 2 — Logistik & Distribusi</p>
+                    <div class="flex items-center gap-2">
+                        <h1 id="welcomeText" class="text-base sm:text-lg font-extrabold tracking-tight text-white">Selamat Datang</h1>
+                        <span class="hidden md:inline-block text-[10px] font-bold uppercase tracking-wider bg-bgnGold/20 text-bgnGoldLight border border-bgnGold/40 px-2 py-0.5 rounded-full">BGN RI</span>
+                    </div>
+                    <p class="text-xs text-blue-200 font-medium">SPPG KOTA SERANG SERANG SERANG 2 — Satuan Pelayanan Pemenuhan Gizi</p>
                 </div>
             </div>
-            <div class="flex items-center gap-4">
+            <div class="flex items-center gap-3 flex-wrap justify-center">
                 <!-- Indikator Kecepatan Jaringan -->
-                <div id="netStatus" class="text-xs bg-teal-800/60 px-3 py-1.5 rounded-full border border-teal-600 flex items-center gap-1.5">
+                <div id="netStatus" class="text-xs bg-bgnNavy/80 px-3.5 py-1.5 rounded-full border border-blue-400/30 flex items-center gap-2 shadow-inner">
                     <span id="netDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span id="netText">Memeriksa Jaringan...</span>
+                    <span id="netText" class="font-medium text-blue-100">Memeriksa Jaringan...</span>
                 </div>
-                <div id="liveClock" class="text-xs font-medium bg-teal-800/40 px-3 py-1.5 rounded-full hidden sm:block"></div>
-                <button onclick="logout()" class="bg-red-500 hover:bg-red-600 text-white text-xs px-3 py-1.5 rounded-lg font-medium transition shadow">Keluar</button>
+                <div id="liveClock" class="text-xs font-semibold bg-white/10 text-blue-50 px-3.5 py-1.5 rounded-full border border-white/15 hidden sm:block"></div>
+                <button onclick="logout()" class="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white text-xs px-4 py-1.5 rounded-full font-bold transition shadow-md border border-red-400/30">
+                    Keluar
+                </button>
             </div>
         </header>
 
@@ -126,15 +160,19 @@
         <main class="flex-grow container mx-auto p-4 md:p-6 max-w-7xl grid grid-cols-1 lg:grid-cols-3 gap-6">
             
             <!-- KOLOM 1: FORMULIR INPUT -->
-            <section id="formSection" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 lg:col-span-1 h-fit">
-                <h2 class="text-base font-bold text-teal-800 mb-4 border-b pb-2 flex items-center gap-2">
-                    <span>📝</span> Form Input Laporan & Foto
-                </h2>
+            <section id="formSection" class="bg-white p-6 rounded-3xl shadow-lg shadow-slate-200/70 border border-slate-200/80 border-t-4 border-t-bgnRoyal lg:col-span-1 h-fit">
+                <div class="flex items-center justify-between mb-5 border-b border-slate-100 pb-3">
+                    <h2 class="text-base font-extrabold text-bgnNavy flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-blue-50 text-bgnRoyal flex items-center justify-center text-base border border-blue-100">📝</span>
+                        Input Laporan Distribusi
+                    </h2>
+                </div>
+
                 <form id="distributionForm" class="space-y-4 text-sm">
                     <div>
-                        <label class="block font-medium text-slate-700 mb-1">Nama Sekolah / Posyandu</label>
-                        <select id="institution" required class="w-full border-slate-300 rounded-lg p-2 border focus:ring-2 focus:ring-tealAccent focus:outline-none">
-                            <option value="">-- Pilih Tujuan --</option>
+                        <label class="block text-xs font-bold text-bgnNavy uppercase tracking-wide mb-1.5">Nama Sekolah / Posyandu</label>
+                        <select id="institution" required class="w-full border-slate-300 bg-slate-50/60 rounded-xl p-2.5 border text-sm font-medium text-slate-700 focus:bg-white focus:ring-2 focus:ring-bgnRoyal focus:border-bgnRoyal focus:outline-none transition">
+                            <option value="">-- Pilih Tujuan Distribusi --</option>
                             <optgroup label="1. TK">
                                 <option value="TK AL MUSYAWARAH">TK AL MUSYAWARAH</option>
                                 <option value="TK ISLAM MODERN ASAIDA">TK ISLAM MODERN ASAIDA</option>
@@ -170,66 +208,71 @@
 
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block font-medium text-slate-700 mb-1 text-xs">Jumlah Pengiriman</label>
-                            <input type="number" id="qtySent" required min="0" class="w-full border-slate-300 rounded-lg p-2 border focus:ring-2 focus:ring-tealAccent focus:outline-none" placeholder="Porsi">
+                            <label class="block text-xs font-bold text-bgnNavy mb-1.5">Jumlah Pengiriman</label>
+                            <input type="number" id="qtySent" required min="0" class="w-full border-slate-300 bg-slate-50/60 rounded-xl p-2.5 border font-semibold focus:bg-white focus:ring-2 focus:ring-bgnRoyal focus:outline-none transition" placeholder="Porsi">
                         </div>
                         <div>
-                            <label class="block font-medium text-slate-700 mb-1 text-xs">Jumlah Pengembalian</label>
-                            <input type="number" id="qtyReturned" required min="0" class="w-full border-slate-300 rounded-lg p-2 border focus:ring-2 focus:ring-tealAccent focus:outline-none" placeholder="Porsi">
+                            <label class="block text-xs font-bold text-bgnNavy mb-1.5">Jumlah Pengembalian</label>
+                            <input type="number" id="qtyReturned" required min="0" class="w-full border-slate-300 bg-slate-50/60 rounded-xl p-2.5 border font-semibold focus:bg-white focus:ring-2 focus:ring-bgnRoyal focus:outline-none transition" placeholder="Porsi">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block font-medium text-slate-700 mb-1">Tanggal & Waktu Kegiatan (Update Live)</label>
-                        <input type="datetime-local" id="activityDate" required class="w-full border-slate-300 rounded-lg p-2 border focus:ring-2 focus:ring-tealAccent focus:outline-none">
+                        <label class="block text-xs font-bold text-bgnNavy mb-1.5">Tanggal & Waktu Kegiatan (Live)</label>
+                        <input type="datetime-local" id="activityDate" required class="w-full border-slate-300 bg-slate-50/60 rounded-xl p-2.5 border font-medium text-slate-700 focus:bg-white focus:ring-2 focus:ring-bgnRoyal focus:outline-none transition">
                     </div>
 
-                    <!-- Dokumentasi Foto (Bisa pilih dari Galeri atau Kamera di semua perangkat) -->
-                    <div class="space-y-3 pt-2 border-t">
-                        <p class="text-[11px] text-teal-700 font-medium">📁 Pilih foto dari galeri atau ambil baru (Kompresi otomatis aman untuk semua HP)</p>
-                        <div>
-                            <label class="block font-medium text-slate-700 text-xs mb-1">1. Pengiriman</label>
-                            <input type="file" id="photoSent" accept="image/*" multiple class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer">
+                    <!-- Dokumentasi Foto -->
+                    <div class="space-y-3 pt-3 border-t border-slate-100">
+                        <div class="bg-blue-50/80 border border-blue-100 rounded-xl p-2.5">
+                            <p class="text-[11px] text-bgnRoyal font-semibold leading-snug"></p>
                         </div>
                         <div>
-                            <label class="block font-medium text-slate-700 text-xs mb-1">2. Penerimaan</label>
-                            <input type="file" id="photoReceived" accept="image/*" multiple class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer">
+                            <label class="block font-bold text-slate-700 text-xs mb-1">1. Foto Pengiriman</label>
+                            <input type="file" id="photoSent" accept="image/*" multiple class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-bgnRoyal/10 file:text-bgnRoyal hover:file:bg-bgnRoyal/20 cursor-pointer transition">
                         </div>
                         <div>
-                            <label class="block font-medium text-slate-700 text-xs mb-1">3. Pengambilan</label>
-                            <input type="file" id="photoTaken" accept="image/*" multiple class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer">
+                            <label class="block font-bold text-slate-700 text-xs mb-1">2. Foto Penerimaan</label>
+                            <input type="file" id="photoReceived" accept="image/*" multiple class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-bgnRoyal/10 file:text-bgnRoyal hover:file:bg-bgnRoyal/20 cursor-pointer transition">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 text-xs mb-1">3. Foto Pengambilan</label>
+                            <input type="file" id="photoTaken" accept="image/*" multiple class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-bgnRoyal/10 file:text-bgnRoyal hover:file:bg-bgnRoyal/20 cursor-pointer transition">
                         </div>
                     </div>
 
-                    <button type="submit" id="submitBtn" class="w-full bg-tealAccent text-white font-semibold py-2.5 rounded-lg shadow hover:bg-teal-700 transition flex items-center justify-center gap-2 mt-2">
+                    <button type="submit" id="submitBtn" class="w-full bg-gradient-to-r from-bgnNavy via-bgnRoyal to-bgnBlue hover:from-bgnRoyal hover:to-bgnNavy text-white font-bold py-3.5 rounded-xl shadow-lg shadow-bgnRoyal/25 transition flex items-center justify-center gap-2 mt-3 tracking-wide">
                         <span>🚀</span> Kirim Laporan
                     </button>
                 </form>
             </section>
 
             <!-- KOLOM 2 & 3: RIWAYAT & ARSIP LAPORAN -->
-            <section id="gallerySection" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 lg:col-span-2 flex flex-col">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 border-b pb-3 gap-2">
+            <section id="gallerySection" class="bg-white p-6 rounded-3xl shadow-lg shadow-slate-200/70 border border-slate-200/80 border-t-4 border-t-bgnNavy lg:col-span-2 flex flex-col">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 border-b border-slate-100 pb-3.5 gap-2">
                     <div>
-                        <h2 id="sectionTitle" class="text-base font-bold text-teal-800 flex items-center gap-2">
-                            <span>📂</span> Arsip Laporan & Foto Dokumentasi
+                        <h2 id="sectionTitle" class="text-base font-extrabold text-bgnNavy flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-lg bg-blue-50 text-bgnRoyal flex items-center justify-center text-base border border-blue-100">📂</span>
+                            Arsip Laporan & Foto Dokumentasi
                         </h2>
-                        <p class="text-xs text-slate-500" id="roleSubtitle">Menampilkan seluruh data pengiriman makanan bergizi.</p>
+                        <p class="text-xs text-slate-500 mt-0.5 font-medium" id="roleSubtitle">Menampilkan seluruh data pengiriman makanan bergizi.</p>
                     </div>
                     <div class="flex flex-wrap gap-2 w-full sm:w-auto">
-                        <button onclick="loadHistory()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium text-slate-700 transition">🔄 Refresh</button>
+                        <button onclick="loadHistory()" class="text-xs bg-blue-50 hover:bg-blue-100 text-bgnRoyal border border-blue-200 px-3.5 py-2 rounded-xl font-bold transition flex items-center gap-1.5 shadow-sm">
+                            <span>🔄</span> Perbarui Data
+                        </button>
                     </div>
                 </div>
 
-                <!-- Filter Panel -->
-                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 mb-4 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <!-- Filter Panel Mewah -->
+                <div class="bg-gradient-to-r from-slate-50 to-blue-50/40 p-3.5 rounded-2xl border border-slate-200/90 mb-5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     <div>
-                        <label class="block font-semibold text-slate-600 mb-1">Pilih Tanggal Arsip</label>
-                        <input type="date" id="filterSingleDate" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white focus:ring-1 focus:ring-tealAccent focus:outline-none">
+                        <label class="block font-bold text-bgnNavy mb-1">Filter Tanggal Arsip</label>
+                        <input type="date" id="filterSingleDate" class="w-full border border-slate-300 rounded-xl p-2 bg-white font-medium text-slate-700 focus:ring-2 focus:ring-bgnRoyal focus:outline-none">
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-600 mb-1">Pilih Instansi</label>
-                        <select id="filterInstitution" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white focus:ring-1 focus:ring-tealAccent focus:outline-none">
+                        <label class="block font-bold text-bgnNavy mb-1">Filter Sekolah / Posyandu</label>
+                        <select id="filterInstitution" class="w-full border border-slate-300 rounded-xl p-2 bg-white font-medium text-slate-700 focus:ring-2 focus:ring-bgnRoyal focus:outline-none">
                             <option value="">-- Semua Sekolah & Posyandu --</option>
                             <optgroup label="1. TK">
                                 <option value="TK AL MUSYAWARAH">TK AL MUSYAWARAH</option>
@@ -266,34 +309,36 @@
                 </div>
 
                 <!-- Loader -->
-                <div id="loadingIndicator" class="flex flex-col items-center justify-center py-12 hidden">
-                    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-tealAccent mb-2"></div>
-                    <p class="text-xs text-slate-500">Memuat data arsip...</p>
+                <div id="loadingIndicator" class="flex flex-col items-center justify-center py-14 hidden">
+                    <div class="animate-spin rounded-full h-9 w-9 border-b-2 border-bgnRoyal mb-3"></div>
+                    <p class="text-xs font-semibold text-bgnNavy">Memuat data arsip distribusi...</p>
                 </div>
 
                 <!-- Grid Data -->
                 <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 overflow-y-auto max-h-[650px] p-1">
                     <!-- Dinamis dari Firebase & Drive -->
                 </div>
-                <div id="emptyState" class="text-center py-16 text-slate-400 text-sm hidden">Belum ada laporan atau arsip tersimpan.</div>
+                <div id="emptyState" class="text-center py-16 text-slate-400 text-sm font-medium hidden">
+                    Belum ada laporan tersimpan pada tanggal ini.
+                </div>
             </section>
 
         </main>
     </div>
 
     <!-- Modal Detail Foto -->
-    <div id="imageModal" class="fixed inset-0 bg-black/85 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
-        <div class="relative bg-white rounded-2xl max-w-2xl w-full p-5 flex flex-col items-center shadow-2xl">
-            <button onclick="closeModal()" class="absolute top-3 right-3 bg-slate-100 hover:bg-slate-200 text-slate-700 w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition">✕</button>
-            <div class="w-full flex justify-center bg-slate-900 rounded-xl overflow-hidden mb-3 p-1">
-                <img id="modalImg" src="" class="max-h-[65vh] w-auto object-contain rounded-lg shadow">
+    <div id="imageModal" class="fixed inset-0 bg-bgnNavy/90 z-50 hidden flex items-center justify-center p-4 backdrop-blur-md">
+        <div class="relative bg-white rounded-3xl max-w-2xl w-full p-6 flex flex-col items-center shadow-2xl border-t-4 border-bgnGold">
+            <button onclick="closeModal()" class="absolute top-4 right-4 bg-slate-100 hover:bg-red-100 hover:text-red-600 text-slate-700 w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm transition">✕</button>
+            <div class="w-full flex justify-center bg-slate-950 rounded-2xl overflow-hidden mb-4 p-1.5 border border-slate-800">
+                <img id="modalImg" src="" class="max-h-[65vh] w-auto object-contain rounded-xl shadow">
             </div>
-            <p id="modalCaption" class="text-xs font-semibold text-slate-700 text-center mb-4 px-2"></p>
+            <p id="modalCaption" class="text-xs font-bold text-bgnNavy text-center mb-4 px-3"></p>
             <div class="flex gap-3">
-                <a id="modalDownloadBtn" href="" download="" target="_blank" class="bg-tealAccent text-white text-xs px-4 py-2 rounded-lg hover:bg-teal-700 transition font-medium flex items-center gap-1">
+                <a id="modalDownloadBtn" href="" download="" target="_blank" class="bg-gradient-to-r from-bgnNavy to-bgnRoyal text-white text-xs px-5 py-2.5 rounded-xl hover:opacity-95 transition font-bold flex items-center gap-1.5 shadow-md">
                     <span>⬇️</span> Unduh Foto
                 </a>
-                <button onclick="closeModal()" class="bg-slate-200 text-slate-700 text-xs px-4 py-2 rounded-lg hover:bg-slate-300 transition font-medium">Tutup</button>
+                <button onclick="closeModal()" class="bg-slate-200 text-slate-700 text-xs px-5 py-2.5 rounded-xl hover:bg-slate-300 transition font-bold">Tutup</button>
             </div>
         </div>
     </div>
@@ -303,6 +348,7 @@
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxwTgSlvDRzNtcv-UBp7ls1LN5EoutQrsKIDzPz1rI9T9k9ZOoitGMaGAEgYWbmc-RO/exec";
         const TELEGRAM_BOT_TOKEN = "9133882020:AAHd6BICRHUlbFhUBGUFnqzr3ampvSW-dak";
         const TELEGRAM_CHAT_ID = "9212263609";
+        const DELETE_LIMIT_MS = 5 * 60 * 1000; // Batas waktu 5 menit (300.000 ms)
 
         let currentUser = null;
         let isSyncing = false; 
@@ -415,11 +461,11 @@
             document.getElementById('welcomeText').innerText = currentUser.title;
 
             if (currentUser.name === 'Admin') {
-                document.getElementById('sectionTitle').innerHTML = '<span>📂</span> Arsip Laporan & Foto Dokumentasi';
-                document.getElementById('roleSubtitle').innerText = "Menampilkan seluruh arsip laporan & identitas pengunggah dari tim dengan fitur pencarian foto.";
+                document.getElementById('sectionTitle').innerHTML = '<span class="w-8 h-8 rounded-lg bg-blue-50 text-bgnRoyal flex items-center justify-center text-base border border-blue-100">📂</span> Arsip Laporan & Foto Dokumentasi';
+                document.getElementById('roleSubtitle').innerText = "Mode Administrator : Akses penuh.";
             } else {
-                document.getElementById('sectionTitle').innerHTML = '<span>📋</span> Riwayat Laporan Dokumentasi PM';
-                document.getElementById('roleSubtitle').innerText = `Menampilkan daftar riwayat seluruh laporan kegiatan PM.`;
+                document.getElementById('sectionTitle').innerHTML = '<span class="w-8 h-8 rounded-lg bg-blue-50 text-bgnRoyal flex items-center justify-center text-base border border-blue-100">📋</span> Riwayat Laporan Dokumentasi PM';
+                document.getElementById('roleSubtitle').innerText = "Laporan Anda dapat dihapus maksimal 5 menit setelah dikirim.";
             }
 
             loadHistory();
@@ -459,6 +505,7 @@
             });
         }
 
+        // Update Jam Live & Hitung Mundur Tombol Hapus User (Setiap 1 Detik)
         setInterval(() => {
             const now = new Date();
             const clockEl = document.getElementById('liveClock');
@@ -466,7 +513,28 @@
                 clockEl.innerText = now.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + ' ' + now.toLocaleTimeString('id-ID');
             }
             updateLiveInputDate();
+            updateUserDeleteTimers();
         }, 1000);
+
+        // Fungsi memperbarui timer tombol hapus 5 menit secara real-time tanpa reload
+        function updateUserDeleteTimers() {
+            const deleteContainers = document.querySelectorAll('.user-delete-wrapper');
+            const nowMs = Date.now();
+            deleteContainers.forEach(el => {
+                const createdAt = parseInt(el.dataset.timestamp || '0');
+                const remainingMs = DELETE_LIMIT_MS - (nowMs - createdAt);
+                if (remainingMs <= 0) {
+                    el.innerHTML = `<span class="text-[10px] text-slate-400 italic">🔒 Terkunci (&gt;5m)</span>`;
+                } else {
+                    const mins = Math.floor(remainingMs / 60000);
+                    const secs = Math.floor((remainingMs % 60000) / 1000);
+                    const timerSpan = el.querySelector('.countdown-span');
+                    if (timerSpan) {
+                        timerSpan.innerText = `(${mins}:${secs < 10 ? '0' : ''}${secs})`;
+                    }
+                }
+            });
+        }
 
         function showNotification(message, type = 'success') {
             const container = document.getElementById('toastContainer');
@@ -481,18 +549,18 @@
                 icon = '❌';
                 title = 'GAGAL!';
             } else if (type === 'info') {
-                bgClass = 'bg-teal-700 border-teal-500';
+                bgClass = 'bg-bgnRoyal border-blue-400';
                 icon = '🔄';
                 title = 'INFORMASI';
             }
 
             toast.className = `pointer-events-auto flex items-center gap-4 p-4 rounded-2xl text-white shadow-2xl border-2 transition-all duration-500 transform -translate-y-10 opacity-0 scale-95 ${bgClass}`;
             toast.innerHTML = `
-                <div class="text-3xl bg-white/20 p-2.5 rounded-xl flex items-center justify-center shrink-0">
+                <div class="text-2xl bg-white/20 p-2.5 rounded-xl flex items-center justify-center shrink-0">
                     ${icon}
                 </div>
                 <div class="flex-grow">
-                    <h4 class="font-extrabold text-sm tracking-wider uppercase text-white/90 mb-0.5">${title}</h4>
+                    <h4 class="font-extrabold text-xs tracking-wider uppercase text-white/95 mb-0.5">${title}</h4>
                     <p class="text-xs font-medium leading-snug">${message}</p>
                 </div>
             `;
@@ -559,7 +627,6 @@
                 validRole = { name: 'Maulana Insan Kamil', title: 'Selamat Datang Maulana Insan Kamil' };
             }
 
-
             if (validRole) {
                 currentUser = validRole;
                 localStorage.setItem('sppg_session', JSON.stringify(validRole));
@@ -580,16 +647,118 @@
             document.getElementById('loginForm').reset();
         }
 
-        function sendTelegramNotification(message) {
-            fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    chat_id: TELEGRAM_CHAT_ID,
-                    text: message,
-                    parse_mode: 'Markdown'
-                })
-            }).catch(err => console.log('Telegram notification error', err));
+        // Helper konversi Base64 ke Blob untuk dikirim sebagai foto ke Telegram
+        function base64ToBlob(base64Data, mimeType = 'image/jpeg') {
+            const cleanBase64 = base64Data.includes(',') ? base64Data.split(',')[1] : base64Data;
+            const byteCharacters = atob(cleanBase64);
+            const byteNumbers = new Array(byteCharacters.length);
+            for (let i = 0; i < byteCharacters.length; i++) {
+                byteNumbers[i] = byteCharacters.charCodeAt(i);
+            }
+            const byteArray = new Uint8Array(byteNumbers);
+            return new Blob([byteArray], { type: mimeType });
+        }
+
+        // Kirim Laporan + Album Foto ke Telegram & Simpan Message IDs
+        async function sendTelegramReportWithPhotos(captionText, filesList) {
+            let messageIds = [];
+            try {
+                if (!filesList || filesList.length === 0) {
+                    const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            chat_id: TELEGRAM_CHAT_ID,
+                            text: captionText,
+                            parse_mode: 'Markdown'
+                        })
+                    });
+                    const data = await res.json();
+                    if (data.ok && data.result) messageIds.push(data.result.message_id);
+                    return messageIds;
+                }
+
+                // Telegram sendMediaGroup mendukung maksimal 10 foto per album
+                const chunks = [];
+                for (let i = 0; i < filesList.length; i += 10) {
+                    chunks.push(filesList.slice(i, i + 10));
+                }
+
+                for (let cIndex = 0; cIndex < chunks.length; cIndex++) {
+                    const chunk = chunks[cIndex];
+                    const formData = new FormData();
+                    formData.append('chat_id', TELEGRAM_CHAT_ID);
+
+                    if (chunk.length === 1) {
+                        // Jika hanya 1 foto gunakan sendPhoto
+                        const f = chunk[0];
+                        const blob = base64ToBlob(f.url || f.bytes, f.mimeType || 'image/jpeg');
+                        formData.append('photo', blob, f.name || 'foto.jpg');
+                        if (cIndex === 0) {
+                            formData.append('caption', captionText);
+                            formData.append('parse_mode', 'Markdown');
+                        }
+                        const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto`, {
+                            method: 'POST',
+                            body: formData
+                        });
+                        const data = await res.json();
+                        if (data.ok && data.result) {
+                            messageIds.push(data.result.message_id);
+                        }
+                    } else {
+                        // Jika lebih dari 1 foto gunakan sendMediaGroup (Album)
+                        const mediaArray = [];
+                        chunk.forEach((f, idx) => {
+                            const attachName = `photo_${idx}`;
+                            const blob = base64ToBlob(f.url || f.bytes, f.mimeType || 'image/jpeg');
+                            formData.append(attachName, blob, f.name || `foto_${idx}.jpg`);
+
+                            const mediaObj = {
+                                type: 'photo',
+                                media: `attach://${attachName}`
+                            };
+                            if (cIndex === 0 && idx === 0) {
+                                mediaObj.caption = captionText;
+                                mediaObj.parse_mode = 'Markdown';
+                            }
+                            mediaArray.push(mediaObj);
+                        });
+
+                        formData.append('media', JSON.stringify(mediaArray));
+                        const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMediaGroup`, {
+                            method: 'POST',
+                            body: formData
+                        });
+                        const data = await res.json();
+                        if (data.ok && Array.isArray(data.result)) {
+                            data.result.forEach(msg => messageIds.push(msg.message_id));
+                        }
+                    }
+                }
+            } catch (err) {
+                console.error('Telegram send media error:', err);
+            }
+            return messageIds;
+        }
+
+        // Hapus Pesan & Foto di Telegram berdasarkan array message_id
+        async function deleteTelegramMessages(messageIds) {
+            if (!messageIds || !Array.isArray(messageIds) || messageIds.length === 0) return;
+            for (const msgId of messageIds) {
+                try {
+                    await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/deleteMessage`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            chat_id: TELEGRAM_CHAT_ID,
+                            message_id: msgId
+                        })
+                    });
+                } catch (err) {
+                    console.error('Gagal menghapus pesan Telegram ID:', msgId, err);
+                }
+            }
         }
 
         async function fileToBase64Payload(item) {
@@ -611,7 +780,7 @@
             return null;
         }
 
-        // Kompresi Gambar Sangat Aman untuk Perangkat Android 5+ s.d iPhone Sekarang
+        // Kompresi Gambar Aman untuk Semua Perangkat
         function compressImage(file, maxWidth = 1024, maxHeight = 1024, quality = 0.65) {
             return new Promise((resolve) => {
                 if (!file || !file.type.match(/image.*/)) {
@@ -708,7 +877,7 @@
                 clearInterval(countdownInterval);
                 submitBtn.disabled = false;
                 submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
-                submitBtn.innerHTML = `<span>🚀</span> Kirim Laporan`;
+                submitBtn.innerHTML = `<span>🚀</span> Kirim Laporan & Foto`;
 
                 await window.dbUpdate(updatedReportRef, { syncStatus: 'failed' });
                 showNotification('Pengiriman melebihi batas waktu (timeout). Silakan ulangi!', 'error');
@@ -767,7 +936,7 @@
                     clearInterval(countdownInterval);
                     submitBtn.disabled = false;
                     submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
-                    submitBtn.innerHTML = `<span>🚀</span> Kirim Laporan`;
+                    submitBtn.innerHTML = `<span>🚀</span> Kirim Laporan & Foto`;
                     loadHistory();
                 }
             }
@@ -812,7 +981,7 @@
 
             const submitBtn = document.getElementById('submitBtn');
             submitBtn.disabled = true;
-            submitBtn.innerText = "Sedang Di Proses...";
+            submitBtn.innerText = "Memproses Foto...";
             submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
 
             try {
@@ -856,11 +1025,14 @@
 
                 let reportKey = '';
                 let finalFilesList = [];
+                let existingTelegramIds = [];
                 const reportsRef = window.dbRef(window.db, 'reports');
+                const currentTimestamp = Date.now();
 
                 if (existingReport && existingReportKey) {
                     reportKey = existingReportKey;
                     const oldFiles = existingReport.files || [];
+                    existingTelegramIds = existingReport.telegramMessageIds || [];
                     finalFilesList = [...oldFiles, ...tempFiles];
 
                     const updatedReportRef = window.dbRef(window.db, `reports/${reportKey}`);
@@ -868,6 +1040,8 @@
                         qtySent: (parseInt(existingReport.qtySent || 0) + parseInt(qtySent)).toString(),
                         qtyReturned: (parseInt(existingReport.qtyReturned || 0) + parseInt(qtyReturned)).toString(),
                         files: finalFilesList,
+                        timestamp: currentTimestamp,
+                        uploader: currentUser.name,
                         syncStatus: 'offline'
                     });
                 } else {
@@ -882,33 +1056,48 @@
                         date: dateString,
                         rawDate: rawDate,
                         uploader: currentUser.name,
-                        timestamp: Date.now(),
+                        timestamp: currentTimestamp,
                         syncStatus: 'offline',
-                        files: finalFilesList
+                        files: finalFilesList,
+                        telegramMessageIds: []
                     };
 
                     await window.dbSet(newReportRef, reportPayload);
                 }
 
-                showNotification('Laporan & foto berhasil disimpan mengirim ke server...', 'success');
+                showNotification('Laporan disimpan & mengirim foto ke Telegram & Server...', 'success');
                 document.getElementById('distributionForm').reset();
                 isUserEditingDate = false;
                 updateLiveInputDate();
                 loadHistory();
 
-                const telegramMessage = `📢 *LAPORAN DISTRIBUSI MAKAN BERGIZI*\n\n🏫 Instansi: ${institution}\n📅 Tanggal: ${dateString}\n📦 Kirim: ${qtySent} porsi\n↩️ Kembali: ${qtyReturned} porsi\n👤 Pengirim: ${currentUser.name}\n\nStatus: Berhasil Terkirim.`;
-                sendTelegramNotification(telegramMessage);
+                // Kirim Pesan + Foto Dokumentasi ke Telegram & simpan message_id ke Firebase
+                const telegramMessage = `📢 *LAPORAN DISTRIBUSI MAKAN BERGIZI*\n*SPPG KOTA SERANG 2 — BGN*\n\n🏫 Instansi: *${institution}*\n📅 Tanggal: ${dateString}\n📦 Kirim: *${qtySent} porsi*\n↩️ Kembali: *${qtyReturned} porsi*\n👤 Pengirim: ${currentUser.name}\n📸 Jumlah Foto: ${tempFiles.length} lampiran\n\nStatus: Berhasil Terkirim.`;
+                
+                sendTelegramReportWithPhotos(telegramMessage, tempFiles).then(async (newMsgIds) => {
+                    if (newMsgIds && newMsgIds.length > 0) {
+                        const combinedIds = [...existingTelegramIds, ...newMsgIds];
+                        const targetRef = window.dbRef(window.db, `reports/${reportKey}`);
+                        await window.dbUpdate(targetRef, { telegramMessageIds: combinedIds });
+                        // Perbarui cache lokal agar jika langsung dihapus sebelum 5 menit, ID Telegram sudah tersedia
+                        if (window.allReportsCache) {
+                            const cachedItem = window.allReportsCache.find(r => r.firebaseId === reportKey);
+                            if (cachedItem) cachedItem.telegramMessageIds = combinedIds;
+                        }
+                    }
+                });
 
+                // Sinkronisasi ke Google Drive
                 (async () => {
                     isSyncing = true;
                     let timeLeft = 45;
                     submitBtn.disabled = true;
-                    submitBtn.innerText = `Sedang Di Kirim... (${timeLeft}s)`;
+                    submitBtn.innerText = `Mengunggah ke Sistem... (${timeLeft}s)`;
 
                     const countdownInterval = setInterval(() => {
                         timeLeft--;
                         if (timeLeft > 0 && isSyncing) {
-                            submitBtn.innerText = `Sedang Di Kirim... (${timeLeft}s)`;
+                            submitBtn.innerText = `Mengunggah ke Sistem... (${timeLeft}s)`;
                         } else {
                             clearInterval(countdownInterval);
                         }
@@ -924,7 +1113,7 @@
                         clearInterval(countdownInterval);
                         submitBtn.disabled = false;
                         submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
-                        submitBtn.innerHTML = `<span>🚀</span> Kirim Laporan`;
+                        submitBtn.innerHTML = `<span>🚀</span> Kirim Laporan & Foto`;
 
                         await window.dbUpdate(updatedReportRef, { syncStatus: 'failed' });
                         showNotification('Gagal mengunggah (Waktu habis/Timeout). Silakan klik Ulangi di riwayat!', 'error');
@@ -961,7 +1150,7 @@
                                 files: resData.files || [],
                                 syncStatus: 'synced'
                             });
-                            showNotification('Foto & Arsip berhasil tersimpan ke sistem 100%!', 'success');
+                            showNotification('Foto  berhasil tersimpan ke Sistem 100%!', 'success');
                         } else {
                             await window.dbUpdate(updatedReportRef, { syncStatus: 'failed' });
                             showNotification('Gagal menyimpan arsip di Google Drive server.', 'error');
@@ -978,7 +1167,7 @@
                             clearInterval(countdownInterval);
                             submitBtn.disabled = false;
                             submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
-                            submitBtn.innerHTML = `<span>🚀</span> Kirim Laporan`;
+                            submitBtn.innerHTML = `<span>🚀</span> Kirim Laporan & Foto`;
                             loadHistory();
                         }
                     }
@@ -988,7 +1177,7 @@
                 isSyncing = false;
                 submitBtn.disabled = false;
                 submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
-                submitBtn.innerHTML = `<span>🚀</span> Kirim Laporan`;
+                submitBtn.innerHTML = `<span>🚀</span> Kirim Laporan & Foto`;
                 showNotification(err.message || 'Terjadi kesalahan sistem', 'error');
             }
         });
@@ -1038,32 +1227,33 @@
 
             reports.sort((a, b) => b.timestamp - a.timestamp);
             const isAdmin = currentUser && currentUser.name === 'Admin';
+            const nowMs = Date.now();
 
             reports.forEach(report => {
                 const card = document.createElement('div');
-                card.className = "bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col justify-between shadow-sm hover:shadow transition relative";
+                card.className = "bg-gradient-to-b from-white to-slate-50/90 border border-slate-200/90 rounded-2xl p-4 flex flex-col justify-between shadow-sm hover:shadow-md hover:border-bgnRoyal/40 transition relative";
                 
                 let syncBadge = '';
                 if (report.syncStatus === 'synced' || (!report.syncStatus && report.files && report.files.length > 0 && !report.files[0].isTemp)) {
-                    syncBadge = `<span class="inline-flex items-center gap-1 text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold border border-emerald-300">✓ Berhasil Terkirim</span>`;
+                    syncBadge = `<span class="inline-flex items-center gap-1 text-[10px] bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full font-bold border border-emerald-200">✓ Terkirim</span>`;
                 } else if (report.syncStatus === 'offline') {
-                    syncBadge = `<span class="inline-flex items-center gap-1 text-[10px] bg-slate-200 text-slate-800 px-2 py-0.5 rounded-full font-bold border border-slate-300">📱 Tersimpan</span>`;
+                    syncBadge = `<span class="inline-flex items-center gap-1 text-[10px] bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full font-bold border border-slate-300">📱 Tersimpan</span>`;
                 } else if (report.syncStatus === 'syncing' || (report.files && report.files.some(f => f.isTemp) && report.syncStatus !== 'failed')) {
-                    syncBadge = `<span class="inline-flex items-center gap-1 text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold border border-amber-300 animate-pulse">🔄 Sedang Mengirim...</span>`;
+                    syncBadge = `<span class="inline-flex items-center gap-1 text-[10px] bg-amber-50 text-amber-700 px-2.5 py-0.5 rounded-full font-bold border border-amber-200 animate-pulse">🔄 Mengirim...</span>`;
                 } else if (report.syncStatus === 'failed') {
-                    syncBadge = `<button type="button" onclick="resendReport('${report.firebaseId}')" class="inline-flex items-center gap-1 text-[10px] bg-red-100 text-red-800 hover:bg-red-200 px-2.5 py-1 rounded-full font-bold border border-red-300 transition cursor-pointer shadow-sm active:scale-95">❌ Kirim Gagal (Ulangi)</button>`;
+                    syncBadge = `<button type="button" onclick="resendReport('${report.firebaseId}')" class="inline-flex items-center gap-1 text-[10px] bg-red-50 text-red-700 hover:bg-red-100 px-2.5 py-1 rounded-full font-bold border border-red-200 transition cursor-pointer shadow-sm active:scale-95">❌ Gagal (Ulangi)</button>`;
                 } else {
-                    syncBadge = `<span class="inline-flex items-center gap-1 text-[10px] bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full font-bold">✓</span>`;
+                    syncBadge = `<span class="inline-flex items-center gap-1 text-[10px] bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full font-bold">✓</span>`;
                 }
 
-                let filesHtml = '<div class="grid grid-cols-3 gap-2 my-2">';
+                let filesHtml = '<div class="grid grid-cols-3 gap-2 my-2.5">';
                 if (report.files && report.files.length > 0) {
                     report.files.forEach(f => {
                         const thumbUrl = f.isTemp ? f.url : ("https://lh3.googleusercontent.com/d/" + f.id);
                         filesHtml += `
-                            <div class="aspect-square rounded-lg overflow-hidden bg-slate-200 border border-slate-300 cursor-pointer relative group" onclick="openModal('${thumbUrl}', '${f.name}', '${report.institution} (${f.name})')">
-                                <img src="${thumbUrl}" class="w-full h-full object-cover group-hover:scale-105 transition" loading="lazy" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'100\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23888\' stroke-width=\'2\'><rect x=\'3\' y=\'3\' width=\'18\' height=\'18\' rx=\'2\'/><circle cx=\'8.5\' cy=\'8.5\' r=\'1.5\'/><path d=\'M21 15l-5-5-11 11\'/></svg>';">
-                                ${f.isTemp && report.syncStatus !== 'failed' ? '<span class="absolute bottom-1 right-1 text-[8px] bg-amber-500 text-white font-bold px-1 rounded shadow animate-pulse">Offline</span>' : ''}
+                            <div class="aspect-square rounded-xl overflow-hidden bg-slate-200 border border-slate-300/80 cursor-pointer relative group shadow-inner" onclick="openModal('${thumbUrl}', '${f.name}', '${report.institution} (${f.name})')">
+                                <img src="${thumbUrl}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'100\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23888\' stroke-width=\'2\'><rect x=\'3\' y=\'3\' width=\'18\' height=\'18\' rx=\'2\'/><circle cx=\'8.5\' cy=\'8.5\' r=\'1.5\'/><path d=\'M21 15l-5-5-11 11\'/></svg>';">
+                                ${f.isTemp && report.syncStatus !== 'failed' ? '<span class="absolute bottom-1 right-1 text-[8px] bg-amber-500 text-white font-bold px-1.5 py-0.5 rounded-md shadow animate-pulse">Proses</span>' : ''}
                             </div>
                         `;
                     });
@@ -1074,29 +1264,50 @@
 
                 let contentHtml = `
                     <div>
-                        <div class="flex justify-between items-start mb-1 gap-1">
-                            <h3 class="font-bold text-teal-800 text-sm">🏫 ${report.institution}</h3>
-                            <div class="flex flex-col items-end gap-1">
-                                <span class="text-[10px] bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full font-semibold border border-teal-200">${report.date}</span>
+                        <div class="flex justify-between items-start mb-1.5 gap-2">
+                            <h3 class="font-extrabold text-bgnNavy text-sm leading-snug">🏫 ${report.institution}</h3>
+                            <div class="flex flex-col items-end gap-1 shrink-0">
+                                <span class="text-[10px] bg-blue-50 text-bgnRoyal px-2.5 py-0.5 rounded-full font-bold border border-blue-200">${report.date}</span>
                                 ${syncBadge}
                             </div>
                         </div>
-                        <div class="text-xs text-slate-600 grid grid-cols-2 gap-1 my-2 bg-white p-2.5 rounded border border-slate-200">
-                            <p>📦 Kirim: <strong class="text-slate-800">${report.qtySent} porsi</strong></p>
-                            <p>↩️ Kembali: <strong class="text-slate-800">${report.qtyReturned} porsi</strong></p>
+                        <div class="text-xs text-slate-600 grid grid-cols-2 gap-2 my-2.5 bg-white p-2.5 rounded-xl border border-slate-200/80 shadow-sm">
+                            <p class="flex items-center gap-1">📦 Kirim: <strong class="text-bgnNavy">${report.qtySent} porsi</strong></p>
+                            <p class="flex items-center gap-1">↩️ Kembali: <strong class="text-bgnNavy">${report.qtyReturned} porsi</strong></p>
                         </div>
                         ${filesHtml}
                     </div>
                 `;
 
-                let fileIdsArray = report.files ? report.files.map(f => f.id) : [];
-                let fileIdsJson = JSON.stringify(fileIdsArray).replace(/"/g, '&quot;');
+                // Logika Hak Hapus: Admin bisa kapan saja; User pemilik laporan bisa sebelum 5 menit
+                let actionHtml = '';
+                const isOwner = currentUser && report.uploader === currentUser.name;
+                const elapsedMs = nowMs - (report.timestamp || 0);
+                const remainingMs = DELETE_LIMIT_MS - elapsedMs;
+
+                if (isAdmin) {
+                    actionHtml = `<button onclick="deleteReport('${report.firebaseId}')" class="text-red-600 hover:text-red-700 font-bold hover:underline flex items-center gap-1">🗑️ Hapus Laporan</button>`;
+                } else if (isOwner) {
+                    if (remainingMs > 0) {
+                        const mins = Math.floor(remainingMs / 60000);
+                        const secs = Math.floor((remainingMs % 60000) / 1000);
+                        actionHtml = `
+                            <div class="user-delete-wrapper" data-timestamp="${report.timestamp}">
+                                <button onclick="deleteReport('${report.firebaseId}')" class="text-red-600 hover:text-red-700 font-bold hover:underline flex items-center gap-1">
+                                    🗑️ Hapus <span class="countdown-span text-[10px] font-mono bg-red-50 px-1.5 py-0.5 rounded text-red-700 border border-red-200">(${mins}:${secs < 10 ? '0' : ''}${secs})</span>
+                                </button>
+                            </div>
+                        `;
+                    } else {
+                        actionHtml = `<span class="text-[10px] text-slate-400 italic">🔒 Terkunci (&gt;5m)</span>`;
+                    }
+                }
 
                 card.innerHTML = `
                     ${contentHtml}
-                    <div class="flex justify-between items-center text-[11px] text-slate-400 border-t pt-2 mt-1">
-                        <span>👤 Pengirim: <strong class="text-teal-700">${report.uploader}</strong></span>
-                        ${isAdmin ? `<button onclick="deleteReport('${report.firebaseId}',${fileIdsJson})" class="text-red-500 hover:underline">Hapus Laporan</button>` : ''}
+                    <div class="flex justify-between items-center text-[11px] text-slate-500 border-t border-slate-200/80 pt-2.5 mt-1">
+                        <span>👤 Pengirim: <strong class="text-bgnRoyal">${report.uploader}</strong></span>
+                        ${actionHtml}
                     </div>
                 `;
                 grid.appendChild(card);
@@ -1149,17 +1360,48 @@
             document.getElementById('imageModal').classList.add('hidden');
         }
 
-        function deleteReport(firebaseId, fileIds) {
-            showConfirm('Hapus seluruh laporan dan file foto terkait dari Sistem?', () => {
-                fetch(SCRIPT_URL, {
-                    method: 'POST',
-                    body: JSON.stringify({ action: 'deleteReportFiles', fileIds: fileIds })
-                }).catch(err => console.log('Drive delete batch error', err));
+        function deleteReport(firebaseId) {
+            const report = window.allReportsCache ? window.allReportsCache.find(r => r.firebaseId === firebaseId) : null;
+            if (!report) {
+                showNotification('Data laporan tidak ditemukan.', 'error');
+                return;
+            }
 
+            // Validasi keamanan waktu 5 menit untuk user non-Admin sebelum eksekusi
+            const isAdmin = currentUser && currentUser.name === 'Admin';
+            if (!isAdmin) {
+                const elapsedMs = Date.now() - (report.timestamp || 0);
+                if (elapsedMs > DELETE_LIMIT_MS) {
+                    showNotification('Batas waktu hapus 5 menit telah berakhir. Laporan tidak dapat dihapus.', 'error');
+                    loadHistory();
+                    return;
+                }
+            }
+
+            const fileIds = report.files ? report.files.map(f => f.id) : [];
+            const telegramMsgIds = report.telegramMessageIds || [];
+
+            showConfirm('Hapus laporan ini beserta seluruh foto di Sistem?', async () => {
+                // 1. Hapus file foto dari Google Drive
+                if (fileIds.length > 0) {
+                    fetch(SCRIPT_URL, {
+                        method: 'POST',
+                        body: JSON.stringify({ action: 'deleteReportFiles', fileIds: fileIds })
+                    }).catch(err => console.log('Drive delete batch error', err));
+                }
+
+                // 2. Hapus pesan & foto terkait di Telegram
+                if (telegramMsgIds.length > 0) {
+                    await deleteTelegramMessages(telegramMsgIds);
+                }
+
+                // 3. Hapus data dari Firebase Database
                 const reportRef = window.dbRef(window.db, `reports/${firebaseId}`);
                 window.dbRemove(reportRef).then(() => {
-                    showNotification('Laporan dan file foto di Sistem berhasil dihapus.', 'success');
+                    showNotification('Laporan, foto berhasil dihapus.', 'success');
                     loadHistory();
+                }).catch(() => {
+                    showNotification('Gagal menghapus data dari database.', 'error');
                 });
             });
         }
