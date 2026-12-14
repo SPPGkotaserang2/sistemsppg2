@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Pengalihan otomatis cadangan menggunakan meta tag setelah 15 detik -->
+    <meta http-equiv="refresh" content="15;url=index.html">
+    <title>Bismillahirrahmanirrahim - Doa Sebelum Bekerja</title>
+    
+    <!-- Tailwind CSS untuk tata letak responsif dan modern -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Amiri untuk Kaligrafi Arab, Cinzel & Plus Jakarta Sans untuk Teks Modern -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* Pengaturan Font Kustom */
+        .font-arabic {
+            font-family: 'Amiri', serif;
+        }
+        .font-cinzel {
+            font-family: 'Cinzel', serif;
+        }
+        .font-sans-modern {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Latar Belakang Gradien Hijau Zamrud & Gelap Elegan */
+        body {
+            background: radial-gradient(circle at center, #064e3b 0%, #022c22 60%, #011813 100%);
+            overflow: hidden;
+        }
+
+        /* Pola Geometris Islami Halus di Latar Belakang */
+        .islamic-pattern {
+            background-image: radial-gradient(rgba(212, 175, 55, 0.12) 1px, transparent 1px),
+                              radial-gradient(rgba(212, 175, 55, 0.08) 1px, #022c22 1px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            animation: patternMove 60s linear infinite;
+        }
+
+        @keyframes patternMove {
+            0% { background-position: 0 0, 20px 20px; }
+            100% { background-position: 400px 400px, 420px 420px; }
+        }
+
+        /* Efek Kilau Emas pada Teks Utama */
+        .gold-shimmer {
+            background: linear-gradient(
+                to right, 
+                #bf953f 20%, 
+                #fcf6ba 40%, 
+                #b38728 60%, 
+                #fbf5b7 80%, 
+                #bf953f 100%
+            );
+            background-size: 200% auto;
+            color: transparent;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: shimmer 4s linear infinite;
+        }
+
+        @keyframes shimmer {
+            to {
+                background-position: 200% center;
+            }
+        }
+
+        /* Animasi Kemunculan Berurutan (Sequential Fade & Rise) */
+        .reveal-1 {
+            opacity: 0;
+            transform: translateY(20px) scale(0.95);
+            animation: fadeUpScale 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+        }
+
+        .reveal-2 {
+            opacity: 0;
+            transform: translateY(15px);
+            animation: fadeUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) 1.2s forwards;
+        }
+
+        .reveal-3 {
+            opacity: 0;
+            transform: translateY(15px);
+            animation: fadeUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) 2.2s forwards;
+        }
+
+        .reveal-4 {
+            opacity: 0;
+            transform: translateY(15px);
+            animation: fadeUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) 3.2s forwards;
+        }
+
+        .reveal-5 {
+            opacity: 0;
+            animation: fadeIn 1.5s ease 4.2s forwards;
+        }
+
+        @keyframes fadeUpScale {
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Animasi Garis Pembatas Melebar */
+        .divider-grow {
+            width: 0;
+            animation: growLine 1.5s cubic-bezier(0.16, 1, 0.3, 1) 1.8s forwards;
+        }
+
+        @keyframes growLine {
+            to {
+                width: 100%;
+            }
+        }
+
+        /* Animasi Partikel Cahaya Melayang */
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(252, 246, 186, 0.8) 0%, rgba(212, 175, 55, 0) 70%);
+            pointer-events: none;
+            animation: floatParticle linear infinite;
+        }
+
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(100vh) scale(0);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.7;
+            }
+            80% {
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(-10vh) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* Efek Transisi Keluar Halaman (Fade Out sebelum pindah) */
+        .page-exit {
+            opacity: 0 !important;
+            transform: scale(1.03);
+            transition: opacity 0.8s ease-in-out, transform 0.8s ease-in-out;
+        }
+    </style>
+</head>
+<body class="font-sans-modern text-amber-50 min-h-screen flex flex-col justify-between relative select-none">
+
+    <!-- Latar Belakang Pola & Cahaya -->
+    <div class="islamic-pattern fixed inset-0 z-0 opacity-60"></div>
+    <div class="fixed inset-0 z-0 bg-gradient-to-t from-black/60 via-transparent to-black/40 pointer-events-none"></div>
+    
+    <!-- Wadah Partikel Cahaya (Diisi otomatis via JS) -->
+    <div id="particles-container" class="fixed inset-0 z-0 overflow-hidden pointer-events-none"></div>
+
+    <!-- Ornamen Bingkai Sudut Elegan -->
+    <div class="fixed top-4 left-4 w-12 h-12 sm:w-16 sm:h-16 border-t-2 border-l-2 border-amber-400/30 rounded-tl-xl pointer-events-none z-10"></div>
+    <div class="fixed top-4 right-4 w-12 h-12 sm:w-16 sm:h-16 border-t-2 border-r-2 border-amber-400/30 rounded-tr-xl pointer-events-none z-10"></div>
+    <div class="fixed bottom-4 left-4 w-12 h-12 sm:w-16 sm:h-16 border-b-2 border-l-2 border-amber-400/30 rounded-bl-xl pointer-events-none z-10"></div>
+    <div class="fixed bottom-4 right-4 w-12 h-12 sm:w-16 sm:h-16 border-b-2 border-r-2 border-amber-400/30 rounded-br-xl pointer-events-none z-10"></div>
+
+    <!-- Konten Utama di Tengah Layar -->
+    <main id="main-content" class="relative z-10 flex-1 flex flex-col items-center justify-center px-6 sm:px-10 text-center max-w-4xl mx-auto w-full my-auto py-8">
+        
+        <!-- 1. Kaligrafi & Teks Utama: BISMILLAHIRRAHMANIRRAHIM -->
+        <div class="reveal-1 mb-4 sm:mb-6">
+            <p class="font-arabic text-3xl sm:text-5xl md:text-6xl text-amber-200/90 mb-3 drop-shadow-[0_2px_12px_rgba(251,191,36,0.35)]" dir="rtl">
+                بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم
+            </p>
+            <h1 class="font-cinzel text-xl sm:text-3xl md:text-4xl font-bold tracking-[0.18em] sm:tracking-[0.25em] gold-shimmer uppercase drop-shadow-sm">
+                BISMILLAHIRRAHMANIRRAHIM
+            </h1>
+        </div>
+
+        <!-- Garis Pemisah Dekoratif -->
+        <div class="w-48 sm:w-72 h-[1px] my-4 sm:my-6 flex items-center justify-center">
+            <div class="divider-grow h-[1px] bg-gradient-to-r from-transparent via-amber-400/70 to-transparent"></div>
+        </div>
+
+        <!-- 2. Subjudul: DOA SEBELUM BEKERJA -->
+        <div class="reveal-2 mb-5 sm:mb-7">
+            <span class="inline-block px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-300 text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase shadow-inner">
+                Doa Sebelum Bekerja
+            </span>
+        </div>
+
+        <!-- 3. Kartu Doa (Arab, Latin, dan Arti) -->
+        <div class="reveal-3 w-full max-w-2xl bg-emerald-950/50 backdrop-blur-md border border-amber-400/20 rounded-2xl p-6 sm:p-8 shadow-[0_10px_40px_rgba(0,0,0,0.4)]">
+            <!-- Teks Arab Doa -->
+            <p class="font-arabic text-2xl sm:text-3xl md:text-4xl leading-relaxed sm:leading-loose text-amber-100 mb-4" dir="rtl">
+                اَللّٰهُمَّ إِنِّيْ أَسْأَلُكَ خَيْرَ هٰذَا الْعَمَلِ وَخَيْرَ مَا فِيْهِ، وَأَعُوْذُ بِكَ مِنْ شَرِّ هٰذَا الْعَمَلِ وَشَرِّ مَا فِيْهِ
+            </p>
+            
+            <!-- Transliterasi Latin -->
+            <p class="reveal-4 text-amber-300/90 italic text-xs sm:text-sm md:text-base font-medium mb-3 leading-relaxed">
+                "Allahumma inni as'aluka khaira hadzal-'amali wa khaira ma fihi, wa a'udzu bika min syarri hadzal-'amali wa syarri ma fihi."
+            </p>
+            
+            <!-- Terjemahan Bahasa Indonesia -->
+            <p class="reveal-4 text-emerald-100/85 text-xs sm:text-sm md:text-base font-light leading-relaxed">
+                "Ya Allah, aku memohon kepada-Mu kebaikan pekerjaan ini dan kebaikan apa yang ada di dalamnya, dan aku berlindung kepada-Mu dari keburukan pekerjaan ini dan keburukan apa yang ada di dalamnya."
+            </p>
+        </div>
+
+    </main>
+
+    <!-- Bagian Bawah: Indikator Hitung Mundur & Tombol Lewati -->
+    <footer class="reveal-5 relative z-10 w-full max-w-xl mx-auto px-6 pb-8 pt-2 flex flex-col items-center">
+        
+        <!-- Teks Status & Tombol Masuk Sekarang -->
+     
+            
+          
+        </div>
+
+     
+    </footer>
+
+    <script>
+        /**
+         * Konfigurasi Durasi Opening (dalam detik) dan Tujuan Halaman
+         */
+        const DURATION_SECONDS = 15;
+        const TARGET_URL = "index.html";
+
+        let startTime = null;
+        let isRedirecting = false;
+
+        const secondsElement = document.getElementById('seconds-left');
+        const progressBar = document.getElementById('progress-bar');
+        const mainContent = document.getElementById('main-content');
+
+        /**
+         * Fungsi untuk mengarahkan halaman ke index.html dengan transisi halus
+         */
+        function redirectNow() {
+            if (isRedirecting) return;
+            isRedirecting = true;
+
+            // Berikan efek fade-out halus sebelum berpindah halaman
+            document.body.classList.add('page-exit');
+            
+            setTimeout(() => {
+                window.location.href = TARGET_URL;
+            }, 600);
+        }
+
+        /**
+         * Animasi Progress Bar dan Hitung Mundur yang Presisi menggunakan requestAnimationFrame
+         */
+        function updateTimer(timestamp) {
+            if (!startTime) startTime = timestamp;
+            const elapsedMilliseconds = timestamp - startTime;
+            const elapsedSeconds = elapsedMilliseconds / 1000;
+
+            // Hitung persentase progres (0% - 100%)
+            const progressPercent = Math.min((elapsedSeconds / DURATION_SECONDS) * 100, 100);
+            progressBar.style.width = `${progressPercent}%`;
+
+            // Hitung sisa detik untuk ditampilkan
+            const remainingSeconds = Math.max(Math.ceil(DURATION_SECONDS - elapsedSeconds), 0);
+            if (secondsElement.textContent !== String(remainingSeconds)) {
+                secondsElement.textContent = remainingSeconds;
+            }
+
+            // Jika waktu sudah mencapai 15 detik, lakukan pengalihan otomatis
+            if (elapsedSeconds >= DURATION_SECONDS) {
+                redirectNow();
+            } else if (!isRedirecting) {
+                requestAnimationFrame(updateTimer);
+            }
+        }
+
+        /**
+         * Membuat Partikel Cahaya Emas Melayang secara Dinamis
+         */
+        function createParticles() {
+            const container = document.getElementById('particles-container');
+            const particleCount = window.innerWidth < 640 ? 15 : 28; // Lebih ringan di perangkat mobile
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+
+                // Ukuran acak antara 3px hingga 8px
+                const size = Math.random() * 5 + 3;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+
+                // Posisi horizontal acak
+                particle.style.left = `${Math.random() * 100}%`;
+
+                // Durasi melayang acak antara 8s hingga 18s
+                const duration = Math.random() * 10 + 8;
+                particle.style.animationDuration = `${duration}s`;
+
+                // Penundaan awal acak agar tersebar merata sejak detik pertama
+                const delay = Math.random() * 10;
+                particle.style.animationDelay = `-${delay}s`;
+
+                container.appendChild(particle);
+            }
+        }
+
+        // Jalankan inisialisasi saat halaman dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            requestAnimationFrame(updateTimer);
+        });
+    </script>
+</body>
+</html>
