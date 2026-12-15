@@ -37,6 +37,28 @@
             backdrop-filter: blur(20px) saturate(160%);
             -webkit-backdrop-filter: blur(20px) saturate(160%);
         }
+        .ios-card {
+            position: relative;
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 255, 0.84) 100%);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            box-shadow:
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+                0 10px 28px -8px rgba(8, 24, 46, 0.12),
+                0 2px 6px -1px rgba(18, 59, 118, 0.06);
+        }
+        .ios-card:hover {
+            transform: translateY(-2px);
+            box-shadow:
+                inset 0 1px 0 0 rgba(255, 255, 255, 1),
+                0 18px 36px -10px rgba(8, 24, 46, 0.18),
+                0 4px 10px -2px rgba(18, 59, 118, 0.08);
+        }
+        .ios-icon-tile {
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.7),
+                0 6px 14px -4px rgba(8, 24, 46, 0.25);
+        }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(18, 59, 118, 0.25); border-radius: 999px; }
@@ -48,7 +70,7 @@
     <!-- Toast Notification -->
     <div id="toastContainer" class="fixed top-5 right-5 z-[70] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
 
-    <!-- LOGIN SECTION (EMAIL SAJA -> LALU KODE OTP SAJA) -->
+    <!-- LOGIN SECTION (EMAIL SAJA -> SISA SESI 24 JAM MASUK LANGSUNG SETELAH SETUJUI DATA, JIKA EXPIRED -> OTP) -->
     <div id="loginSection" class="fixed inset-0 bg-gradient-to-br from-bgnNavy via-bgnRoyal to-[#0B284F] z-50 flex items-center justify-center p-4 overflow-y-auto">
         <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute -top-28 -left-24 w-96 h-96 rounded-full bg-bgnGold/20 blur-3xl"></div>
@@ -58,7 +80,7 @@
 
         <div class="relative ios-glass rounded-[32px] shadow-[0_24px_70px_rgba(2,10,24,0.45)] max-w-md w-full p-7 sm:p-8 border border-white/60 ring-1 ring-bgnGold/30 my-auto">
             <!-- Header Logo Lokal -->
-            <div class="text-center mb-7">
+            <div class="text-center mb-6">
                 <div class="mx-auto mb-3.5 w-20 h-20 rounded-[24px] bg-white/90 p-2.5 shadow-lg shadow-bgnNavy/15 border border-white flex items-center justify-center ring-2 ring-bgnGold/40">
                     <img id="loginLogoImg" src="logo.png" alt="Logo Badan Gizi Nasional"
                         onerror="this.style.display='none'; document.getElementById('loginLogoFallback').classList.remove('hidden');"
@@ -70,7 +92,7 @@
                     Badan Gizi Nasional
                 </span>
                 <h1 class="text-2xl font-extrabold text-bgnNavy tracking-tight">SPPG KOTA SERANG 2</h1>
-                <p class="text-xs text-slate-500 mt-1 font-medium">Portal Menu Manual Terpadu</p>
+                <p class="text-xs text-slate-500 mt-1 font-medium">Portal Menu Manual Terpadu &bull; Sesi 24 Jam</p>
             </div>
 
             <!-- STEP 1: MASUKKAN EMAIL SAJA -->
@@ -80,6 +102,7 @@
                         Email Terdaftar
                     </label>
                     <input type="email" id="otpEmailInput" list="allowedEmailList" required autocomplete="email"
+                        oninput="syncQuickSessionBanner()" onchange="syncQuickSessionBanner()"
                         class="w-full px-4 py-3.5 rounded-2xl border border-slate-200/90 bg-white/90 text-sm font-medium text-bgnNavy shadow-inner focus:bg-white focus:ring-2 focus:ring-bgnRoyal focus:border-bgnRoyal focus:outline-none transition"
                         placeholder="Masukkan alamat email...">
                     <datalist id="allowedEmailList">
@@ -88,6 +111,29 @@
                         <option value="riskyrinantika08@gmail.com"></option>
                         <option value="dianriyana68@gmail.com"></option>
                     </datalist>
+                </div>
+
+                <!-- Banner Masuk Cepat Jika Sesi 24 Jam Masih Berlaku -->
+                <div id="quickSessionBox" class="hidden bg-emerald-50/90 border border-emerald-200/90 rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full">
+                            Sesi 24 Jam Aktif
+                        </span>
+                        <span id="quickSessionRemainingText" class="text-[11px] font-bold text-emerald-700"></span>
+                    </div>
+                    <p id="quickSessionRoleText" class="text-xs font-bold text-bgnNavy"></p>
+
+                    <label class="flex items-start gap-2.5 bg-white/95 p-2.5 rounded-xl border border-emerald-200/70 cursor-pointer select-none">
+                        <input type="checkbox" id="approveDataConsentCb" class="mt-0.5 w-4 h-4 accent-bgnRoyal rounded shrink-0">
+                        <span class="text-[11px] text-slate-600 leading-snug">
+                            Saya menyetujui <strong class="text-bgnNavy">data yang akan dilihat</strong> (menu manual, tautan dokumen, dan informasi akun sesuai peran saya) untuk dibuka langsung pada sesi 24 jam ini.
+                        </span>
+                    </label>
+
+                    <button type="button" id="quickEnterBtn" onclick="enterWithActiveSession()"
+                        class="w-full bg-gradient-to-r from-emerald-700 to-teal-600 hover:brightness-105 text-white font-extrabold py-2.5 rounded-xl shadow-sm transition text-xs tracking-wide">
+                        Setujui &amp; Masuk Langsung →
+                    </button>
                 </div>
 
                 <button type="button" id="sendOtpBtn" onclick="requestOtpCode()"
@@ -598,7 +644,9 @@
     <script>
         const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby_ocOM1qpM8l5OIrYRQFqNa4eHvnYp1GqoVmi0VUMWV4DSNoucioiP-lONQ9R8S3vF/exec';
 
+        const SESSION_DURATION_MS = 24 * 60 * 60 * 1000; // 24 jam
         const STORAGE_KEY_SESSION = 'sppg_otp_portal_session_v2';
+        const STORAGE_KEY_SAVED_SESSIONS = 'sppg_otp_saved_24h_sessions_v1';
         const STORAGE_KEY_MENUS = 'sppg_otp_manual_menus_v2';
         const STORAGE_KEY_DISPLAY = 'sppg_master_display_prefs_v1';
 
@@ -646,6 +694,110 @@
         let otpCooldownTimer = null;
         let pendingOtpEmail = '';
         let unsubscribeMenus = null;
+
+        function loadSaved24hSessions() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_SAVED_SESSIONS);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return parsed && typeof parsed === 'object' ? parsed : {};
+            } catch (_) {
+                return {};
+            }
+        }
+
+        function writeSaved24hSessions(map) {
+            try {
+                localStorage.setItem(STORAGE_KEY_SAVED_SESSIONS, JSON.stringify(map));
+            } catch (_) {}
+        }
+
+        function saveEmail24hRecord(email, sessionObj) {
+            if (!email || !OTP_USERS[email]) return;
+            const now = Date.now();
+            const map = loadSaved24hSessions();
+            map[email] = {
+                email,
+                role: OTP_USERS[email].role,
+                roleLabel: OTP_USERS[email].roleLabel,
+                displayName: OTP_USERS[email].displayName,
+                masterUnlocked: Boolean(sessionObj?.masterUnlocked),
+                expiresAt: sessionObj?.expiresAt || (now + SESSION_DURATION_MS)
+            };
+            writeSaved24hSessions(map);
+        }
+
+        function getValid24hRecord(email) {
+            const clean = (email || '').trim().toLowerCase();
+            if (!clean || !OTP_USERS[clean]) return null;
+            const map = loadSaved24hSessions();
+            const rec = map[clean];
+            if (!rec) return null;
+            if (!rec.expiresAt || Date.now() > Number(rec.expiresAt)) {
+                delete map[clean];
+                writeSaved24hSessions(map);
+                return null;
+            }
+            return rec;
+        }
+
+        function formatRemainingDuration(expiresAt) {
+            const diffMs = Math.max(0, Number(expiresAt) - Date.now());
+            const totalMins = Math.floor(diffMs / 60000);
+            const hrs = Math.floor(totalMins / 60);
+            const mins = totalMins % 60;
+            if (hrs > 0) return `Sisa ${hrs}j ${mins}m`;
+            return `Sisa ${Math.max(1, mins)}m`;
+        }
+
+        function syncQuickSessionBanner() {
+            const emailVal = (document.getElementById('otpEmailInput')?.value || '').trim().toLowerCase();
+            const box = document.getElementById('quickSessionBox');
+            const roleText = document.getElementById('quickSessionRoleText');
+            const remText = document.getElementById('quickSessionRemainingText');
+            const consentCb = document.getElementById('approveDataConsentCb');
+            if (!box) return;
+
+            const rec = getValid24hRecord(emailVal);
+            if (rec) {
+                box.classList.remove('hidden');
+                roleText.textContent = `${rec.roleLabel} (${rec.email})`;
+                remText.textContent = formatRemainingDuration(rec.expiresAt);
+            } else {
+                box.classList.add('hidden');
+                if (consentCb) consentCb.checked = false;
+            }
+        }
+
+        function enterWithActiveSession() {
+            const emailVal = (document.getElementById('otpEmailInput')?.value || '').trim().toLowerCase();
+            const consentCb = document.getElementById('approveDataConsentCb');
+            const rec = getValid24hRecord(emailVal);
+
+            if (!rec) {
+                syncQuickSessionBanner();
+                showToast('Sesi 24 jam untuk email ini sudah habis. Silakan kirim OTP.', 'info');
+                return;
+            }
+
+            if (!consentCb || !consentCb.checked) {
+                showToast('Centang persetujuan data yang akan dilihat terlebih dahulu.', 'error');
+                return;
+            }
+
+            activeSession = {
+                role: rec.role,
+                roleLabel: rec.roleLabel,
+                displayName: rec.displayName,
+                email: rec.email,
+                masterUnlocked: Boolean(rec.masterUnlocked),
+                expiresAt: Number(rec.expiresAt)
+            };
+            persistSession();
+            document.getElementById('otpEmailInput').value = '';
+            consentCb.checked = false;
+            applyPortalState();
+            showToast(`Masuk langsung (${rec.roleLabel}) · Sesi 24 jam aktif.`, 'success');
+        }
 
         function loadDisplayPrefs() {
             try {
@@ -721,6 +873,7 @@
             } else {
                 stepOtp.classList.add('hidden');
                 stepEmail.classList.remove('hidden');
+                syncQuickSessionBanner();
             }
         }
 
@@ -822,20 +975,23 @@
                 const data = await callOtpScript({ action: 'verify_otp', email, otp });
                 if (data && data.ok) {
                     const profile = OTP_USERS[email];
+                    const expiresAt = Date.now() + SESSION_DURATION_MS;
                     activeSession = {
                         role: profile.role,
                         roleLabel: profile.roleLabel,
                         displayName: profile.displayName,
                         email,
-                        masterUnlocked: false
+                        masterUnlocked: false,
+                        expiresAt
                     };
                     persistSession();
+                    saveEmail24hRecord(email, activeSession);
                     document.getElementById('otpEmailInput').value = '';
                     document.getElementById('stepOtpBox').reset();
                     pendingOtpEmail = '';
                     setLoginStep('email');
                     applyPortalState();
-                    showToast(`Selamat datang, ${profile.roleLabel}.`, 'success');
+                    showToast(`Selamat datang, ${profile.roleLabel} (Sesi 24 jam).`, 'success');
                 } else {
                     showToast(data?.message || 'Kode OTP salah atau kedaluwarsa.', 'error');
                 }
@@ -859,13 +1015,19 @@
             const p = document.getElementById('masterPassInput').value;
 
             if (u === ADMIN_MASTER_CREDENTIAL.username && p === ADMIN_MASTER_CREDENTIAL.password) {
+                const expiresAt = activeSession.expiresAt || (Date.now() + SESSION_DURATION_MS);
                 activeSession = {
                     role: 'master',
                     roleLabel: 'Admin Master',
                     displayName: 'Admin Master · Aslap 2',
-                    masterUnlocked: true
+                    email: activeSession.email || 'dianriyana68@gmail.com',
+                    masterUnlocked: true,
+                    expiresAt
                 };
                 persistSession();
+                if (activeSession.email) {
+                    saveEmail24hRecord(activeSession.email, activeSession);
+                }
                 document.getElementById('aslapMasterLoginForm').reset();
                 applyPortalState();
                 showToast('Mode Admin Master aktif.', 'success');
@@ -887,7 +1049,8 @@
                 roleLabel: target.roleLabel,
                 displayName: target.displayName,
                 email,
-                masterUnlocked: true
+                masterUnlocked: true,
+                expiresAt: activeSession.expiresAt || (Date.now() + SESSION_DURATION_MS)
             };
             persistSession();
             applyPortalState();
@@ -900,7 +1063,9 @@
                 role: 'master',
                 roleLabel: 'Admin Master',
                 displayName: 'Admin Master · Aslap 2',
-                masterUnlocked: true
+                email: activeSession.email || 'dianriyana68@gmail.com',
+                masterUnlocked: true,
+                expiresAt: activeSession.expiresAt || (Date.now() + SESSION_DURATION_MS)
             };
             persistSession();
             applyPortalState();
@@ -908,18 +1073,41 @@
 
         function persistSession() {
             try {
-                localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(activeSession));
+                if (activeSession) {
+                    localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(activeSession));
+                } else {
+                    localStorage.removeItem(STORAGE_KEY_SESSION);
+                }
             } catch (_) {}
         }
 
+        function checkActiveSessionExpiry() {
+            if (!activeSession) return;
+            if (!activeSession.expiresAt || Date.now() > Number(activeSession.expiresAt)) {
+                activeSession = null;
+                persistSession();
+                applyPortalState();
+                showToast('Sesi 24 jam telah berakhir. Silakan login OTP kembali.', 'info');
+            }
+        }
+
         function logoutPortal() {
+            // Simpan record 24 jam tetap tersedia per email selama belum expired,
+            // lalu kosongkan sesi aktif saat ini agar saat buka kembali bisa pilih masuk cepat + setujui data.
+            if (activeSession && activeSession.email && OTP_USERS[activeSession.email] && activeSession.expiresAt && Date.now() <= Number(activeSession.expiresAt)) {
+                saveEmail24hRecord(activeSession.email, activeSession);
+            }
+            const prefEmail = activeSession?.email || '';
             activeSession = null;
             pendingOtpEmail = '';
-            try {
-                localStorage.removeItem(STORAGE_KEY_SESSION);
-            } catch (_) {}
+            persistSession();
             resetMenuForm();
             setLoginStep('email');
+            const emailInput = document.getElementById('otpEmailInput');
+            if (emailInput && prefEmail && !emailInput.value) {
+                emailInput.value = prefEmail;
+            }
+            syncQuickSessionBanner();
             applyPortalState();
         }
 
@@ -1044,6 +1232,7 @@
                 loginSec.classList.remove('hidden');
                 portalSec.classList.add('hidden');
                 portalSec.classList.remove('flex');
+                syncQuickSessionBanner();
                 return;
             }
 
@@ -1056,7 +1245,8 @@
             const canReturnMaster = Boolean(activeSession.masterUnlocked) && !isMaster;
 
             roleBadge.textContent = activeSession.roleLabel;
-            identityText.textContent = activeSession.displayName;
+            const remStr = activeSession.expiresAt ? ` · ${formatRemainingDuration(activeSession.expiresAt)}` : '';
+            identityText.textContent = `${activeSession.displayName}${remStr}`;
 
             aslapGate.classList.toggle('hidden', !isAslap2);
             masterPanel.classList.toggle('hidden', !isMaster);
@@ -1196,8 +1386,6 @@
             resetMenuForm();
             renderMenuList();
 
-            const savedRecord = manualMenus.find(m => m.id === record.id) || record;
-
             if (window.firebasePortalDb) {
                 try {
                     await window.firebasePortalDb.replaceAllMenus(manualMenus);
@@ -1275,15 +1463,30 @@
             document.getElementById('cancelEditBtn').classList.add('hidden');
         }
 
+        function getCategoryIosBadge(category) {
+            switch (category) {
+                case 'Spreadsheet':
+                    return { icon: '📊', tileClass: 'from-emerald-500 to-teal-600 text-white' };
+                case 'Dokumen / Laporan':
+                    return { icon: '📄', tileClass: 'from-indigo-500 to-blue-600 text-white' };
+                case 'Formulir / Lainnya':
+                    return { icon: '✦', tileClass: 'from-amber-500 to-orange-500 text-white' };
+                case 'Google Drive':
+                default:
+                    return { icon: '☁', tileClass: 'from-bgnRoyal to-sky-500 text-white' };
+            }
+        }
+
         function buildMenuCardHtml(item, displayIndex, isMaster, canMoveUp, canMoveDown) {
             const safeHref = isSafeHttpUrl(item.url) ? item.url : '#';
             const targets = Array.isArray(item.targets) ? item.targets : [];
             const groupLabel = (item.group || 'Umum').trim() || 'Umum';
             const posNumber = item.position || displayIndex;
+            const catMeta = getCategoryIosBadge(item.category);
 
             const targetBadgesHtml = isMaster
                 ? `<div class="flex flex-wrap gap-1 mb-3">
-                    ${targets.map(r => `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200/80">${escapeHtml(ROLE_LABELS[r] || r)}</span>`).join('')}
+                    ${targets.map(r => `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100/90 text-slate-700 border border-slate-200/80">${escapeHtml(ROLE_LABELS[r] || r)}</span>`).join('')}
                    </div>`
                 : '';
 
@@ -1306,7 +1509,7 @@
 
             const adminActionsHtml = isMaster
                 ? `
-                    <div class="flex items-center gap-2 pt-3 mt-3 border-t border-slate-200/70 text-xs">
+                    <div class="flex items-center gap-2 pt-3 mt-2.5 border-t border-slate-200/70 text-xs">
                         <button type="button" onclick="startEditMenu('${escapeHtml(item.id)}')"
                             class="flex-1 bg-amber-50/90 hover:bg-amber-100 text-amber-800 border border-amber-200/80 font-bold py-2 rounded-xl transition">
                             Edit
@@ -1320,33 +1523,39 @@
                 : '';
 
             return `
-                <div class="rounded-3xl border border-white/80 bg-white/85 backdrop-blur-md p-5 flex flex-col justify-between shadow-sm hover:shadow-lg hover:bg-white transition">
+                <div class="ios-card rounded-[26px] border border-white/90 p-5 flex flex-col justify-between transition-all duration-200">
                     <div>
-                        <div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="text-[10px] font-extrabold uppercase tracking-wider px-3 py-0.5 rounded-full bg-bgnRoyal/10 text-bgnRoyal border border-bgnRoyal/15">
-                                    ${escapeHtml(item.category || 'Link')}
-                                </span>
-                                <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100/80 text-amber-900 border border-amber-200/80">
-                                    ${escapeHtml(groupLabel)}
-                                </span>
+                        <div class="flex items-center justify-between gap-2 mb-3.5">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="ios-icon-tile w-11 h-11 rounded-[15px] bg-gradient-to-br ${catMeta.tileClass} flex items-center justify-center text-base font-extrabold shrink-0">
+                                    ${catMeta.icon}
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="block text-[10px] font-extrabold uppercase tracking-wider text-bgnRoyal truncate">
+                                        ${escapeHtml(item.category || 'Link')}
+                                    </span>
+                                    <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200/70 mt-0.5 truncate max-w-[150px]">
+                                        ${escapeHtml(groupLabel)}
+                                    </span>
+                                </div>
                             </div>
-                            <div class="flex items-center gap-1.5">
+                            <div class="flex items-center gap-1.5 shrink-0">
                                 ${moveControlsHtml}
-                                <span class="text-[11px] font-extrabold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-lg">#${posNumber}</span>
+                                <span class="text-[11px] font-extrabold text-slate-500 bg-slate-100/90 px-2 py-0.5 rounded-lg">#${posNumber}</span>
                             </div>
                         </div>
                         <h4 class="text-base font-extrabold text-bgnNavy leading-snug mb-1">${escapeHtml(item.title)}</h4>
                         <p class="text-xs text-slate-500 leading-relaxed mb-3">${escapeHtml(item.desc || 'Buka tautan terkait.')}</p>
                         ${targetBadgesHtml}
-                        <p class="text-[11px] text-slate-400 truncate bg-slate-100/80 px-3 py-1.5 rounded-xl border border-slate-200/60 mb-4" title="${escapeHtml(safeHref)}">
+                        <p class="text-[11px] text-slate-500 truncate bg-slate-900/[0.04] px-3 py-1.5 rounded-xl border border-slate-200/60 mb-4 font-medium" title="${escapeHtml(safeHref)}">
                             ${escapeHtml(safeHref)}
                         </p>
                     </div>
                     <div>
                         <a href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer"
-                            class="w-full inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-bgnNavy to-bgnRoyal hover:brightness-105 text-white text-xs font-extrabold py-2.5 px-4 rounded-2xl shadow-sm transition">
-                            Buka Link ↗
+                            class="w-full inline-flex items-center justify-between bg-gradient-to-r from-bgnNavy via-bgnRoyal to-bgnBlue hover:brightness-105 text-white text-xs font-extrabold py-2.5 px-4 rounded-2xl shadow-md shadow-bgnRoyal/20 transition">
+                            <span>Buka di Aplikasi / Browser</span>
+                            <span class="text-bgnGoldSoft text-sm leading-none">›</span>
                         </a>
                         ${adminActionsHtml}
                     </div>
@@ -1359,24 +1568,27 @@
             const targets = Array.isArray(item.targets) ? item.targets : [];
             const groupLabel = (item.group || 'Umum').trim() || 'Umum';
             const posNumber = item.position || displayIndex;
+            const catMeta = getCategoryIosBadge(item.category);
 
             return `
-                <div class="rounded-2xl border border-white/80 bg-white/85 hover:bg-white px-4 py-3.5 shadow-sm hover:shadow transition flex flex-col md:flex-row md:items-center justify-between gap-3">
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-center gap-2 flex-wrap mb-1">
-                            <span class="text-[11px] font-extrabold text-bgnNavy bg-slate-100 px-2 py-0.5 rounded-lg">#${posNumber}</span>
-                            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-bgnRoyal/10 text-bgnRoyal">
-                                ${escapeHtml(item.category || 'Link')}
-                            </span>
-                            <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100/80 text-amber-900">
-                                ${escapeHtml(groupLabel)}
-                            </span>
-                            <h4 class="text-sm font-extrabold text-bgnNavy truncate">${escapeHtml(item.title)}</h4>
+                <div class="ios-card rounded-[22px] border border-white/90 px-4 py-3.5 transition-all duration-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0 flex-1">
+                        <div class="ios-icon-tile w-10 h-10 rounded-[13px] bg-gradient-to-br ${catMeta.tileClass} flex items-center justify-center text-sm font-extrabold shrink-0">
+                            ${catMeta.icon}
                         </div>
-                        <p class="text-xs text-slate-500 truncate">${escapeHtml(item.desc || safeHref)}</p>
-                        ${isMaster ? `<div class="flex flex-wrap gap-1 mt-1.5">${targets.map(r => `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${escapeHtml(ROLE_LABELS[r] || r)}</span>`).join('')}</div>` : ''}
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2 flex-wrap mb-0.5">
+                                <span class="text-[11px] font-extrabold text-bgnNavy bg-slate-100 px-2 py-0.5 rounded-lg">#${posNumber}</span>
+                                <h4 class="text-sm font-extrabold text-bgnNavy truncate">${escapeHtml(item.title)}</h4>
+                                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-bgnRoyal/10 text-bgnRoyal">
+                                    ${escapeHtml(groupLabel)}
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-500 truncate">${escapeHtml(item.desc || safeHref)}</p>
+                            ${isMaster ? `<div class="flex flex-wrap gap-1 mt-1.5">${targets.map(r => `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${escapeHtml(ROLE_LABELS[r] || r)}</span>`).join('')}</div>` : ''}
+                        </div>
                     </div>
-                    <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                    <div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
                         ${isMaster ? `
                             <button type="button" onclick="moveMenuPosition('${escapeHtml(item.id)}', -1)" ${canMoveUp ? '' : 'disabled'}
                                 class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold border ${canMoveUp ? 'bg-white hover:bg-bgnRoyal hover:text-white text-bgnNavy border-slate-200' : 'bg-slate-100 text-slate-300 border-slate-100 cursor-not-allowed'}">↑</button>
@@ -1388,8 +1600,9 @@
                                 class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs px-3 py-1.5 rounded-xl transition">Hapus</button>
                         ` : ''}
                         <a href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer"
-                            class="inline-flex items-center justify-center gap-1 bg-gradient-to-r from-bgnNavy to-bgnRoyal hover:brightness-105 text-white text-xs font-extrabold py-2 px-4 rounded-xl shadow-sm transition">
-                            Buka ↗
+                            class="inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-bgnNavy to-bgnRoyal hover:brightness-105 text-white text-xs font-extrabold py-2 px-4 rounded-xl shadow-sm transition">
+                            <span>Buka</span>
+                            <span class="text-bgnGoldSoft">›</span>
                         </a>
                     </div>
                 </div>
@@ -1471,7 +1684,7 @@
                 return;
             }
 
-            // Default: 'grouped' — dikelompokkan rapi per kelompok
+            // Default: 'grouped' — dikelompokkan rapi bergaya iOS Inset Group
             const groupedMap = new Map();
             filtered.forEach(item => {
                 const g = (item.group || 'Umum').trim() || 'Umum';
@@ -1486,15 +1699,15 @@
 
             groupEntries.forEach(([groupName, items]) => {
                 const sectionEl = document.createElement('div');
-                sectionEl.className = 'rounded-3xl bg-white/55 border border-slate-200/80 p-4 sm:p-5';
+                sectionEl.className = 'rounded-[28px] bg-white/55 border border-white/80 p-4 sm:p-5 shadow-sm';
 
                 const headerHtml = `
                     <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-200/70">
-                        <div class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-bgnRoyal"></span>
-                            <h4 class="text-sm sm:text-base font-extrabold text-bgnNavy">${escapeHtml(groupName)}</h4>
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-bgnRoyal to-sky-400"></span>
+                            <h4 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-bgnNavy">${escapeHtml(groupName)}</h4>
                         </div>
-                        <span class="text-[11px] font-extrabold text-bgnRoyal bg-blue-50 border border-blue-200/70 px-3 py-0.5 rounded-full">
+                        <span class="text-[11px] font-extrabold text-bgnRoyal bg-white/90 border border-slate-200/80 px-3 py-0.5 rounded-full shadow-2xs">
                             ${items.length} Menu
                         </span>
                     </div>
@@ -1599,7 +1812,11 @@
         window.addEventListener('DOMContentLoaded', () => {
             document.getElementById('yearText').textContent = new Date().getFullYear();
             updateClock();
-            setInterval(updateClock, 1000);
+            setInterval(() => {
+                updateClock();
+                checkActiveSessionExpiry();
+                syncQuickSessionBanner();
+            }, 1000);
             loadDisplayPrefs();
             loadLocalMenusCache();
             attachFirebaseSubscription();
@@ -1609,8 +1826,13 @@
                 const saved = localStorage.getItem(STORAGE_KEY_SESSION);
                 if (saved) {
                     const parsed = JSON.parse(saved);
-                    if (parsed && validSessionRoles.includes(parsed.role)) {
+                    if (parsed && validSessionRoles.includes(parsed.role) && parsed.expiresAt && Date.now() <= Number(parsed.expiresAt)) {
                         activeSession = parsed;
+                        if (parsed.email) {
+                            saveEmail24hRecord(parsed.email, parsed);
+                        }
+                    } else {
+                        localStorage.removeItem(STORAGE_KEY_SESSION);
                     }
                 }
             } catch (_) {}
