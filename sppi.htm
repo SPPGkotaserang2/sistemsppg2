@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Menu Manual - SPPG KOTA SERANG 2</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    },
+                    colors: {
+                        bgnNavy: '#08182E',
+                        bgnRoyal: '#123B76',
+                        bgnBlue: '#1D5BB3',
+                        bgnGold: '#D4AF37',
+                        bgnGoldSoft: '#F6E7B0',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .ios-glass {
+            background: rgba(255, 255, 255, 0.84);
+            backdrop-filter: blur(22px) saturate(165%);
+            -webkit-backdrop-filter: blur(22px) saturate(165%);
+        }
+        .ios-header-glass {
+            background: rgba(8, 24, 46, 0.82);
+            backdrop-filter: blur(20px) saturate(160%);
+            -webkit-backdrop-filter: blur(20px) saturate(160%);
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(18, 59, 118, 0.25); border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(18, 59, 118, 0.5); }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-bgnRoyal selection:text-white">
+
+    <!-- Toast Notification -->
+    <div id="toastContainer" class="fixed top-5 right-5 z-[70] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- LOGIN SECTION (EMAIL SAJA -> LALU KODE OTP SAJA) -->
+    <div id="loginSection" class="fixed inset-0 bg-gradient-to-br from-bgnNavy via-bgnRoyal to-[#0B284F] z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="absolute inset-0 overflow-hidden pointer-events-none">
+            <div class="absolute -top-28 -left-24 w-96 h-96 rounded-full bg-bgnGold/20 blur-3xl"></div>
+            <div class="absolute top-1/3 -right-24 w-80 h-80 rounded-full bg-sky-400/20 blur-3xl"></div>
+            <div class="absolute -bottom-28 left-1/3 w-96 h-96 rounded-full bg-indigo-400/20 blur-3xl"></div>
+        </div>
+
+        <div class="relative ios-glass rounded-[32px] shadow-[0_24px_70px_rgba(2,10,24,0.45)] max-w-md w-full p-7 sm:p-8 border border-white/60 ring-1 ring-bgnGold/30 my-auto">
+            <!-- Header Logo Lokal -->
+            <div class="text-center mb-7">
+                <div class="mx-auto mb-3.5 w-20 h-20 rounded-[24px] bg-white/90 p-2.5 shadow-lg shadow-bgnNavy/15 border border-white flex items-center justify-center ring-2 ring-bgnGold/40">
+                    <img id="loginLogoImg" src="logo.png" alt="Logo Badan Gizi Nasional"
+                        onerror="this.style.display='none'; document.getElementById('loginLogoFallback').classList.remove('hidden');"
+                        class="w-full h-full object-contain rounded-2xl">
+                    <span id="loginLogoFallback" class="hidden text-xs font-extrabold text-bgnNavy tracking-tight">BGN</span>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-bgnNavy/5 text-bgnRoyal text-[10px] font-extrabold tracking-widest uppercase border border-bgnRoyal/15 mb-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-bgnGold"></span>
+                    Badan Gizi Nasional
+                </span>
+                <h1 class="text-2xl font-extrabold text-bgnNavy tracking-tight">SPPG KOTA SERANG 2</h1>
+                <p class="text-xs text-slate-500 mt-1 font-medium">Portal Menu Manual Terpadu</p>
+            </div>
+
+            <!-- STEP 1: MASUKKAN EMAIL SAJA -->
+            <div id="stepEmailBox" class="space-y-4">
+                <div>
+                    <label for="otpEmailInput" class="block text-[11px] font-bold uppercase tracking-wider text-bgnNavy mb-2">
+                        Email Terdaftar
+                    </label>
+                    <input type="email" id="otpEmailInput" list="allowedEmailList" required autocomplete="email"
+                        class="w-full px-4 py-3.5 rounded-2xl border border-slate-200/90 bg-white/90 text-sm font-medium text-bgnNavy shadow-inner focus:bg-white focus:ring-2 focus:ring-bgnRoyal focus:border-bgnRoyal focus:outline-none transition"
+                        placeholder="Masukkan alamat email...">
+                    <datalist id="allowedEmailList">
+                        <option value="mohfakhrurozi07@gmail.com"></option>
+                        <option value="destuoriani7@gmail.com"></option>
+                        <option value="riskyrinantika08@gmail.com"></option>
+                        <option value="dianriyana68@gmail.com"></option>
+                    </datalist>
+                </div>
+
+                <button type="button" id="sendOtpBtn" onclick="requestOtpCode()"
+                    class="w-full bg-gradient-to-r from-bgnNavy via-bgnRoyal to-bgnBlue hover:brightness-105 text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-bgnRoyal/30 transition transform active:scale-[0.98] tracking-wide text-sm">
+                    Kirim OTP
+                </button>
+            </div>
+
+            <!-- STEP 2: MASUKKAN KODE OTP SAJA -->
+            <form id="stepOtpBox" class="hidden space-y-4">
+                <div class="text-center bg-white/75 border border-slate-200/80 rounded-2xl px-3.5 py-2.5">
+                    <p class="text-[11px] text-slate-500">Kode OTP dikirim ke</p>
+                    <p id="activeOtpEmailLabel" class="text-xs font-extrabold text-bgnNavy truncate mt-0.5"></p>
+                </div>
+
+                <div>
+                    <label for="otpCodeInput" class="block text-center text-[11px] font-bold uppercase tracking-wider text-bgnNavy mb-2">
+                        Kode OTP
+                    </label>
+                    <input type="text" id="otpCodeInput" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required
+                        class="w-full px-4 py-3.5 rounded-2xl border border-slate-200/90 bg-white/95 text-xl font-extrabold tracking-[0.42em] text-center text-bgnNavy shadow-inner focus:bg-white focus:ring-2 focus:ring-bgnRoyal focus:border-bgnRoyal focus:outline-none transition"
+                        placeholder="••••••">
+                </div>
+
+                <button type="submit" id="verifyOtpBtn"
+                    class="w-full bg-gradient-to-r from-bgnNavy via-bgnRoyal to-bgnBlue hover:brightness-105 text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-bgnRoyal/30 transition transform active:scale-[0.98] tracking-wide text-sm">
+                    Masuk
+                </button>
+
+                <div class="flex items-center justify-between text-xs pt-1 px-1">
+                    <button type="button" onclick="backToEmailStep()" class="font-semibold text-slate-500 hover:text-bgnNavy transition">
+                        ← Ganti Email
+                    </button>
+                    <button type="button" id="resendOtpBtn" onclick="requestOtpCode()" class="font-bold text-bgnRoyal hover:underline transition">
+                        Kirim Ulang OTP
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-7 text-center text-[11px] text-slate-400 border-t border-slate-200/70 pt-4 font-medium">
+                BADAN GIZI NASIONAL &bull; <span id="yearText" class="text-bgnRoyal font-bold"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN PORTAL SECTION -->
+    <div id="portalSection" class="hidden flex-col min-h-screen bg-gradient-to-b from-slate-100 via-blue-50/40 to-slate-100">
+        <!-- iPhone Glass Header -->
+        <header class="ios-header-glass text-white shadow-lg py-3.5 px-5 md:px-8 border-b border-white/15 sticky top-0 z-40">
+            <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-white p-1.5 shadow-md ring-1 ring-bgnGold/60 flex items-center justify-center shrink-0">
+                        <img src="logo.png" alt="Logo BGN"
+                            onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                            class="w-full h-full object-contain rounded-xl">
+                        <span class="hidden text-[10px] font-extrabold text-bgnNavy">BGN</span>
+                    </div>
+                    <div class="text-center sm:text-left">
+                        <div class="flex items-center gap-2 flex-wrap justify-center sm:justify-start">
+                            <h2 class="text-base sm:text-lg font-extrabold tracking-tight">SPPG Kota Serang 2</h2>
+                            <span id="roleBadge" class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-bgnGold/20 text-bgnGoldSoft border border-bgnGold/40">
+                                Peran
+                            </span>
+                        </div>
+                        <p id="userIdentityText" class="text-xs text-blue-200/90 font-medium mt-0.5">
+                            Pengguna aktif
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap justify-center">
+                    <span id="clockText" class="hidden md:inline-flex text-xs font-semibold bg-white/10 text-blue-50 px-3.5 py-1.5 rounded-full border border-white/15"></span>
+                    <button type="button" id="backToMasterBtn" onclick="switchToAdminMasterView()"
+                        class="hidden bg-bgnGold/20 hover:bg-bgnGold/30 text-bgnGoldSoft text-xs px-3.5 py-1.5 rounded-full font-bold transition border border-bgnGold/40">
+                        👑 Admin Master
+                    </button>
+                    <button type="button" onclick="logoutPortal()"
+                        class="bg-white/10 hover:bg-red-500/90 text-white text-xs px-4 py-1.5 rounded-full font-bold transition border border-white/15">
+                        Keluar
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-grow max-w-6xl w-full mx-auto p-4 md:p-6 space-y-6">
+
+            <!-- PINTU MASUK ADMIN MASTER (HANYA DI DALAM AKUN ASLAP 2) -->
+            <section id="aslapMasterGateCard" class="hidden ios-glass rounded-[28px] shadow-[0_12px_36px_rgba(11,31,58,0.08)] border border-white/80 p-5 sm:p-6">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest text-bgnRoyal bg-blue-100/70 border border-blue-200/80 px-3 py-1 rounded-full mb-1.5">
+                            Akses Khusus Aslap 2
+                        </span>
+                        <h3 class="text-base sm:text-lg font-extrabold text-bgnNavy">Login Admin Master</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Masuk ke mode Admin Master untuk mengelola menu manual dan akses langsung ke 4 akun tanpa OTP.</p>
+                    </div>
+
+                    <form id="aslapMasterLoginForm" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                        <input type="text" id="masterUserInput" required autocomplete="username"
+                            class="px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white/90 text-xs font-medium text-bgnNavy focus:ring-2 focus:ring-bgnRoyal focus:outline-none"
+                            placeholder="Username">
+                        <input type="password" id="masterPassInput" required autocomplete="current-password"
+                            class="px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white/90 text-xs font-medium text-bgnNavy focus:ring-2 focus:ring-bgnRoyal focus:outline-none"
+                            placeholder="Password">
+                        <button type="submit"
+                            class="bg-gradient-to-r from-bgnNavy to-bgnRoyal hover:brightness-105 text-white text-xs font-extrabold px-5 py-2.5 rounded-2xl shadow-md transition whitespace-nowrap">
+                            Masuk Master
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- PANEL ADMIN MASTER (AKSES INSTAN 4 AKUN TANPA OTP + ATUR MENU) -->
+            <section id="adminMasterPanel" class="hidden space-y-6">
+                <!-- Kartu Akses Langsung 4 Akun Tanpa OTP -->
+                <div class="ios-glass rounded-[28px] shadow-[0_12px_36px_rgba(11,31,58,0.08)] border border-white/80 p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-200/70">
+                        <div>
+                            <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest text-bgnNavy bg-bgnGoldSoft/70 border border-bgnGold/50 px-3 py-0.5 rounded-full mb-1">
+                                Admin Master &bull; Tanpa OTP
+                            </span>
+                            <h3 class="text-base sm:text-lg font-extrabold text-bgnNavy">Masuk Langsung ke Akun Staf</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Klik salah satu email di bawah untuk langsung membuka halaman akun tersebut tanpa verifikasi OTP.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <button type="button" onclick="impersonateUser('mohfakhrurozi07@gmail.com')"
+                            class="text-left group bg-white/85 hover:bg-white rounded-2xl p-4 border border-slate-200/90 hover:border-bgnRoyal shadow-sm hover:shadow-md transition">
+                            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-bgnRoyal bg-blue-50 px-2.5 py-0.5 rounded-full mb-1.5">
+                                Kepala SPPG
+                            </span>
+                            <p class="text-xs font-extrabold text-bgnNavy group-hover:text-bgnRoyal truncate">
+                                mohfakhrurozi07@gmail.com
+                            </p>
+                            <p class="text-[11px] text-slate-400 mt-1 font-medium">Klik untuk masuk →</p>
+                        </button>
+
+                        <button type="button" onclick="impersonateUser('destuoriani7@gmail.com')"
+                            class="text-left group bg-white/85 hover:bg-white rounded-2xl p-4 border border-slate-200/90 hover:border-bgnRoyal shadow-sm hover:shadow-md transition">
+                            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-bgnRoyal bg-blue-50 px-2.5 py-0.5 rounded-full mb-1.5">
+                                Akuntan
+                            </span>
+                            <p class="text-xs font-extrabold text-bgnNavy group-hover:text-bgnRoyal truncate">
+                                destuoriani7@gmail.com
+                            </p>
+                            <p class="text-[11px] text-slate-400 mt-1 font-medium">Klik untuk masuk →</p>
+                        </button>
+
+                        <button type="button" onclick="impersonateUser('riskyrinantika08@gmail.com')"
+                            class="text-left group bg-white/85 hover:bg-white rounded-2xl p-4 border border-slate-200/90 hover:border-bgnRoyal shadow-sm hover:shadow-md transition">
+                            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-bgnRoyal bg-blue-50 px-2.5 py-0.5 rounded-full mb-1.5">
+                                Ahli Gizi
+                            </span>
+                            <p class="text-xs font-extrabold text-bgnNavy group-hover:text-bgnRoyal truncate">
+                                riskyrinantika08@gmail.com
+                            </p>
+                            <p class="text-[11px] text-slate-400 mt-1 font-medium">Klik untuk masuk →</p>
+                        </button>
+
+                        <button type="button" onclick="impersonateUser('dianriyana68@gmail.com')"
+                            class="text-left group bg-white/85 hover:bg-white rounded-2xl p-4 border border-slate-200/90 hover:border-bgnRoyal shadow-sm hover:shadow-md transition">
+                            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-bgnRoyal bg-blue-50 px-2.5 py-0.5 rounded-full mb-1.5">
+                                Aslap 2
+                            </span>
+                            <p class="text-xs font-extrabold text-bgnNavy group-hover:text-bgnRoyal truncate">
+                                dianriyana68@gmail.com
+                            </p>
+                            <p class="text-[11px] text-slate-400 mt-1 font-medium">Klik untuk masuk →</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kartu Pengaturan Menu Manual & Link -->
+                <div class="ios-glass rounded-[28px] shadow-[0_12px_36px_rgba(11,31,58,0.08)] border border-white/80 p-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-200/70">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-bgnNavy">Pengaturan Menu Manual &amp; Link</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Atur link apa saja (Drive, Spreadsheet, dokumen, form, dll.) dan pilih penerima dari 4 akun.</p>
+                        </div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <button type="button" onclick="exportMenusJson()"
+                                class="text-xs bg-white/85 hover:bg-white text-bgnNavy font-bold px-3.5 py-2 rounded-2xl border border-slate-200 shadow-sm transition">
+                                Ekspor JSON
+                            </button>
+                            <label class="text-xs bg-white/85 hover:bg-white text-bgnNavy font-bold px-3.5 py-2 rounded-2xl border border-slate-200 shadow-sm transition cursor-pointer">
+                                Impor JSON
+                                <input type="file" id="importJsonInput" accept="application/json" onchange="importMenusJson(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+
+                    <form id="menuForm" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                        <input type="hidden" id="editMenuId">
+
+                        <div class="md:col-span-4">
+                            <label for="menuTitle" class="block text-xs font-bold text-bgnNavy mb-1.5">Nama Menu *</label>
+                            <input type="text" id="menuTitle" required
+                                class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white/90 text-sm focus:bg-white focus:ring-2 focus:ring-bgnRoyal focus:outline-none"
+                                placeholder="Nama menu / dokumen...">
+                        </div>
+
+                        <div class="md:col-span-3">
+                            <label for="menuCategory" class="block text-xs font-bold text-bgnNavy mb-1.5">Kategori Link *</label>
+                            <select id="menuCategory"
+                                class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white/90 text-sm font-semibold text-bgnNavy focus:bg-white focus:ring-2 focus:ring-bgnRoyal focus:outline-none">
+                                <option value="Google Drive">Google Drive</option>
+                                <option value="Spreadsheet">Spreadsheet</option>
+                                <option value="Dokumen / Laporan">Dokumen / Laporan</option>
+                                <option value="Formulir / Lainnya">Formulir / Lainnya</option>
+                            </select>
+                        </div>
+
+                        <div class="md:col-span-5">
+                            <label for="menuUrl" class="block text-xs font-bold text-bgnNavy mb-1.5">URL Link *</label>
+                            <input type="url" id="menuUrl" required
+                                class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white/90 text-sm focus:bg-white focus:ring-2 focus:ring-bgnRoyal focus:outline-none"
+                                placeholder="https://...">
+                        </div>
+
+                        <div class="md:col-span-12">
+                            <label for="menuDesc" class="block text-xs font-bold text-bgnNavy mb-1.5">Keterangan</label>
+                            <input type="text" id="menuDesc"
+                                class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white/90 text-sm focus:bg-white focus:ring-2 focus:ring-bgnRoyal focus:outline-none"
+                                placeholder="Catatan singkat menu (opsional)...">
+                        </div>
+
+                        <div class="md:col-span-12 bg-white/70 border border-slate-200/80 rounded-2xl p-4">
+                            <div class="flex items-center justify-between gap-2 flex-wrap mb-2.5">
+                                <span class="text-xs font-extrabold text-bgnNavy uppercase tracking-wide">
+                                    Penerima Menu *
+                                </span>
+                                <div class="flex items-center gap-2 text-[11px] font-bold">
+                                    <button type="button" onclick="setAllAudienceCheckboxes(true)" class="text-bgnRoyal hover:underline">Pilih Semua</button>
+                                    <span class="text-slate-300">|</span>
+                                    <button type="button" onclick="setAllAudienceCheckboxes(false)" class="text-slate-500 hover:underline">Kosongkan</button>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+                                <label class="flex items-center gap-2.5 bg-white p-3 rounded-2xl border border-slate-200/90 cursor-pointer hover:border-bgnRoyal transition">
+                                    <input type="checkbox" name="targetRole" value="kepala_sppg" class="audience-cb w-4 h-4 accent-bgnRoyal rounded">
+                                    <div class="min-w-0">
+                                        <p class="font-bold text-bgnNavy">Kepala SPPG</p>
+                                        <p class="text-[11px] text-slate-500 truncate">mohfakhrurozi07@gmail.com</p>
+                                    </div>
+                                </label>
+
+                                <label class="flex items-center gap-2.5 bg-white p-3 rounded-2xl border border-slate-200/90 cursor-pointer hover:border-bgnRoyal transition">
+                                    <input type="checkbox" name="targetRole" value="akuntan" class="audience-cb w-4 h-4 accent-bgnRoyal rounded">
+                                    <div class="min-w-0">
+                                        <p class="font-bold text-bgnNavy">Akuntan</p>
+                                        <p class="text-[11px] text-slate-500 truncate">destuoriani7@gmail.com</p>
+                                    </div>
+                                </label>
+
+                                <label class="flex items-center gap-2.5 bg-white p-3 rounded-2xl border border-slate-200/90 cursor-pointer hover:border-bgnRoyal transition">
+                                    <input type="checkbox" name="targetRole" value="ahli_gizi" class="audience-cb w-4 h-4 accent-bgnRoyal rounded">
+                                    <div class="min-w-0">
+                                        <p class="font-bold text-bgnNavy">Ahli Gizi</p>
+                                        <p class="text-[11px] text-slate-500 truncate">riskyrinantika08@gmail.com</p>
+                                    </div>
+                                </label>
+
+                                <label class="flex items-center gap-2.5 bg-white p-3 rounded-2xl border border-slate-200/90 cursor-pointer hover:border-bgnRoyal transition">
+                                    <input type="checkbox" name="targetRole" value="aslap_2" class="audience-cb w-4 h-4 accent-bgnRoyal rounded">
+                                    <div class="min-w-0">
+                                        <p class="font-bold text-bgnNavy">Aslap 2</p>
+                                        <p class="text-[11px] text-slate-500 truncate">dianriyana68@gmail.com</p>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-12 flex items-center gap-3 pt-1">
+                            <button type="submit" id="saveMenuBtn"
+                                class="bg-gradient-to-r from-bgnNavy via-bgnRoyal to-bgnBlue hover:brightness-105 text-white text-xs font-extrabold px-6 py-3 rounded-2xl shadow-md transition">
+                                Simpan Menu
+                            </button>
+                            <button type="button" id="cancelEditBtn" onclick="resetMenuForm()"
+                                class="hidden bg-slate-200/90 hover:bg-slate-300 text-slate-700 text-xs font-bold px-4 py-3 rounded-2xl transition">
+                                Batal
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- DAFTAR MENU MANUAL -->
+            <section class="ios-glass rounded-[28px] shadow-[0_12px_36px_rgba(11,31,58,0.08)] border border-white/80 p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-200/70">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-bgnNavy">Menu Manual</h3>
+                        <p id="menuSubtitleText" class="text-xs text-slate-500 mt-0.5">Daftar link yang tersedia untuk akun ini.</p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-2.5 w-full sm:w-auto">
+                        <input type="search" id="searchMenuInput" oninput="renderMenuList()"
+                            class="px-4 py-2 rounded-2xl border border-slate-200 bg-white/90 text-xs focus:bg-white focus:ring-2 focus:ring-bgnRoyal focus:outline-none sm:w-44"
+                            placeholder="Cari menu...">
+                        <select id="filterCategorySelect" onchange="renderMenuList()"
+                            class="px-3.5 py-2 rounded-2xl border border-slate-200 bg-white/90 text-xs font-bold text-bgnNavy focus:bg-white focus:ring-2 focus:ring-bgnRoyal focus:outline-none">
+                            <option value="ALL">Semua Kategori</option>
+                            <option value="Google Drive">Google Drive</option>
+                            <option value="Spreadsheet">Spreadsheet</option>
+                            <option value="Dokumen / Laporan">Dokumen / Laporan</option>
+                            <option value="Formulir / Lainnya">Formulir / Lainnya</option>
+                        </select>
+                        <select id="filterAudienceSelect" onchange="renderMenuList()"
+                            class="hidden px-3.5 py-2 rounded-2xl border border-slate-200 bg-white/90 text-xs font-bold text-bgnNavy focus:bg-white focus:ring-2 focus:ring-bgnRoyal focus:outline-none">
+                            <option value="ALL">Semua Akun</option>
+                            <option value="kepala_sppg">Kepala SPPG</option>
+                            <option value="akuntan">Akuntan</option>
+                            <option value="ahli_gizi">Ahli Gizi</option>
+                            <option value="aslap_2">Aslap 2</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="menuGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+                <div id="emptyMenuState" class="hidden text-center py-12 px-4 rounded-3xl bg-white/60 border border-dashed border-slate-300">
+                    <p class="text-sm font-bold text-slate-600">Belum ada menu manual.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Firebase SDK (Firestore + Analytics) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            setDoc,
+            deleteDoc,
+            onSnapshot,
+            writeBatch
+        } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAXKbyBYj7mGYG6X6kTBxQXJZDfEDVU7R4",
+            authDomain: "sppi-7deef.firebaseapp.com",
+            projectId: "sppi-7deef",
+            storageBucket: "sppi-7deef.firebasestorage.app",
+            messagingSenderId: "1006358964301",
+            appId: "1:1006358964301:web:9ff6780f21520c2d26d404",
+            measurementId: "G-MN8H8F4MJ0"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        if (typeof window !== "undefined" && location.protocol !== "file:") {
+            try {
+                getAnalytics(app);
+            } catch (_) {}
+        }
+
+        const db = getFirestore(app);
+        const menusCol = collection(db, "sppg_manual_menus_v2");
+
+        window.firebasePortalDb = {
+            subscribeMenus(onUpdate) {
+                return onSnapshot(
+                    menusCol,
+                    (snapshot) => {
+                        const list = [];
+                        snapshot.forEach((snap) => {
+                            const data = snap.data() || {};
+                            list.push({
+                                id: snap.id,
+                                title: String(data.title || "").trim(),
+                                category: String(data.category || "Google Drive").trim(),
+                                url: String(data.url || "").trim(),
+                                desc: String(data.desc || "").trim(),
+                                targets: Array.isArray(data.targets) ? data.targets : [],
+                                orderTs: Number(data.orderTs || 0)
+                            });
+                        });
+                        list.sort((a, b) => (b.orderTs || 0) - (a.orderTs || 0));
+                        onUpdate(list);
+                    },
+                    (err) => {
+                        console.error("Firestore subscribe error:", err);
+                    }
+                );
+            },
+            async upsertMenu(menuItem) {
+                const ref = doc(db, "sppg_manual_menus_v2", menuItem.id);
+                await setDoc(ref, {
+                    title: menuItem.title,
+                    category: menuItem.category,
+                    url: menuItem.url,
+                    desc: menuItem.desc,
+                    targets: menuItem.targets,
+                    orderTs: menuItem.orderTs || Date.now(),
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+            },
+            async removeMenu(menuId) {
+                await deleteDoc(doc(db, "sppg_manual_menus_v2", menuId));
+            },
+            async replaceAllMenus(items) {
+                const batch = writeBatch(db);
+                items.forEach((item, idx) => {
+                    const ref = doc(db, "sppg_manual_menus_v2", item.id);
+                    batch.set(ref, {
+                        title: item.title,
+                        category: item.category,
+                        url: item.url,
+                        desc: item.desc,
+                        targets: item.targets,
+                        orderTs: item.orderTs || (Date.now() - idx * 1000),
+                        updatedAt: new Date().toISOString()
+                    });
+                });
+                await batch.commit();
+            }
+        };
+
+        window.dispatchEvent(new Event("firebase-portal-ready"));
+    </script>
+
+    <script>
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby_ocOM1qpM8l5OIrYRQFqNa4eHvnYp1GqoVmi0VUMWV4DSNoucioiP-lONQ9R8S3vF/exec';
+
+        const STORAGE_KEY_SESSION = 'sppg_otp_portal_session_v2';
+        const STORAGE_KEY_MENUS = 'sppg_otp_manual_menus_v2';
+
+        const OTP_USERS = {
+            'mohfakhrurozi07@gmail.com': {
+                role: 'kepala_sppg',
+                roleLabel: 'Kepala SPPG',
+                displayName: 'Kepala SPPG · mohfakhrurozi07@gmail.com'
+            },
+            'destuoriani7@gmail.com': {
+                role: 'akuntan',
+                roleLabel: 'Akuntan',
+                displayName: 'Akuntan · destuoriani7@gmail.com'
+            },
+            'riskyrinantika08@gmail.com': {
+                role: 'ahli_gizi',
+                roleLabel: 'Ahli Gizi',
+                displayName: 'Ahli Gizi · riskyrinantika08@gmail.com'
+            },
+            'dianriyana68@gmail.com': {
+                role: 'aslap_2',
+                roleLabel: 'Aslap 2',
+                displayName: 'Aslap 2 · dianriyana68@gmail.com'
+            }
+        };
+
+        const ROLE_LABELS = {
+            kepala_sppg: 'Kepala SPPG',
+            akuntan: 'Akuntan',
+            ahli_gizi: 'Ahli Gizi',
+            aslap_2: 'Aslap 2'
+        };
+
+        const ADMIN_MASTER_CREDENTIAL = {
+            username: 'Serang',
+            password: 'Mandiri02srg'
+        };
+
+        let activeSession = null;
+        let manualMenus = [];
+        let otpCooldownTimer = null;
+        let pendingOtpEmail = '';
+        let unsubscribeMenus = null;
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const palette = {
+                success: 'bg-emerald-600/95 border-emerald-300/50',
+                error: 'bg-rose-600/95 border-rose-300/50',
+                info: 'bg-bgnNavy/95 border-white/25'
+            };
+            toast.className = `pointer-events-auto backdrop-blur-md px-4 py-3 rounded-2xl text-white text-xs font-semibold shadow-2xl border ${palette[type] || palette.info} transition-all duration-300`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function setLoginStep(step) {
+            const stepEmail = document.getElementById('stepEmailBox');
+            const stepOtp = document.getElementById('stepOtpBox');
+            const label = document.getElementById('activeOtpEmailLabel');
+            const otpInput = document.getElementById('otpCodeInput');
+
+            if (step === 'otp') {
+                label.textContent = pendingOtpEmail;
+                stepEmail.classList.add('hidden');
+                stepOtp.classList.remove('hidden');
+                otpInput.value = '';
+                setTimeout(() => otpInput.focus(), 50);
+            } else {
+                stepOtp.classList.add('hidden');
+                stepEmail.classList.remove('hidden');
+            }
+        }
+
+        function backToEmailStep() {
+            pendingOtpEmail = '';
+            setLoginStep('email');
+        }
+
+        function startOtpCooldown(seconds = 60) {
+            const btn = document.getElementById('resendOtpBtn');
+            clearInterval(otpCooldownTimer);
+            let remaining = seconds;
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            btn.textContent = `Kirim Ulang (${remaining}d)`;
+
+            otpCooldownTimer = setInterval(() => {
+                remaining -= 1;
+                if (remaining <= 0) {
+                    clearInterval(otpCooldownTimer);
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    btn.textContent = 'Kirim Ulang OTP';
+                } else {
+                    btn.textContent = `Kirim Ulang (${remaining}d)`;
+                }
+            }, 1000);
+        }
+
+        async function callOtpScript(payload) {
+            if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.startsWith('ISI_URL_')) {
+                throw new Error('URL Google Apps Script belum diatur.');
+            }
+            const res = await fetch(APPS_SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            });
+            return await res.json();
+        }
+
+        async function requestOtpCode() {
+            const emailInput = document.getElementById('otpEmailInput');
+            const candidateEmail = (pendingOtpEmail || emailInput.value || '').trim().toLowerCase();
+
+            if (!OTP_USERS[candidateEmail]) {
+                showToast('Email tidak terdaftar.', 'error');
+                return;
+            }
+
+            const sendBtn = document.getElementById('sendOtpBtn');
+            const resendBtn = document.getElementById('resendOtpBtn');
+            sendBtn.disabled = true;
+            resendBtn.disabled = true;
+            const prevText = sendBtn.textContent;
+            sendBtn.textContent = 'Mengirim OTP...';
+
+            try {
+                const data = await callOtpScript({ action: 'send_otp', email: candidateEmail });
+                if (data && data.ok) {
+                    pendingOtpEmail = candidateEmail;
+                    setLoginStep('otp');
+                    startOtpCooldown(60);
+                    showToast('Kode OTP telah dikirim ke email Anda.', 'success');
+                } else {
+                    sendBtn.disabled = false;
+                    resendBtn.disabled = false;
+                    sendBtn.textContent = prevText;
+                    showToast(data?.message || 'Gagal mengirim kode OTP.', 'error');
+                }
+            } catch (err) {
+                sendBtn.disabled = false;
+                resendBtn.disabled = false;
+                sendBtn.textContent = prevText;
+                showToast(err.message || 'Gagal menghubungi layanan OTP.', 'error');
+            }
+        }
+
+        document.getElementById('stepOtpBox').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const email = pendingOtpEmail;
+            const otp = document.getElementById('otpCodeInput').value.trim();
+
+            if (!OTP_USERS[email]) {
+                backToEmailStep();
+                showToast('Silakan masukkan email kembali.', 'error');
+                return;
+            }
+            if (!/^\d{6}$/.test(otp)) {
+                showToast('Masukkan 6 digit kode OTP.', 'error');
+                return;
+            }
+
+            const verifyBtn = document.getElementById('verifyOtpBtn');
+            verifyBtn.disabled = true;
+            verifyBtn.textContent = 'Memverifikasi...';
+
+            try {
+                const data = await callOtpScript({ action: 'verify_otp', email, otp });
+                if (data && data.ok) {
+                    const profile = OTP_USERS[email];
+                    activeSession = {
+                        role: profile.role,
+                        roleLabel: profile.roleLabel,
+                        displayName: profile.displayName,
+                        email,
+                        masterUnlocked: false
+                    };
+                    persistSession();
+                    document.getElementById('otpEmailInput').value = '';
+                    document.getElementById('stepOtpBox').reset();
+                    pendingOtpEmail = '';
+                    setLoginStep('email');
+                    applyPortalState();
+                    showToast(`Selamat datang, ${profile.roleLabel}.`, 'success');
+                } else {
+                    showToast(data?.message || 'Kode OTP salah atau kedaluwarsa.', 'error');
+                }
+            } catch (err) {
+                showToast(err.message || 'Gagal memverifikasi OTP.', 'error');
+            } finally {
+                verifyBtn.disabled = false;
+                verifyBtn.textContent = 'Masuk';
+            }
+        });
+
+        document.getElementById('aslapMasterLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const isAslap2Account = activeSession && (activeSession.role === 'aslap_2' || activeSession.masterUnlocked);
+            if (!isAslap2Account) {
+                showToast('Akses Admin Master hanya tersedia di dalam akun Aslap 2.', 'error');
+                return;
+            }
+
+            const u = document.getElementById('masterUserInput').value.trim();
+            const p = document.getElementById('masterPassInput').value;
+
+            if (u === ADMIN_MASTER_CREDENTIAL.username && p === ADMIN_MASTER_CREDENTIAL.password) {
+                activeSession = {
+                    role: 'master',
+                    roleLabel: 'Admin Master',
+                    displayName: 'Admin Master · Aslap 2',
+                    masterUnlocked: true
+                };
+                persistSession();
+                document.getElementById('aslapMasterLoginForm').reset();
+                applyPortalState();
+                showToast('Mode Admin Master aktif.', 'success');
+            } else {
+                showToast('Username atau password Admin Master salah.', 'error');
+            }
+        });
+
+        function impersonateUser(email) {
+            if (!activeSession || !activeSession.masterUnlocked) {
+                showToast('Hanya Admin Master yang dapat masuk langsung.', 'error');
+                return;
+            }
+            const target = OTP_USERS[email];
+            if (!target) return;
+
+            activeSession = {
+                role: target.role,
+                roleLabel: target.roleLabel,
+                displayName: target.displayName,
+                email,
+                masterUnlocked: true
+            };
+            persistSession();
+            applyPortalState();
+            showToast(`Masuk ke halaman ${target.roleLabel}.`, 'success');
+        }
+
+        function switchToAdminMasterView() {
+            if (!activeSession || !activeSession.masterUnlocked) return;
+            activeSession = {
+                role: 'master',
+                roleLabel: 'Admin Master',
+                displayName: 'Admin Master · Aslap 2',
+                masterUnlocked: true
+            };
+            persistSession();
+            applyPortalState();
+        }
+
+        function persistSession() {
+            try {
+                localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(activeSession));
+            } catch (_) {}
+        }
+
+        function logoutPortal() {
+            activeSession = null;
+            pendingOtpEmail = '';
+            try {
+                localStorage.removeItem(STORAGE_KEY_SESSION);
+            } catch (_) {}
+            resetMenuForm();
+            setLoginStep('email');
+            applyPortalState();
+        }
+
+        function loadLocalMenusCache() {
+            const validRoles = Object.keys(ROLE_LABELS);
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_MENUS);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        manualMenus = parsed.map((item, idx) => ({
+                            ...item,
+                            targets: Array.isArray(item.targets) ? item.targets : validRoles,
+                            orderTs: Number(item.orderTs || (Date.now() - idx * 1000))
+                        }));
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.error('Gagal memuat cache menu:', err);
+            }
+            manualMenus = [];
+        }
+
+        function saveLocalMenusCache() {
+            try {
+                localStorage.setItem(STORAGE_KEY_MENUS, JSON.stringify(manualMenus));
+            } catch (err) {
+                console.error('Gagal menyimpan cache menu:', err);
+            }
+        }
+
+        function attachFirebaseSubscription() {
+            if (!window.firebasePortalDb || unsubscribeMenus) return;
+            unsubscribeMenus = window.firebasePortalDb.subscribeMenus((cloudMenus) => {
+                manualMenus = cloudMenus;
+                saveLocalMenusCache();
+                renderMenuList();
+            });
+        }
+
+        window.addEventListener("firebase-portal-ready", () => {
+            attachFirebaseSubscription();
+        });
+
+        function sanitizeUrl(rawUrl) {
+            const trimmed = (rawUrl || '').trim();
+            if (!trimmed) return '';
+            if (/^https?:\/\//i.test(trimmed)) return trimmed;
+            return 'https://' + trimmed;
+        }
+
+        function isSafeHttpUrl(url) {
+            try {
+                const parsed = new URL(url);
+                return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+            } catch (_) {
+                return false;
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text == null ? '' : String(text);
+            return div.innerHTML;
+        }
+
+        function getSelectedTargetRoles() {
+            return Array.from(document.querySelectorAll('.audience-cb:checked')).map(cb => cb.value);
+        }
+
+        function setAllAudienceCheckboxes(checked) {
+            document.querySelectorAll('.audience-cb').forEach(cb => {
+                cb.checked = checked;
+            });
+        }
+
+        function applyPortalState() {
+            const loginSec = document.getElementById('loginSection');
+            const portalSec = document.getElementById('portalSection');
+            const aslapGate = document.getElementById('aslapMasterGateCard');
+            const masterPanel = document.getElementById('adminMasterPanel');
+            const backMasterBtn = document.getElementById('backToMasterBtn');
+            const roleBadge = document.getElementById('roleBadge');
+            const identityText = document.getElementById('userIdentityText');
+            const subtitleText = document.getElementById('menuSubtitleText');
+            const audienceFilter = document.getElementById('filterAudienceSelect');
+
+            if (!activeSession) {
+                loginSec.classList.remove('hidden');
+                portalSec.classList.add('hidden');
+                portalSec.classList.remove('flex');
+                return;
+            }
+
+            loginSec.classList.add('hidden');
+            portalSec.classList.remove('hidden');
+            portalSec.classList.add('flex');
+
+            const isMaster = activeSession.role === 'master';
+            const isAslap2 = activeSession.role === 'aslap_2';
+            const canReturnMaster = Boolean(activeSession.masterUnlocked) && !isMaster;
+
+            roleBadge.textContent = activeSession.roleLabel;
+            identityText.textContent = activeSession.displayName;
+
+            aslapGate.classList.toggle('hidden', !isAslap2);
+            masterPanel.classList.toggle('hidden', !isMaster);
+            backMasterBtn.classList.toggle('hidden', !canReturnMaster);
+
+            if (isMaster) {
+                audienceFilter.classList.remove('hidden');
+                subtitleText.textContent = 'Seluruh menu manual yang diatur Admin Master.';
+            } else {
+                audienceFilter.classList.add('hidden');
+                audienceFilter.value = 'ALL';
+                resetMenuForm();
+                subtitleText.textContent = `Menu manual untuk ${activeSession.roleLabel}.`;
+            }
+
+            renderMenuList();
+        }
+
+        document.getElementById('menuForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            if (!activeSession || activeSession.role !== 'master') {
+                showToast('Hanya Admin Master yang dapat mengatur menu.', 'error');
+                return;
+            }
+
+            const editId = document.getElementById('editMenuId').value.trim();
+            const title = document.getElementById('menuTitle').value.trim();
+            const category = document.getElementById('menuCategory').value;
+            const formattedUrl = sanitizeUrl(document.getElementById('menuUrl').value);
+            const desc = document.getElementById('menuDesc').value.trim();
+            const targets = getSelectedTargetRoles();
+
+            if (!title || !isSafeHttpUrl(formattedUrl)) {
+                showToast('Lengkapi nama menu dan URL http/https yang valid.', 'error');
+                return;
+            }
+
+            if (targets.length === 0) {
+                showToast('Pilih minimal satu akun penerima.', 'error');
+                return;
+            }
+
+            const existingItem = editId ? manualMenus.find(item => item.id === editId) : null;
+            const record = {
+                id: editId || ('menu-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+                title,
+                category,
+                url: formattedUrl,
+                desc,
+                targets,
+                orderTs: existingItem ? (existingItem.orderTs || Date.now()) : Date.now()
+            };
+
+            if (editId) {
+                manualMenus = manualMenus.map(item => item.id === editId ? record : item);
+            } else {
+                manualMenus = [record, ...manualMenus];
+            }
+            saveLocalMenusCache();
+            resetMenuForm();
+            renderMenuList();
+
+            if (window.firebasePortalDb) {
+                try {
+                    await window.firebasePortalDb.upsertMenu(record);
+                    showToast(editId ? 'Menu manual diperbarui di Firebase.' : 'Menu manual disimpan ke Firebase.', 'success');
+                } catch (err) {
+                    console.error(err);
+                    showToast('Tersimpan lokal, gagal sinkron ke Firebase.', 'error');
+                }
+            } else {
+                showToast(editId ? 'Menu manual diperbarui.' : 'Menu manual ditambahkan.', 'success');
+            }
+        });
+
+        function startEditMenu(menuId) {
+            if (!activeSession || activeSession.role !== 'master') return;
+            const target = manualMenus.find(item => item.id === menuId);
+            if (!target) return;
+
+            document.getElementById('editMenuId').value = target.id;
+            document.getElementById('menuTitle').value = target.title;
+            document.getElementById('menuCategory').value = target.category || 'Google Drive';
+            document.getElementById('menuUrl').value = target.url;
+            document.getElementById('menuDesc').value = target.desc || '';
+
+            const targets = Array.isArray(target.targets) ? target.targets : [];
+            document.querySelectorAll('.audience-cb').forEach(cb => {
+                cb.checked = targets.includes(cb.value);
+            });
+
+            document.getElementById('saveMenuBtn').textContent = 'Perbarui Menu';
+            document.getElementById('cancelEditBtn').classList.remove('hidden');
+            document.getElementById('menuTitle').focus();
+        }
+
+        async function deleteMenu(menuId) {
+            if (!activeSession || activeSession.role !== 'master') return;
+            const target = manualMenus.find(item => item.id === menuId);
+            if (!target) return;
+
+            if (!confirm(`Hapus menu "${target.title}"?`)) return;
+
+            manualMenus = manualMenus.filter(item => item.id !== menuId);
+            if (document.getElementById('editMenuId').value === menuId) {
+                resetMenuForm();
+            }
+            saveLocalMenusCache();
+            renderMenuList();
+
+            if (window.firebasePortalDb) {
+                try {
+                    await window.firebasePortalDb.removeMenu(menuId);
+                    showToast('Menu manual dihapus dari Firebase.', 'info');
+                } catch (err) {
+                    console.error(err);
+                    showToast('Gagal menghapus dari Firebase.', 'error');
+                }
+            } else {
+                showToast('Menu manual dihapus.', 'info');
+            }
+        }
+
+        function resetMenuForm() {
+            document.getElementById('menuForm').reset();
+            document.getElementById('editMenuId').value = '';
+            setAllAudienceCheckboxes(false);
+            document.getElementById('saveMenuBtn').textContent = 'Simpan Menu';
+            document.getElementById('cancelEditBtn').classList.add('hidden');
+        }
+
+        function renderMenuList() {
+            const grid = document.getElementById('menuGrid');
+            const emptyState = document.getElementById('emptyMenuState');
+            if (!activeSession) return;
+
+            const queryText = (document.getElementById('searchMenuInput')?.value || '').trim().toLowerCase();
+            const catFilter = document.getElementById('filterCategorySelect')?.value || 'ALL';
+            const audFilter = document.getElementById('filterAudienceSelect')?.value || 'ALL';
+            const isMaster = activeSession.role === 'master';
+
+            const filtered = manualMenus.filter(item => {
+                const targets = Array.isArray(item.targets) ? item.targets : [];
+                const allowedForUser = isMaster || targets.includes(activeSession.role);
+                const matchAud = !isMaster || audFilter === 'ALL' || targets.includes(audFilter);
+                const matchCat = catFilter === 'ALL' || item.category === catFilter;
+                const matchText =
+                    !queryText ||
+                    (item.title || '').toLowerCase().includes(queryText) ||
+                    (item.desc || '').toLowerCase().includes(queryText) ||
+                    (item.url || '').toLowerCase().includes(queryText) ||
+                    (item.category || '').toLowerCase().includes(queryText);
+                return allowedForUser && matchAud && matchCat && matchText;
+            });
+
+            grid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            filtered.forEach((item, index) => {
+                const safeHref = isSafeHttpUrl(item.url) ? item.url : '#';
+                const targets = Array.isArray(item.targets) ? item.targets : [];
+                const targetBadgesHtml = isMaster
+                    ? `<div class="flex flex-wrap gap-1 mb-3">
+                        ${targets.map(r => `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200/80">${escapeHtml(ROLE_LABELS[r] || r)}</span>`).join('')}
+                       </div>`
+                    : '';
+
+                const adminActionsHtml = isMaster
+                    ? `
+                        <div class="flex items-center gap-2 pt-3 mt-3 border-t border-slate-200/70 text-xs">
+                            <button type="button" onclick="startEditMenu('${escapeHtml(item.id)}')"
+                                class="flex-1 bg-amber-50/90 hover:bg-amber-100 text-amber-800 border border-amber-200/80 font-bold py-2 rounded-xl transition">
+                                Edit
+                            </button>
+                            <button type="button" onclick="deleteMenu('${escapeHtml(item.id)}')"
+                                class="flex-1 bg-rose-50/90 hover:bg-rose-100 text-rose-700 border border-rose-200/80 font-bold py-2 rounded-xl transition">
+                                Hapus
+                            </button>
+                        </div>
+                    `
+                    : '';
+
+                const card = document.createElement('div');
+                card.className = 'rounded-3xl border border-white/80 bg-white/85 backdrop-blur-md p-5 flex flex-col justify-between shadow-sm hover:shadow-lg hover:bg-white transition';
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider px-3 py-0.5 rounded-full bg-bgnRoyal/10 text-bgnRoyal border border-bgnRoyal/15">
+                                ${escapeHtml(item.category || 'Link')}
+                            </span>
+                            <span class="text-[11px] font-bold text-slate-400">#${index + 1}</span>
+                        </div>
+                        <h4 class="text-base font-extrabold text-bgnNavy leading-snug mb-1">${escapeHtml(item.title)}</h4>
+                        <p class="text-xs text-slate-500 leading-relaxed mb-3">${escapeHtml(item.desc || 'Buka tautan terkait.')}</p>
+                        ${targetBadgesHtml}
+                        <p class="text-[11px] text-slate-400 truncate bg-slate-100/80 px-3 py-1.5 rounded-xl border border-slate-200/60 mb-4" title="${escapeHtml(safeHref)}">
+                            ${escapeHtml(safeHref)}
+                        </p>
+                    </div>
+                    <div>
+                        <a href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer"
+                            class="w-full inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-bgnNavy to-bgnRoyal hover:brightness-105 text-white text-xs font-extrabold py-2.5 px-4 rounded-2xl shadow-sm transition">
+                            Buka Link ↗
+                        </a>
+                        ${adminActionsHtml}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function exportMenusJson() {
+            const blob = new Blob([JSON.stringify(manualMenus, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `menu-manual-sppg-serang2-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Cadangan JSON diunduh.', 'success');
+        }
+
+        function importMenusJson(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async () => {
+                try {
+                    const imported = JSON.parse(reader.result);
+                    if (!Array.isArray(imported)) throw new Error('Format tidak sesuai');
+                    const validRoles = Object.keys(ROLE_LABELS);
+                    const baseTs = Date.now();
+                    manualMenus = imported
+                        .filter(item => item && item.title && isSafeHttpUrl(sanitizeUrl(item.url)))
+                        .map((item, idx) => {
+                            const cleanTargets = Array.isArray(item.targets)
+                                ? item.targets.filter(t => validRoles.includes(t))
+                                : [];
+                            return {
+                                id: item.id || `menu-imp-${baseTs}-${idx}`,
+                                title: String(item.title).trim(),
+                                category: String(item.category || 'Google Drive').trim(),
+                                url: sanitizeUrl(item.url),
+                                desc: String(item.desc || '').trim(),
+                                targets: cleanTargets.length > 0 ? cleanTargets : validRoles,
+                                orderTs: Number(item.orderTs || (baseTs - idx * 1000))
+                            };
+                        });
+                    saveLocalMenusCache();
+                    renderMenuList();
+
+                    if (window.firebasePortalDb) {
+                        await window.firebasePortalDb.replaceAllMenus(manualMenus);
+                    }
+                    showToast('Data menu berhasil diimpor.', 'success');
+                } catch (_) {
+                    showToast('File JSON tidak valid.', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function updateClock() {
+            const el = document.getElementById('clockText');
+            if (!el) return;
+            const now = new Date();
+            el.textContent = now.toLocaleDateString('id-ID', {
+                weekday: 'short',
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            }) + ' · ' + now.toLocaleTimeString('id-ID');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('yearText').textContent = new Date().getFullYear();
+            updateClock();
+            setInterval(updateClock, 1000);
+            loadLocalMenusCache();
+            attachFirebaseSubscription();
+
+            const validSessionRoles = [...Object.keys(ROLE_LABELS), 'master'];
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY_SESSION);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && validSessionRoles.includes(parsed.role)) {
+                        activeSession = parsed;
+                    }
+                }
+            } catch (_) {}
+
+            applyPortalState();
+        });
+    </script>
+</body>
+</html>
