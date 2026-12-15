@@ -200,7 +200,7 @@
                 </div>
             </section>
 
-            <!-- PANEL ADMIN MASTER (AKSES INSTAN 4 AKUN TANPA OTP + ATUR MENU) -->
+            <!-- PANEL ADMIN MASTER (AKSES INSTAN 4 AKUN TANPA OTP + ATUR MENU + ATUR TAMPILAN) -->
             <section id="adminMasterPanel" class="hidden space-y-6">
                 <!-- Kartu Akses Langsung 4 Akun Tanpa OTP -->
                 <div class="ios-glass rounded-[28px] shadow-[0_12px_36px_rgba(11,31,58,0.08)] border border-white/80 p-6">
@@ -261,12 +261,67 @@
                     </div>
                 </div>
 
+                <!-- Kartu Pengaturan Tampilan, Pengelompokan & Posisi Data -->
+                <div class="ios-glass rounded-[28px] shadow-[0_12px_36px_rgba(11,31,58,0.08)] border border-white/80 p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-200/70">
+                        <div>
+                            <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest text-bgnRoyal bg-blue-100/70 border border-blue-200/80 px-3 py-0.5 rounded-full mb-1">
+                                Tata Letak &bull; Kelompok &bull; Urutan
+                            </span>
+                            <h3 class="text-base sm:text-lg font-extrabold text-bgnNavy">Pengaturan Tampilan Data</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Atur gaya tampilan daftar menu, pengelompokan data, dan urutan posisi tiap item agar rapi.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white/75 rounded-2xl p-3.5 border border-slate-200/80">
+                            <label for="displayLayoutSelect" class="block text-[11px] font-extrabold uppercase tracking-wider text-bgnNavy mb-1.5">
+                                Mode Tampilan
+                            </label>
+                            <select id="displayLayoutSelect" onchange="updateDisplayPrefs()"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-bgnNavy focus:ring-2 focus:ring-bgnRoyal focus:outline-none">
+                                <option value="grouped">Dikelompokkan per Kelompok</option>
+                                <option value="grid">Kartu Grid (3 Kolom)</option>
+                                <option value="compact">Daftar Baris Ringkas</option>
+                            </select>
+                            <p class="text-[11px] text-slate-400 mt-1.5">Pilih cara menampilkan data menu.</p>
+                        </div>
+
+                        <div class="bg-white/75 rounded-2xl p-3.5 border border-slate-200/80">
+                            <label for="groupSortSelect" class="block text-[11px] font-extrabold uppercase tracking-wider text-bgnNavy mb-1.5">
+                                Urutan Kelompok
+                            </label>
+                            <select id="groupSortSelect" onchange="updateDisplayPrefs()"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-bgnNavy focus:ring-2 focus:ring-bgnRoyal focus:outline-none">
+                                <option value="position">Sesuai Posisi Data Pertama</option>
+                                <option value="alpha">Abjad Nama Kelompok (A–Z)</option>
+                            </select>
+                            <p class="text-[11px] text-slate-400 mt-1.5">Berlaku saat mode Dikelompokkan aktif.</p>
+                        </div>
+
+                        <div class="bg-white/75 rounded-2xl p-3.5 border border-slate-200/80 flex flex-col justify-between">
+                            <div>
+                                <span class="block text-[11px] font-extrabold uppercase tracking-wider text-bgnNavy mb-1.5">
+                                    Posisi &amp; Kerapihan
+                                </span>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Gunakan tombol <span class="font-bold text-bgnNavy">↑ / ↓</span> pada tiap kartu atau baris menu untuk mengubah posisinya.
+                                </p>
+                            </div>
+                            <button type="button" onclick="normalizePositions()"
+                                class="mt-2.5 self-start text-[11px] font-extrabold text-bgnRoyal bg-blue-50 hover:bg-blue-100 border border-blue-200/80 px-3 py-1.5 rounded-xl transition">
+                                Rapikan Nomor Urut
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Kartu Pengaturan Menu Manual & Link -->
                 <div class="ios-glass rounded-[28px] shadow-[0_12px_36px_rgba(11,31,58,0.08)] border border-white/80 p-6">
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-200/70">
                         <div>
                             <h3 class="text-lg font-extrabold text-bgnNavy">Pengaturan Menu Manual &amp; Link</h3>
-                            <p class="text-xs text-slate-500 mt-0.5">Atur link apa saja (Drive, Spreadsheet, dokumen, form, dll.) dan pilih penerima dari 4 akun.</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Atur link apa saja (Drive, Spreadsheet, dokumen, form, dll.), kelompokkan data, atur posisi, dan pilih penerima dari 4 akun.</p>
                         </div>
                         <div class="flex items-center gap-2 flex-wrap">
                             <button type="button" onclick="exportMenusJson()"
@@ -308,7 +363,27 @@
                                 placeholder="https://...">
                         </div>
 
-                        <div class="md:col-span-12">
+                        <div class="md:col-span-4">
+                            <label for="menuGroup" class="block text-xs font-bold text-bgnNavy mb-1.5">Kelompok Data</label>
+                            <input type="text" id="menuGroup" list="existingGroupList"
+                                class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white/90 text-sm focus:bg-white focus:ring-2 focus:ring-bgnRoyal focus:outline-none"
+                                placeholder="Misal: Operasional, Keuangan, Gizi...">
+                            <datalist id="existingGroupList">
+                                <option value="Operasional"></option>
+                                <option value="Keuangan"></option>
+                                <option value="Gizi &amp; Menu"></option>
+                                <option value="Administrasi"></option>
+                            </datalist>
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label for="menuPosition" class="block text-xs font-bold text-bgnNavy mb-1.5">Posisi Urut</label>
+                            <input type="number" id="menuPosition" min="1" step="1"
+                                class="w-full px-3.5 py-3 rounded-2xl border border-slate-200 bg-white/90 text-sm font-bold text-bgnNavy focus:bg-white focus:ring-2 focus:ring-bgnRoyal focus:outline-none"
+                                placeholder="Auto">
+                        </div>
+
+                        <div class="md:col-span-6">
                             <label for="menuDesc" class="block text-xs font-bold text-bgnNavy mb-1.5">Keterangan</label>
                             <input type="text" id="menuDesc"
                                 class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white/90 text-sm focus:bg-white focus:ring-2 focus:ring-bgnRoyal focus:outline-none"
@@ -377,16 +452,20 @@
 
             <!-- DAFTAR MENU MANUAL -->
             <section class="ios-glass rounded-[28px] shadow-[0_12px_36px_rgba(11,31,58,0.08)] border border-white/80 p-6">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-200/70">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-200/70">
                     <div>
                         <h3 class="text-lg font-extrabold text-bgnNavy">Menu Manual</h3>
                         <p id="menuSubtitleText" class="text-xs text-slate-500 mt-0.5">Daftar link yang tersedia untuk akun ini.</p>
                     </div>
 
-                    <div class="flex flex-col sm:flex-row gap-2.5 w-full sm:w-auto">
+                    <div class="flex flex-col sm:flex-row gap-2.5 w-full lg:w-auto flex-wrap">
                         <input type="search" id="searchMenuInput" oninput="renderMenuList()"
                             class="px-4 py-2 rounded-2xl border border-slate-200 bg-white/90 text-xs focus:bg-white focus:ring-2 focus:ring-bgnRoyal focus:outline-none sm:w-44"
                             placeholder="Cari menu...">
+                        <select id="filterGroupSelect" onchange="renderMenuList()"
+                            class="px-3.5 py-2 rounded-2xl border border-slate-200 bg-white/90 text-xs font-bold text-bgnNavy focus:bg-white focus:ring-2 focus:ring-bgnRoyal focus:outline-none">
+                            <option value="ALL">Semua Kelompok</option>
+                        </select>
                         <select id="filterCategorySelect" onchange="renderMenuList()"
                             class="px-3.5 py-2 rounded-2xl border border-slate-200 bg-white/90 text-xs font-bold text-bgnNavy focus:bg-white focus:ring-2 focus:ring-bgnRoyal focus:outline-none">
                             <option value="ALL">Semua Kategori</option>
@@ -406,7 +485,7 @@
                     </div>
                 </div>
 
-                <div id="menuGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                <div id="menuContainer" class="space-y-6"></div>
 
                 <div id="emptyMenuState" class="hidden text-center py-12 px-4 rounded-3xl bg-white/60 border border-dashed border-slate-300">
                     <p class="text-sm font-bold text-slate-600">Belum ada menu manual.</p>
@@ -463,11 +542,12 @@
                                 category: String(data.category || "Google Drive").trim(),
                                 url: String(data.url || "").trim(),
                                 desc: String(data.desc || "").trim(),
+                                group: String(data.group || "Umum").trim() || "Umum",
                                 targets: Array.isArray(data.targets) ? data.targets : [],
-                                orderTs: Number(data.orderTs || 0)
+                                orderTs: Number(data.orderTs || 0),
+                                position: Number.isFinite(Number(data.position)) ? Number(data.position) : null
                             });
                         });
-                        list.sort((a, b) => (b.orderTs || 0) - (a.orderTs || 0));
                         onUpdate(list);
                     },
                     (err) => {
@@ -482,8 +562,10 @@
                     category: menuItem.category,
                     url: menuItem.url,
                     desc: menuItem.desc,
+                    group: menuItem.group || "Umum",
                     targets: menuItem.targets,
                     orderTs: menuItem.orderTs || Date.now(),
+                    position: menuItem.position ?? null,
                     updatedAt: new Date().toISOString()
                 }, { merge: true });
             },
@@ -499,8 +581,10 @@
                         category: item.category,
                         url: item.url,
                         desc: item.desc,
+                        group: item.group || "Umum",
                         targets: item.targets,
                         orderTs: item.orderTs || (Date.now() - idx * 1000),
+                        position: item.position ?? (idx + 1),
                         updatedAt: new Date().toISOString()
                     });
                 });
@@ -516,6 +600,7 @@
 
         const STORAGE_KEY_SESSION = 'sppg_otp_portal_session_v2';
         const STORAGE_KEY_MENUS = 'sppg_otp_manual_menus_v2';
+        const STORAGE_KEY_DISPLAY = 'sppg_master_display_prefs_v1';
 
         const OTP_USERS = {
             'mohfakhrurozi07@gmail.com': {
@@ -554,9 +639,55 @@
 
         let activeSession = null;
         let manualMenus = [];
+        let displayPrefs = {
+            layout: 'grouped', // 'grouped' | 'grid' | 'compact'
+            groupSort: 'position' // 'position' | 'alpha'
+        };
         let otpCooldownTimer = null;
         let pendingOtpEmail = '';
         let unsubscribeMenus = null;
+
+        function loadDisplayPrefs() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_DISPLAY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        displayPrefs.layout = ['grouped', 'grid', 'compact'].includes(parsed.layout) ? parsed.layout : 'grouped';
+                        displayPrefs.groupSort = ['position', 'alpha'].includes(parsed.groupSort) ? parsed.groupSort : 'position';
+                    }
+                }
+            } catch (_) {}
+
+            const layoutEl = document.getElementById('displayLayoutSelect');
+            const groupSortEl = document.getElementById('groupSortSelect');
+            if (layoutEl) layoutEl.value = displayPrefs.layout;
+            if (groupSortEl) groupSortEl.value = displayPrefs.groupSort;
+        }
+
+        function saveDisplayPrefs() {
+            try {
+                localStorage.setItem(STORAGE_KEY_DISPLAY, JSON.stringify(displayPrefs));
+            } catch (_) {}
+        }
+
+        function updateDisplayPrefs() {
+            const layoutEl = document.getElementById('displayLayoutSelect');
+            const groupSortEl = document.getElementById('groupSortSelect');
+            if (layoutEl) displayPrefs.layout = layoutEl.value;
+            if (groupSortEl) displayPrefs.groupSort = groupSortEl.value;
+            saveDisplayPrefs();
+            renderMenuList();
+        }
+
+        function sortMenusByPosition(items) {
+            return [...items].sort((a, b) => {
+                const posA = Number.isFinite(Number(a.position)) && Number(a.position) > 0 ? Number(a.position) : 999999;
+                const posB = Number.isFinite(Number(b.position)) && Number(b.position) > 0 ? Number(b.position) : 999999;
+                if (posA !== posB) return posA - posB;
+                return (b.orderTs || 0) - (a.orderTs || 0);
+            });
+        }
 
         function showToast(message, type = 'success') {
             const container = document.getElementById('toastContainer');
@@ -799,11 +930,15 @@
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (Array.isArray(parsed)) {
-                        manualMenus = parsed.map((item, idx) => ({
+                        manualMenus = sortMenusByPosition(parsed.map((item, idx) => ({
                             ...item,
+                            group: String(item.group || 'Umum').trim() || 'Umum',
                             targets: Array.isArray(item.targets) ? item.targets : validRoles,
-                            orderTs: Number(item.orderTs || (Date.now() - idx * 1000))
-                        }));
+                            orderTs: Number(item.orderTs || (Date.now() - idx * 1000)),
+                            position: Number.isFinite(Number(item.position)) && Number(item.position) > 0
+                                ? Number(item.position)
+                                : (idx + 1)
+                        })));
                         return;
                     }
                 }
@@ -824,8 +959,9 @@
         function attachFirebaseSubscription() {
             if (!window.firebasePortalDb || unsubscribeMenus) return;
             unsubscribeMenus = window.firebasePortalDb.subscribeMenus((cloudMenus) => {
-                manualMenus = cloudMenus;
+                manualMenus = sortMenusByPosition(cloudMenus);
                 saveLocalMenusCache();
+                refreshGroupOptions();
                 renderMenuList();
             });
         }
@@ -866,6 +1002,33 @@
             });
         }
 
+        function refreshGroupOptions() {
+            const filterGroupEl = document.getElementById('filterGroupSelect');
+            const groupDatalistEl = document.getElementById('existingGroupList');
+            const groups = Array.from(new Set(
+                manualMenus.map(m => (m.group || 'Umum').trim() || 'Umum')
+            ));
+
+            if (filterGroupEl) {
+                const currentVal = filterGroupEl.value || 'ALL';
+                filterGroupEl.innerHTML = `<option value="ALL">Semua Kelompok</option>` +
+                    groups.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+                if (currentVal === 'ALL' || groups.includes(currentVal)) {
+                    filterGroupEl.value = currentVal;
+                } else {
+                    filterGroupEl.value = 'ALL';
+                }
+            }
+
+            if (groupDatalistEl) {
+                const defaults = ['Operasional', 'Keuangan', 'Gizi & Menu', 'Administrasi', 'Umum'];
+                const allSuggestions = Array.from(new Set([...groups, ...defaults]));
+                groupDatalistEl.innerHTML = allSuggestions
+                    .map(g => `<option value="${escapeHtml(g)}"></option>`)
+                    .join('');
+            }
+        }
+
         function applyPortalState() {
             const loginSec = document.getElementById('loginSection');
             const portalSec = document.getElementById('portalSection');
@@ -901,7 +1064,7 @@
 
             if (isMaster) {
                 audienceFilter.classList.remove('hidden');
-                subtitleText.textContent = 'Seluruh menu manual yang diatur Admin Master.';
+                subtitleText.textContent = 'Seluruh menu manual yang diatur Admin Master (urutan, kelompok, dan tampilan).';
             } else {
                 audienceFilter.classList.add('hidden');
                 audienceFilter.value = 'ALL';
@@ -909,7 +1072,68 @@
                 subtitleText.textContent = `Menu manual untuk ${activeSession.roleLabel}.`;
             }
 
+            refreshGroupOptions();
             renderMenuList();
+        }
+
+        async function moveMenuPosition(menuId, delta) {
+            if (!activeSession || activeSession.role !== 'master') return;
+            const ordered = sortMenusByPosition(manualMenus);
+            const idx = ordered.findIndex(item => item.id === menuId);
+            if (idx === -1) return;
+
+            const targetIdx = idx + delta;
+            if (targetIdx < 0 || targetIdx >= ordered.length) return;
+
+            const [moved] = ordered.splice(idx, 1);
+            ordered.splice(targetIdx, 0, moved);
+
+            const now = Date.now();
+            manualMenus = ordered.map((item, i) => ({
+                ...item,
+                position: i + 1,
+                orderTs: now - i * 1000
+            }));
+
+            saveLocalMenusCache();
+            renderMenuList();
+
+            if (window.firebasePortalDb) {
+                try {
+                    await window.firebasePortalDb.replaceAllMenus(manualMenus);
+                    showToast(`Posisi "${moved.title}" dipindah ke #${targetIdx + 1}.`, 'success');
+                } catch (err) {
+                    console.error(err);
+                    showToast('Posisi tersimpan lokal, gagal sinkron ke Firebase.', 'error');
+                }
+            } else {
+                showToast(`Posisi "${moved.title}" dipindah ke #${targetIdx + 1}.`, 'success');
+            }
+        }
+
+        async function normalizePositions() {
+            if (!activeSession || activeSession.role !== 'master') return;
+            const ordered = sortMenusByPosition(manualMenus);
+            const now = Date.now();
+            manualMenus = ordered.map((item, i) => ({
+                ...item,
+                position: i + 1,
+                orderTs: now - i * 1000
+            }));
+            saveLocalMenusCache();
+            renderMenuList();
+
+            if (window.firebasePortalDb) {
+                try {
+                    await window.firebasePortalDb.replaceAllMenus(manualMenus);
+                    showToast('Nomor urut posisi data telah dirapikan.', 'success');
+                } catch (err) {
+                    console.error(err);
+                    showToast('Urut dirapikan lokal, gagal sinkron ke Firebase.', 'error');
+                }
+            } else {
+                showToast('Nomor urut posisi data telah dirapikan.', 'success');
+            }
         }
 
         document.getElementById('menuForm').addEventListener('submit', async function(e) {
@@ -923,6 +1147,8 @@
             const title = document.getElementById('menuTitle').value.trim();
             const category = document.getElementById('menuCategory').value;
             const formattedUrl = sanitizeUrl(document.getElementById('menuUrl').value);
+            const group = (document.getElementById('menuGroup').value || 'Umum').trim() || 'Umum';
+            const rawPos = parseInt(document.getElementById('menuPosition').value, 10);
             const desc = document.getElementById('menuDesc').value.trim();
             const targets = getSelectedTargetRoles();
 
@@ -936,29 +1162,45 @@
                 return;
             }
 
-            const existingItem = editId ? manualMenus.find(item => item.id === editId) : null;
+            const ordered = sortMenusByPosition(manualMenus);
+            const existingIdx = editId ? ordered.findIndex(item => item.id === editId) : -1;
+            const existingItem = existingIdx >= 0 ? ordered[existingIdx] : null;
+
             const record = {
                 id: editId || ('menu-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
                 title,
                 category,
                 url: formattedUrl,
+                group,
                 desc,
                 targets,
-                orderTs: existingItem ? (existingItem.orderTs || Date.now()) : Date.now()
+                orderTs: existingItem ? (existingItem.orderTs || Date.now()) : Date.now(),
+                position: Number.isFinite(rawPos) && rawPos > 0
+                    ? rawPos
+                    : (existingItem && existingItem.position ? existingItem.position : ordered.length + 1)
             };
 
-            if (editId) {
-                manualMenus = manualMenus.map(item => item.id === editId ? record : item);
-            } else {
-                manualMenus = [record, ...manualMenus];
-            }
+            let updatedList = ordered.filter(item => item.id !== record.id);
+            const desiredIndex = Math.max(0, Math.min(updatedList.length, (record.position || 1) - 1));
+            updatedList.splice(desiredIndex, 0, record);
+
+            const now = Date.now();
+            manualMenus = updatedList.map((item, idx) => ({
+                ...item,
+                position: idx + 1,
+                orderTs: now - idx * 1000
+            }));
+
             saveLocalMenusCache();
+            refreshGroupOptions();
             resetMenuForm();
             renderMenuList();
 
+            const savedRecord = manualMenus.find(m => m.id === record.id) || record;
+
             if (window.firebasePortalDb) {
                 try {
-                    await window.firebasePortalDb.upsertMenu(record);
+                    await window.firebasePortalDb.replaceAllMenus(manualMenus);
                     showToast(editId ? 'Menu manual diperbarui di Firebase.' : 'Menu manual disimpan ke Firebase.', 'success');
                 } catch (err) {
                     console.error(err);
@@ -971,13 +1213,17 @@
 
         function startEditMenu(menuId) {
             if (!activeSession || activeSession.role !== 'master') return;
-            const target = manualMenus.find(item => item.id === menuId);
+            const ordered = sortMenusByPosition(manualMenus);
+            const idx = ordered.findIndex(item => item.id === menuId);
+            const target = idx >= 0 ? ordered[idx] : null;
             if (!target) return;
 
             document.getElementById('editMenuId').value = target.id;
             document.getElementById('menuTitle').value = target.title;
             document.getElementById('menuCategory').value = target.category || 'Google Drive';
             document.getElementById('menuUrl').value = target.url;
+            document.getElementById('menuGroup').value = target.group || 'Umum';
+            document.getElementById('menuPosition').value = target.position || (idx + 1);
             document.getElementById('menuDesc').value = target.desc || '';
 
             const targets = Array.isArray(target.targets) ? target.targets : [];
@@ -997,11 +1243,15 @@
 
             if (!confirm(`Hapus menu "${target.title}"?`)) return;
 
-            manualMenus = manualMenus.filter(item => item.id !== menuId);
+            manualMenus = manualMenus
+                .filter(item => item.id !== menuId)
+                .map((item, idx) => ({ ...item, position: idx + 1 }));
+
             if (document.getElementById('editMenuId').value === menuId) {
                 resetMenuForm();
             }
             saveLocalMenusCache();
+            refreshGroupOptions();
             renderMenuList();
 
             if (window.firebasePortalDb) {
@@ -1025,72 +1275,66 @@
             document.getElementById('cancelEditBtn').classList.add('hidden');
         }
 
-        function renderMenuList() {
-            const grid = document.getElementById('menuGrid');
-            const emptyState = document.getElementById('emptyMenuState');
-            if (!activeSession) return;
+        function buildMenuCardHtml(item, displayIndex, isMaster, canMoveUp, canMoveDown) {
+            const safeHref = isSafeHttpUrl(item.url) ? item.url : '#';
+            const targets = Array.isArray(item.targets) ? item.targets : [];
+            const groupLabel = (item.group || 'Umum').trim() || 'Umum';
+            const posNumber = item.position || displayIndex;
 
-            const queryText = (document.getElementById('searchMenuInput')?.value || '').trim().toLowerCase();
-            const catFilter = document.getElementById('filterCategorySelect')?.value || 'ALL';
-            const audFilter = document.getElementById('filterAudienceSelect')?.value || 'ALL';
-            const isMaster = activeSession.role === 'master';
+            const targetBadgesHtml = isMaster
+                ? `<div class="flex flex-wrap gap-1 mb-3">
+                    ${targets.map(r => `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200/80">${escapeHtml(ROLE_LABELS[r] || r)}</span>`).join('')}
+                   </div>`
+                : '';
 
-            const filtered = manualMenus.filter(item => {
-                const targets = Array.isArray(item.targets) ? item.targets : [];
-                const allowedForUser = isMaster || targets.includes(activeSession.role);
-                const matchAud = !isMaster || audFilter === 'ALL' || targets.includes(audFilter);
-                const matchCat = catFilter === 'ALL' || item.category === catFilter;
-                const matchText =
-                    !queryText ||
-                    (item.title || '').toLowerCase().includes(queryText) ||
-                    (item.desc || '').toLowerCase().includes(queryText) ||
-                    (item.url || '').toLowerCase().includes(queryText) ||
-                    (item.category || '').toLowerCase().includes(queryText);
-                return allowedForUser && matchAud && matchCat && matchText;
-            });
+            const moveControlsHtml = isMaster
+                ? `
+                    <div class="inline-flex items-center gap-1">
+                        <button type="button" onclick="moveMenuPosition('${escapeHtml(item.id)}', -1)" ${canMoveUp ? '' : 'disabled'}
+                            title="Pindah ke atas"
+                            class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold border transition ${canMoveUp ? 'bg-white hover:bg-bgnRoyal hover:text-white text-bgnNavy border-slate-200' : 'bg-slate-100 text-slate-300 border-slate-100 cursor-not-allowed'}">
+                            ↑
+                        </button>
+                        <button type="button" onclick="moveMenuPosition('${escapeHtml(item.id)}', 1)" ${canMoveDown ? '' : 'disabled'}
+                            title="Pindah ke bawah"
+                            class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold border transition ${canMoveDown ? 'bg-white hover:bg-bgnRoyal hover:text-white text-bgnNavy border-slate-200' : 'bg-slate-100 text-slate-300 border-slate-100 cursor-not-allowed'}">
+                            ↓
+                        </button>
+                    </div>
+                `
+                : '';
 
-            grid.innerHTML = '';
+            const adminActionsHtml = isMaster
+                ? `
+                    <div class="flex items-center gap-2 pt-3 mt-3 border-t border-slate-200/70 text-xs">
+                        <button type="button" onclick="startEditMenu('${escapeHtml(item.id)}')"
+                            class="flex-1 bg-amber-50/90 hover:bg-amber-100 text-amber-800 border border-amber-200/80 font-bold py-2 rounded-xl transition">
+                            Edit
+                        </button>
+                        <button type="button" onclick="deleteMenu('${escapeHtml(item.id)}')"
+                            class="flex-1 bg-rose-50/90 hover:bg-rose-100 text-rose-700 border border-rose-200/80 font-bold py-2 rounded-xl transition">
+                            Hapus
+                        </button>
+                    </div>
+                `
+                : '';
 
-            if (filtered.length === 0) {
-                emptyState.classList.remove('hidden');
-                return;
-            }
-
-            emptyState.classList.add('hidden');
-
-            filtered.forEach((item, index) => {
-                const safeHref = isSafeHttpUrl(item.url) ? item.url : '#';
-                const targets = Array.isArray(item.targets) ? item.targets : [];
-                const targetBadgesHtml = isMaster
-                    ? `<div class="flex flex-wrap gap-1 mb-3">
-                        ${targets.map(r => `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200/80">${escapeHtml(ROLE_LABELS[r] || r)}</span>`).join('')}
-                       </div>`
-                    : '';
-
-                const adminActionsHtml = isMaster
-                    ? `
-                        <div class="flex items-center gap-2 pt-3 mt-3 border-t border-slate-200/70 text-xs">
-                            <button type="button" onclick="startEditMenu('${escapeHtml(item.id)}')"
-                                class="flex-1 bg-amber-50/90 hover:bg-amber-100 text-amber-800 border border-amber-200/80 font-bold py-2 rounded-xl transition">
-                                Edit
-                            </button>
-                            <button type="button" onclick="deleteMenu('${escapeHtml(item.id)}')"
-                                class="flex-1 bg-rose-50/90 hover:bg-rose-100 text-rose-700 border border-rose-200/80 font-bold py-2 rounded-xl transition">
-                                Hapus
-                            </button>
-                        </div>
-                    `
-                    : '';
-
-                const card = document.createElement('div');
-                card.className = 'rounded-3xl border border-white/80 bg-white/85 backdrop-blur-md p-5 flex flex-col justify-between shadow-sm hover:shadow-lg hover:bg-white transition';
-                card.innerHTML = `
+            return `
+                <div class="rounded-3xl border border-white/80 bg-white/85 backdrop-blur-md p-5 flex flex-col justify-between shadow-sm hover:shadow-lg hover:bg-white transition">
                     <div>
-                        <div class="flex items-center justify-between gap-2 mb-2.5">
-                            <span class="text-[10px] font-extrabold uppercase tracking-wider px-3 py-0.5 rounded-full bg-bgnRoyal/10 text-bgnRoyal border border-bgnRoyal/15">
-                                ${escapeHtml(item.category || 'Link')}
-                            </span>
-                            <span class="text-[11px] font-bold text-slate-400">#${index + 1}</span>
+                        <div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider px-3 py-0.5 rounded-full bg-bgnRoyal/10 text-bgnRoyal border border-bgnRoyal/15">
+                                    ${escapeHtml(item.category || 'Link')}
+                                </span>
+                                <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100/80 text-amber-900 border border-amber-200/80">
+                                    ${escapeHtml(groupLabel)}
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                ${moveControlsHtml}
+                                <span class="text-[11px] font-extrabold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-lg">#${posNumber}</span>
+                            </div>
                         </div>
                         <h4 class="text-base font-extrabold text-bgnNavy leading-snug mb-1">${escapeHtml(item.title)}</h4>
                         <p class="text-xs text-slate-500 leading-relaxed mb-3">${escapeHtml(item.desc || 'Buka tautan terkait.')}</p>
@@ -1106,13 +1350,179 @@
                         </a>
                         ${adminActionsHtml}
                     </div>
+                </div>
+            `;
+        }
+
+        function buildCompactRowHtml(item, displayIndex, isMaster, canMoveUp, canMoveDown) {
+            const safeHref = isSafeHttpUrl(item.url) ? item.url : '#';
+            const targets = Array.isArray(item.targets) ? item.targets : [];
+            const groupLabel = (item.group || 'Umum').trim() || 'Umum';
+            const posNumber = item.position || displayIndex;
+
+            return `
+                <div class="rounded-2xl border border-white/80 bg-white/85 hover:bg-white px-4 py-3.5 shadow-sm hover:shadow transition flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2 flex-wrap mb-1">
+                            <span class="text-[11px] font-extrabold text-bgnNavy bg-slate-100 px-2 py-0.5 rounded-lg">#${posNumber}</span>
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-bgnRoyal/10 text-bgnRoyal">
+                                ${escapeHtml(item.category || 'Link')}
+                            </span>
+                            <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100/80 text-amber-900">
+                                ${escapeHtml(groupLabel)}
+                            </span>
+                            <h4 class="text-sm font-extrabold text-bgnNavy truncate">${escapeHtml(item.title)}</h4>
+                        </div>
+                        <p class="text-xs text-slate-500 truncate">${escapeHtml(item.desc || safeHref)}</p>
+                        ${isMaster ? `<div class="flex flex-wrap gap-1 mt-1.5">${targets.map(r => `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${escapeHtml(ROLE_LABELS[r] || r)}</span>`).join('')}</div>` : ''}
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                        ${isMaster ? `
+                            <button type="button" onclick="moveMenuPosition('${escapeHtml(item.id)}', -1)" ${canMoveUp ? '' : 'disabled'}
+                                class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold border ${canMoveUp ? 'bg-white hover:bg-bgnRoyal hover:text-white text-bgnNavy border-slate-200' : 'bg-slate-100 text-slate-300 border-slate-100 cursor-not-allowed'}">↑</button>
+                            <button type="button" onclick="moveMenuPosition('${escapeHtml(item.id)}', 1)" ${canMoveDown ? '' : 'disabled'}
+                                class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold border ${canMoveDown ? 'bg-white hover:bg-bgnRoyal hover:text-white text-bgnNavy border-slate-200' : 'bg-slate-100 text-slate-300 border-slate-100 cursor-not-allowed'}">↓</button>
+                            <button type="button" onclick="startEditMenu('${escapeHtml(item.id)}')"
+                                class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs px-3 py-1.5 rounded-xl transition">Edit</button>
+                            <button type="button" onclick="deleteMenu('${escapeHtml(item.id)}')"
+                                class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs px-3 py-1.5 rounded-xl transition">Hapus</button>
+                        ` : ''}
+                        <a href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center justify-center gap-1 bg-gradient-to-r from-bgnNavy to-bgnRoyal hover:brightness-105 text-white text-xs font-extrabold py-2 px-4 rounded-xl shadow-sm transition">
+                            Buka ↗
+                        </a>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMenuList() {
+            const container = document.getElementById('menuContainer');
+            const emptyState = document.getElementById('emptyMenuState');
+            if (!activeSession || !container) return;
+
+            const queryText = (document.getElementById('searchMenuInput')?.value || '').trim().toLowerCase();
+            const groupFilter = document.getElementById('filterGroupSelect')?.value || 'ALL';
+            const catFilter = document.getElementById('filterCategorySelect')?.value || 'ALL';
+            const audFilter = document.getElementById('filterAudienceSelect')?.value || 'ALL';
+            const isMaster = activeSession.role === 'master';
+
+            const orderedAll = sortMenusByPosition(manualMenus);
+
+            const filtered = orderedAll.filter(item => {
+                const targets = Array.isArray(item.targets) ? item.targets : [];
+                const groupVal = (item.group || 'Umum').trim() || 'Umum';
+                const allowedForUser = isMaster || targets.includes(activeSession.role);
+                const matchAud = !isMaster || audFilter === 'ALL' || targets.includes(audFilter);
+                const matchGroup = groupFilter === 'ALL' || groupVal === groupFilter;
+                const matchCat = catFilter === 'ALL' || item.category === catFilter;
+                const matchText =
+                    !queryText ||
+                    (item.title || '').toLowerCase().includes(queryText) ||
+                    (item.desc || '').toLowerCase().includes(queryText) ||
+                    (item.url || '').toLowerCase().includes(queryText) ||
+                    (item.category || '').toLowerCase().includes(queryText) ||
+                    groupVal.toLowerCase().includes(queryText);
+                return allowedForUser && matchAud && matchGroup && matchCat && matchText;
+            });
+
+            container.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            const activeLayout = isMaster ? displayPrefs.layout : 'grouped';
+
+            if (activeLayout === 'compact') {
+                const listWrap = document.createElement('div');
+                listWrap.className = 'space-y-2.5';
+                listWrap.innerHTML = filtered.map((item, idx) => {
+                    const globalIdx = orderedAll.findIndex(m => m.id === item.id);
+                    return buildCompactRowHtml(
+                        item,
+                        idx + 1,
+                        isMaster,
+                        globalIdx > 0,
+                        globalIdx >= 0 && globalIdx < orderedAll.length - 1
+                    );
+                }).join('');
+                container.appendChild(listWrap);
+                return;
+            }
+
+            if (activeLayout === 'grid') {
+                const gridWrap = document.createElement('div');
+                gridWrap.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4';
+                gridWrap.innerHTML = filtered.map((item, idx) => {
+                    const globalIdx = orderedAll.findIndex(m => m.id === item.id);
+                    return buildMenuCardHtml(
+                        item,
+                        idx + 1,
+                        isMaster,
+                        globalIdx > 0,
+                        globalIdx >= 0 && globalIdx < orderedAll.length - 1
+                    );
+                }).join('');
+                container.appendChild(gridWrap);
+                return;
+            }
+
+            // Default: 'grouped' — dikelompokkan rapi per kelompok
+            const groupedMap = new Map();
+            filtered.forEach(item => {
+                const g = (item.group || 'Umum').trim() || 'Umum';
+                if (!groupedMap.has(g)) groupedMap.set(g, []);
+                groupedMap.get(g).push(item);
+            });
+
+            let groupEntries = Array.from(groupedMap.entries());
+            if (isMaster && displayPrefs.groupSort === 'alpha') {
+                groupEntries.sort((a, b) => a[0].localeCompare(b[0], 'id'));
+            }
+
+            groupEntries.forEach(([groupName, items]) => {
+                const sectionEl = document.createElement('div');
+                sectionEl.className = 'rounded-3xl bg-white/55 border border-slate-200/80 p-4 sm:p-5';
+
+                const headerHtml = `
+                    <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-200/70">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-bgnRoyal"></span>
+                            <h4 class="text-sm sm:text-base font-extrabold text-bgnNavy">${escapeHtml(groupName)}</h4>
+                        </div>
+                        <span class="text-[11px] font-extrabold text-bgnRoyal bg-blue-50 border border-blue-200/70 px-3 py-0.5 rounded-full">
+                            ${items.length} Menu
+                        </span>
+                    </div>
                 `;
-                grid.appendChild(card);
+
+                const cardsHtml = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        ${items.map((item, idx) => {
+                            const globalIdx = orderedAll.findIndex(m => m.id === item.id);
+                            return buildMenuCardHtml(
+                                item,
+                                idx + 1,
+                                isMaster,
+                                globalIdx > 0,
+                                globalIdx >= 0 && globalIdx < orderedAll.length - 1
+                            );
+                        }).join('')}
+                    </div>
+                `;
+
+                sectionEl.innerHTML = headerHtml + cardsHtml;
+                container.appendChild(sectionEl);
             });
         }
 
         function exportMenusJson() {
-            const blob = new Blob([JSON.stringify(manualMenus, null, 2)], { type: 'application/json' });
+            const ordered = sortMenusByPosition(manualMenus);
+            const blob = new Blob([JSON.stringify(ordered, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -1132,7 +1542,7 @@
                     if (!Array.isArray(imported)) throw new Error('Format tidak sesuai');
                     const validRoles = Object.keys(ROLE_LABELS);
                     const baseTs = Date.now();
-                    manualMenus = imported
+                    const cleaned = imported
                         .filter(item => item && item.title && isSafeHttpUrl(sanitizeUrl(item.url)))
                         .map((item, idx) => {
                             const cleanTargets = Array.isArray(item.targets)
@@ -1143,12 +1553,23 @@
                                 title: String(item.title).trim(),
                                 category: String(item.category || 'Google Drive').trim(),
                                 url: sanitizeUrl(item.url),
+                                group: String(item.group || 'Umum').trim() || 'Umum',
                                 desc: String(item.desc || '').trim(),
                                 targets: cleanTargets.length > 0 ? cleanTargets : validRoles,
-                                orderTs: Number(item.orderTs || (baseTs - idx * 1000))
+                                orderTs: Number(item.orderTs || (baseTs - idx * 1000)),
+                                position: Number.isFinite(Number(item.position)) && Number(item.position) > 0
+                                    ? Number(item.position)
+                                    : (idx + 1)
                             };
                         });
+
+                    manualMenus = sortMenusByPosition(cleaned).map((item, idx) => ({
+                        ...item,
+                        position: idx + 1
+                    }));
+
                     saveLocalMenusCache();
+                    refreshGroupOptions();
                     renderMenuList();
 
                     if (window.firebasePortalDb) {
@@ -1179,6 +1600,7 @@
             document.getElementById('yearText').textContent = new Date().getFullYear();
             updateClock();
             setInterval(updateClock, 1000);
+            loadDisplayPrefs();
             loadLocalMenusCache();
             attachFirebaseSubscription();
 
