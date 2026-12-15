@@ -1381,6 +1381,8 @@
 
         if (u === "Serang" && p === "Mandiri02srg") {
             adminRole = 'full';
+        if (u === "SPPG" && p === "adm2") {
+            adminRole = 'full';
             isAdmin = true;
             isViewerAdmin = false;
             try {
@@ -1393,7 +1395,7 @@
             showNotification("Autentikasi Berhasil", "Selamat datang, Administrator berhasil masuk.", "success");
             renderMissingAdminAlerts();
             renderArsipTable();
-        } else if (u === "1" && p === "1") {
+        } else if (u === "SPPG" && p === "usr2") {
             adminRole = 'viewer';
             isAdmin = false;
             isViewerAdmin = true;
