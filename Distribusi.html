@@ -620,7 +620,7 @@
             let validRole = null;
             if (u === 'Serang' && p === 'Mandiri02srg') {
                 validRole = { name: 'Admin', title: 'Selamat Datang Admin' };
-            if (u === 'SPPG' && p === 'adm2') {
+            } else if (u === 'SPPG' && p === 'adm1') {
                 validRole = { name: 'Admin', title: 'Selamat Datang Admin' };
             } else if (u === 'Jimi' && p === 'A1403DV') {
                 validRole = { name: 'Jimi Kurniawan', title: 'Selamat Datang Jimi Kurniawan' };
@@ -1153,7 +1153,7 @@
                                 files: resData.files || [],
                                 syncStatus: 'synced'
                             });
-                            showNotification('Foto  berhasil tersimpan ke Sistem 100%!', 'success');
+                            showNotification('Foto berhasil tersimpan ke Sistem 100%!', 'success');
                         } else {
                             await window.dbUpdate(updatedReportRef, { syncStatus: 'failed' });
                             showNotification('Gagal menyimpan arsip di Google Drive server.', 'error');
