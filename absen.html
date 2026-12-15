@@ -1185,19 +1185,20 @@
     var TARGET_LNG = 106.1490035;
     var MAX_RADIUS_METERS = 100;
 
-    var adminRole = null; // null | 'full' | 'viewer'
+    var adminRole = null; // null | 'full'
     try {
         var savedRole = localStorage.getItem('sppg_admin_role');
-        if (savedRole === 'full' || savedRole === 'viewer') {
-            adminRole = savedRole;
+        if (savedRole === 'full') {
+            adminRole = 'full';
         } else if (localStorage.getItem('sppg_admin_logged') === 'true') {
             adminRole = 'full';
+        } else {
+            localStorage.removeItem('sppg_admin_role');
         }
     } catch (e) {
         adminRole = null;
     }
     var isAdmin = adminRole === 'full';
-    var isViewerAdmin = adminRole === 'viewer';
 
     var daftarAbsenHariIni = [];
     var belumAbsenInputList = [];
@@ -1379,12 +1380,9 @@
         var u = document.getElementById('usernameInput').value.trim();
         var p = document.getElementById('passwordInput').value.trim();
 
-        if (u === "Serang" && p === "Mandiri02srg") {
-            adminRole = 'full';
-        if (u === "SPPG" && p === "adm2") {
+        if ((u === "Serang" && p === "Mandiri02srg") || (u === "SPPG" && p === "adm2")) {
             adminRole = 'full';
             isAdmin = true;
-            isViewerAdmin = false;
             try {
                 localStorage.setItem('sppg_admin_role', 'full');
                 localStorage.setItem('sppg_admin_logged', 'true');
@@ -1395,19 +1393,6 @@
             showNotification("Autentikasi Berhasil", "Selamat datang, Administrator berhasil masuk.", "success");
             renderMissingAdminAlerts();
             renderArsipTable();
-        } else if (u === "SPPG" && p === "usr2") {
-            adminRole = 'viewer';
-            isAdmin = false;
-            isViewerAdmin = true;
-            try {
-                localStorage.setItem('sppg_admin_role', 'viewer');
-                localStorage.removeItem('sppg_admin_logged');
-            } catch (err) {}
-            applyAdminUIState();
-            toggleLoginModal(false);
-            document.getElementById('locationLockModal').style.display = 'none';
-            switchTab('history-tab');
-            showNotification("Autentikasi Berhasil", "Selamat datang, Mode Lihat Riwayat Absensi aktif.", "success");
         } else {
             showNotification("Akses Ditolak", "Username atau Password Administrator yang Anda masukkan salah.", "error");
         }
@@ -1416,7 +1401,6 @@
     function logoutAdmin() {
         adminRole = null;
         isAdmin = false;
-        isViewerAdmin = false;
         try {
             localStorage.removeItem('sppg_admin_role');
             localStorage.removeItem('sppg_admin_logged');
@@ -1435,12 +1419,6 @@
             document.getElementById('adminBadgeInfo').style.display = 'flex';
             document.getElementById('adminBadgeText').textContent = 'ADMIN AKTIF';
             document.getElementById('tabInputBtn').style.display = 'flex';
-            document.getElementById('tabHistoryBtn').style.display = 'flex';
-        } else if (isViewerAdmin) {
-            document.getElementById('btnLoginToggle').style.display = 'none';
-            document.getElementById('adminBadgeInfo').style.display = 'flex';
-            document.getElementById('adminBadgeText').textContent = 'ADMIN';
-            document.getElementById('tabInputBtn').style.display = 'none';
             document.getElementById('tabHistoryBtn').style.display = 'flex';
         } else {
             document.getElementById('btnLoginToggle').style.display = 'inline-flex';
@@ -1476,7 +1454,7 @@
         var countEl = document.getElementById(countId);
         var chipsEl = document.getElementById(chipsId);
 
-        if (!isAdmin && !isViewerAdmin) {
+        if (!isAdmin) {
             box.style.display = 'none';
             return;
         }
@@ -1529,7 +1507,7 @@
         );
 
         var statusBar = document.getElementById('statusBarMissingInfo');
-        if (isAdmin || isViewerAdmin) {
+        if (isAdmin) {
             statusBar.innerHTML = '<i class="fa-solid fa-bell" style="color: #d97706;"></i> Peringatan Admin: <strong>' + belumAbsenInputList.length + '</strong> belum absen (' + selectedInputDate + ')';
         } else {
             statusBar.innerHTML = '<i class="fa-solid fa-location-dot" style="color: var(--bgn-primary);"></i> Tanggal Presensi: <strong>' + selectedInputDate + '</strong>';
@@ -1707,11 +1685,7 @@
     }
 
     window.addEventListener('firebase-ready', function() {
-        if (isViewerAdmin) {
-            switchTab('history-tab');
-        } else {
-            fetchExistingPresensi();
-        }
+        fetchExistingPresensi();
     });
 
     function hitungJarakMeter(lat1, lon1, lat2, lon2) {
@@ -1739,7 +1713,7 @@
         lockMessage.textContent = "Harap izinkan akses lokasi (GPS) pada perangkat Anda untuk membuka halaman web ini.";
         btnRetry.style.display = 'none';
 
-        if (isAdmin || isViewerAdmin) {
+        if (isAdmin) {
             lockModal.style.display = 'none';
             return;
         }
@@ -1796,9 +1770,6 @@
     }
 
     window.addEventListener('DOMContentLoaded', function() {
-        if (isViewerAdmin) {
-            switchTab('history-tab');
-        }
         renderMissingAdminAlerts();
         initLocationCheck();
     });
@@ -1831,10 +1802,6 @@
     }
 
     function tambahDanSimpanSatu() {
-        if (isViewerAdmin) {
-            showNotification("Akses Ditolak", "Akun ini hanya memiliki akses untuk melihat riwayat absensi.", "error");
-            return;
-        }
         var dateVal = document.getElementById('presensiDate').value;
         var namaVal = document.getElementById('selectRelawan').value;
         var bagianVal = document.getElementById('inputBagian').value;
@@ -1955,11 +1922,7 @@
     }
 
     function switchTab(tabId) {
-        if (isViewerAdmin && tabId !== 'history-tab') {
-            showNotification("Akses Terbatas", "Akun ini hanya khusus untuk melihat riwayat absensi.", "error");
-            return;
-        }
-        if (tabId === 'history-tab' && !isAdmin && !isViewerAdmin) {
+        if (tabId === 'history-tab' && !isAdmin) {
             showNotification("Akses Terbatas", "Menu Riwayat & Export hanya dapat diakses oleh Administrator.", "error");
             return;
         }
