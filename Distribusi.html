@@ -525,7 +525,7 @@
                 const createdAt = parseInt(el.dataset.timestamp || '0');
                 const remainingMs = DELETE_LIMIT_MS - (nowMs - createdAt);
                 if (remainingMs <= 0) {
-                    el.innerHTML = `<span class="text-[10px] text-slate-400 italic">🔒 Terkunci (&gt;5m)</span>`;
+                    el.innerHTML = `<span class="text-[10px] text-slate-400 italic"></span>`;
                 } else {
                     const mins = Math.floor(remainingMs / 60000);
                     const secs = Math.floor((remainingMs % 60000) / 1000);
@@ -620,12 +620,14 @@
             let validRole = null;
             if (u === 'Serang' && p === 'Mandiri02srg') {
                 validRole = { name: 'Admin', title: 'Selamat Datang Admin' };
+            if (u === 'SPPG' && p === 'adm2') {
+                validRole = { name: 'Admin', title: 'Selamat Datang Admin' };
             } else if (u === 'Jimi' && p === 'A1403DV') {
                 validRole = { name: 'Jimi Kurniawan', title: 'Selamat Datang Jimi Kurniawan' };
             } else if (u === 'Galuh' && p === 'A1274KV') {
                 validRole = { name: 'Wiranto Galuh Saputra', title: 'Selamat Datang Wiranto Galuh Saputra' };
-            } else if (u === 'Maulana' && p === 'Helper1') {
-                validRole = { name: 'Maulana Insan Kamil', title: 'Selamat Datang Maulana Insan Kamil' };
+            } else if (u === 'SPPG' && p === 'usr2') {
+                validRole = { name: 'SPPG Serang 2', title: 'Selamat Datang SPPG Serang 2' };
             }
 
             if (validRole) {
@@ -1300,7 +1302,7 @@
                             </div>
                         `;
                     } else {
-                        actionHtml = `<span class="text-[10px] text-slate-400 italic">🔒 Terkunci (&gt;5m)</span>`;
+                        actionHtml = `<span class="text-[10px] text-slate-400 italic"></span>`;
                     }
                 }
 
